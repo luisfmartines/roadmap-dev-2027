@@ -1,5 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { parts, site } from '@/lib/content';
 import { PartSection } from './PartSection';
 
@@ -8,11 +8,7 @@ const part = parts[1]!;
 describe('PartSection', () => {
   it('separa os tópicos por lado e mostra o nó e o projeto', () => {
     const { container } = render(
-      <PartSection
-        part={part}
-        projectLabel="PROJETO PRÁTICO"
-        levelLabels={site.rotulos.niveis}
-      />,
+      <PartSection part={part} labels={site.rotulos} />,
     );
 
     for (const side of ['left', 'right'] as const) {
@@ -36,13 +32,7 @@ describe('PartSection', () => {
   });
 
   it('mostra o selo de nível de cada tópico com nome acessível', () => {
-    render(
-      <PartSection
-        part={part}
-        projectLabel="PROJETO PRÁTICO"
-        levelLabels={site.rotulos.niveis}
-      />,
-    );
+    render(<PartSection part={part} labels={site.rotulos} />);
 
     const nomes = { jr: 'Júnior', pleno: 'Pleno', senior: 'Sênior' };
     const siglas = { jr: 'JR', pleno: 'PLENO', senior: 'SÊNIOR' };
@@ -57,5 +47,65 @@ describe('PartSection', () => {
       expect(selos[index]).toHaveAccessibleName(`Nível: ${nomes[topic.level]}`);
       expect(selos[index]).toHaveTextContent(siglas[topic.level]);
     });
+  });
+
+  it('abre a parte e o projeto pelo botão, com aria-expanded', () => {
+    render(<PartSection part={part} labels={site.rotulos} />);
+
+    const node = screen.getByTestId('part-node');
+    fireEvent.click(node);
+    expect(node).toHaveAttribute('aria-expanded', 'true');
+    const summary = document.getElementById(
+      node.getAttribute('aria-controls')!,
+    )!;
+    expect(summary).toHaveTextContent(part.summary);
+    expect(summary.parentElement).not.toHaveAttribute('inert');
+
+    const project = screen.getByTestId('project-block');
+    expect(project).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(project);
+    expect(project).toHaveAttribute('aria-expanded', 'true');
+    for (const requirement of part.project.requirements) {
+      expect(screen.getByText(requirement)).toBeInTheDocument();
+    }
+  });
+
+  it('mostra o tópico aberto com recursos e avisa o clique', () => {
+    const onToggle = vi.fn();
+    const topic = part.topics[0]!;
+    render(
+      <PartSection
+        part={part}
+        labels={site.rotulos}
+        openTopicId={topic.id}
+        onToggleTopic={onToggle}
+      />,
+    );
+
+    const button = screen.getByRole('button', { name: topic.title });
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    const content = document.getElementById(
+      button.getAttribute('aria-controls')!,
+    )!;
+    expect(content.parentElement).not.toHaveAttribute('inert');
+    expect(content).toHaveTextContent(topic.summary);
+
+    const links = within(content).getAllByRole('link');
+    expect(links).toHaveLength(topic.resources.length);
+    for (const link of links) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+
+    // Os outros tópicos ficam fechados e fora da árvore de acessibilidade.
+    const other = screen.getByRole('button', { name: part.topics[1]!.title });
+    expect(other).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      document.getElementById(other.getAttribute('aria-controls')!)!
+        .parentElement,
+    ).toHaveAttribute('inert');
+
+    fireEvent.click(other);
+    expect(onToggle).toHaveBeenCalledWith(part.topics[1]!.id);
   });
 });

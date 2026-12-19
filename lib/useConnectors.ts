@@ -1,23 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import {
   computeConnectorPaths,
   type ConnectorPath,
   type TopicBox,
 } from './connectors';
+import { prefersReducedMotion } from './motion';
 
 type Side = TopicBox['side'];
 type TopicEntry = { side: Side; card?: HTMLElement; header?: HTMLElement };
 type RefCallback<T> = (element: T | null) => void;
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
+/**
+ * `animateFor` da parte em volta. Componentes que mudam de tamanho (ex.:
+ * Collapse) chamam para as curvas acompanharem a transição.
+ */
+export const ConnectorsContext = createContext<((ms: number) => void) | null>(
+  null,
+);
 
 function samePaths(a: ConnectorPath[], b: ConnectorPath[]): boolean {
   return (

@@ -25,6 +25,12 @@ export const siteSchema = z
     rotulos: z.strictObject({
       navegacao: text,
       projeto: text,
+      /** Termos do detalhe do projeto. */
+      requisitos: text,
+      stack: text,
+      entregavel: text,
+      /** Lido após o nome de um link externo, para leitores de tela. */
+      novaAba: text,
       niveis: z.strictObject({
         jr: levelLabel,
         pleno: levelLabel,
@@ -165,7 +171,8 @@ export const quarterSchema = z.strictObject({
 
 export type Site = z.infer<typeof siteSchema>;
 export type Level = z.infer<typeof level>;
-export type LevelLabels = Site['rotulos']['niveis'];
+export type Labels = Site['rotulos'];
+export type LevelLabels = Labels['niveis'];
 export type Resource = z.infer<typeof resourceSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Project = z.infer<typeof projectSchema>;
