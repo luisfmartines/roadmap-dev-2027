@@ -1,19 +1,57 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { alura, parts, quarters } from '@/lib/content';
+import { alura, certifications, parts, quarters } from '@/lib/content';
 
 const numbers = parts.map((part) => part.number);
 const topics = parts.flatMap((part) => part.topics);
+const resources = [
+  ...parts.flatMap((part) => part.resources),
+  ...topics.flatMap((topic) => topic.resources),
+];
+
+/** Conta frases terminadas em ponto, exclamação ou interrogação. */
+function sentences(text: string): number {
+  return text.split(/[.!?](?:\s|$)/).filter((s) => s.trim()).length;
+}
+
+const levels = new Set(['jr', 'pleno', 'senior']);
+
+// URLs da Alura informadas no planejamento. Nada fora disso.
+const aluraUrls = new Set([
+  'https://www.alura.com.br/cursos-online-front-end/reactjs',
+  'https://www.alura.com.br/curso-online-nestjs-api-rest-typescript',
+  'https://www.alura.com.br/cursos-online-dados',
+  'https://www.alura.com.br/curso-online-react-primeiros-testes-jest-testing-library',
+  'https://www.alura.com.br/curso-online-ci-cd-conceitos-e-praticas-de-pipeline',
+  'https://www.alura.com.br/formacao-aws-certified-cloud-practitioner',
+  'https://www.alura.com.br/formacao-containers-aws',
+  'https://cursos.alura.com.br/formacao-next-js',
+  'https://www.alura.com.br/cursos-online-inteligencia-artificial',
+  'https://www.alura.com.br/formacao-criando-agentes-ia',
+  'https://www.alura.com.br/curso-online-nodejs-migracao-monolito-para-microsservico',
+  'https://www.alura.com.br/cursos-online-cloud',
+  'https://www.alura.com.br/artigos/estruturas-de-dados-introducao',
+  'https://www.alura.com.br/cursos-online-programacao/node-js',
+  'https://www.alura.com.br/curso-online-entrega-continua-docker-githubactions-python',
+  'https://www.alura.com.br/planos-cursos-online',
+]);
 
 describe('conteúdo do roadmap', () => {
-  it('tem exatamente 12 partes, de "00" a "11", em ordem', () => {
+  it('tem exatamente 14 partes, de "00" a "13", em ordem', () => {
     expect(numbers).toEqual(
-      Array.from({ length: 12 }, (_, i) => String(i).padStart(2, '0')),
+      Array.from({ length: 14 }, (_, i) => String(i).padStart(2, '0')),
     );
   });
 
-  it('tem projeto em toda parte', () => {
-    expect(parts.filter((part) => !part.project)).toEqual([]);
+  it.each(parts)('parte $number tem projeto e de 2 a 4 recursos', (part) => {
+    expect(part.project).toBeDefined();
+    expect(part.resources.length).toBeGreaterThanOrEqual(2);
+    expect(part.resources.length).toBeLessThanOrEqual(4);
+  });
+
+  it('dá nível válido a todo tópico', () => {
+    const invalid = topics.filter((topic) => !levels.has(topic.level));
+    expect(invalid.map((topic) => topic.id)).toEqual([]);
   });
 
   it('não repete id de tópico', () => {
@@ -32,21 +70,101 @@ describe('conteúdo do roadmap', () => {
     },
   );
 
+  it('resume a parte em 1 a 2 frases', () => {
+    const fora = parts.filter((part) => {
+      const n = sentences(part.summary);
+      return n < 1 || n > 2;
+    });
+    expect(fora.map((part) => part.number)).toEqual([]);
+  });
+
+  it('resume cada tópico em 2 a 3 frases', () => {
+    const fora = topics.filter((topic) => {
+      const n = sentences(topic.summary);
+      return n < 2 || n > 3;
+    });
+    expect(fora.map((topic) => topic.id)).toEqual([]);
+  });
+
+  it('dá a todo projeto resumo de 2 frases e o entregável padrão', () => {
+    for (const { project } of parts) {
+      expect(sentences(project.summary), project.title).toBe(2);
+      expect(project.deliverable).toBe(
+        'Repositório + deploy + README com diagrama',
+      );
+    }
+  });
+
+  it('não repete título de projeto', () => {
+    const titles = parts.map((part) => part.project.title);
+    expect(new Set(titles).size).toBe(titles.length);
+  });
+
+  it('usa só os preços combinados', () => {
+    const invalid = resources
+      .map((resource) => resource.price)
+      .filter(
+        (price) =>
+          price !== undefined &&
+          price !== 'Alura · incluso' &&
+          price !== 'Grátis' &&
+          !/^Pago · R\$ \d/.test(price),
+      );
+    expect(invalid).toEqual([]);
+  });
+
+  it('não inventa URL de curso da Alura', () => {
+    const invented = resources
+      .filter(
+        (resource) =>
+          resource.kind === 'alura' || resource.url.includes('alura.com.br'),
+      )
+      .map((resource) => resource.url)
+      .filter((url) => !aluraUrls.has(url));
+    expect(invented).toEqual([]);
+  });
+
+  it('marca recursos da Alura como incluídos na assinatura', () => {
+    const wrong = resources.filter(
+      (resource) =>
+        resource.kind === 'alura' && resource.price !== 'Alura · incluso',
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it('usa só documentação oficial nos recursos dos tópicos', () => {
+    const kinds = new Set(
+      topics.flatMap((topic) => topic.resources.map((r) => r.kind)),
+    );
+    expect([...kinds]).toEqual(['doc']);
+  });
+
+  // As partes contínuas (12 e 13) aparecem no trimestre em que começam,
+  // que pode ser diferente do quarter de destaque informado na parte.
+  it('coloca toda parte em algum trimestre', () => {
+    const planned = new Set(quarters.flatMap((q) => q.partNumbers));
+    expect(numbers.filter((n) => !planned.has(n))).toEqual([]);
+  });
+
   it('só referencia partes que existem em alura e quarters', () => {
+    const existing = new Set(numbers);
     const referenced = [
       ...alura.map((course) => course.partNumber),
       ...quarters.flatMap((quarter) => quarter.partNumbers),
     ];
-    expect(referenced.filter((number) => !numbers.includes(number))).toEqual(
-      [],
-    );
+    expect(referenced.filter((n) => !existing.has(n))).toEqual([]);
+  });
+
+  it('dá nível a toda certificação', () => {
+    expect(certifications.every((c) => c.level)).toBe(true);
   });
 
   it('usa https:// em toda URL', () => {
     const urls = [
-      ...topics.flatMap((topic) => topic.resources.map((r) => r.url)),
+      ...resources.map((r) => r.url),
       ...alura.map((course) => course.url),
     ];
+    expect(urls.length).toBeGreaterThan(0);
     expect(urls.filter((url) => !url.startsWith('https://'))).toEqual([]);
   });
 });

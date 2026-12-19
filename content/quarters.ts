@@ -6,8 +6,8 @@ const plan: Omit<Quarter, 'courses'>[] = [
     id: 'Q1',
     months: 'jan–mar',
     focus:
-      'TS estrito, NestJS, PostgreSQL, testes; algoritmos 3x/semana; inglês diário',
-    partNumbers: ['00', '01', '02', '03', '04', '10'],
+      'Tópicos jr de TS, React, NestJS, bancos e testes; algoritmos 3x/semana; inglês diário',
+    partNumbers: ['00', '01', '02', '03', '04', '12', '13'],
     deliverable: 'API de candidaturas + encurtador testado',
     milestones: [
       'CV e LinkedIn em PT e EN',
@@ -17,26 +17,31 @@ const plan: Omit<Quarter, 'courses'>[] = [
   {
     id: 'Q2',
     months: 'abr–jun',
-    focus: 'Docker, GitHub Actions, AWS',
-    partNumbers: ['05', '06', '10'],
-    deliverable: 'Pipeline com Docker + processador de imagens na AWS',
+    focus: 'Docker, CI/CD, Kubernetes básico, AWS e Terraform',
+    partNumbers: ['05', '06'],
+    deliverable:
+      'Pipeline com deploy em Kubernetes + processador de imagens na AWS',
     milestones: ['Prova AWS Cloud Practitioner'],
   },
   {
     id: 'Q3',
     months: 'jul–set',
-    focus: 'Next.js e IA aplicada',
-    partNumbers: ['07', '08', '10'],
-    deliverable: 'Blog Next.js + assistente de documentação',
+    focus: 'Next.js, Python e RAG',
+    partNumbers: ['07', '08', '09'],
+    deliverable: 'Blog Next.js + API de cotações + assistente de documentação',
     milestones: ['1 a 2 posts técnicos', 'AI Practitioner (opcional)'],
   },
   {
     id: 'Q4',
     months: 'out–dez',
-    focus: 'Mensageria, system design, frontend criativo',
-    partNumbers: ['09', '10', '11'],
-    deliverable: 'Sistema de pedidos + portfólio 3D',
-    milestones: ['EF SET de novo', 'Primeiras candidaturas a contratos LATAM'],
+    focus:
+      'Agentes de IA, arquitetura distribuída e tópicos pleno das partes anteriores',
+    partNumbers: ['10', '11'],
+    deliverable: 'Agente de triagem + sistema de pedidos',
+    milestones: [
+      'EF SET de novo',
+      'Primeiras candidaturas a vagas pleno e contratos LATAM',
+    ],
   },
 ];
 
