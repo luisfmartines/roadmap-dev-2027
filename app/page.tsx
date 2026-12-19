@@ -1,11 +1,21 @@
-import { site } from '@/lib/content';
-import styles from './page.module.css';
+import { PageHeader } from '@/components/PageHeader';
+import { PartSection } from '@/components/PartSection';
+import { RoadmapCanvas } from '@/components/RoadmapCanvas';
+import { parts, site } from '@/lib/content';
 
 export default function Home() {
   return (
-    <main className={styles.main}>
-      <h1 className={styles.titulo}>{site.titulo}</h1>
-      <p className={styles.subtitulo}>{site.subtitulo}</p>
+    <main>
+      <PageHeader site={site} />
+      <RoadmapCanvas>
+        {parts.map((part) => (
+          <PartSection
+            key={part.slug}
+            part={part}
+            projectLabel={site.rotulos.projeto}
+          />
+        ))}
+      </RoadmapCanvas>
     </main>
   );
 }

@@ -1,0 +1,20 @@
+.canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+  max-width: 1000px;
+  margin-inline: auto;
+  padding: 48px 40px 160px;
+}
+
+/* Eixo central do roadmap. */
+.canvas::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--line);
+  transform: translateX(-50%);
+}

@@ -1,0 +1,53 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* O nó fica na coluna do meio e, com align-items: center, centraliza-se
+   verticalmente em relação à coluna de tópicos mais alta. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 64px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.column[data-side='left'] {
+  align-items: flex-end;
+}
+
+.column[data-side='right'] {
+  align-items: flex-start;
+}
+
+.node {
+  display: flex;
+  justify-content: center;
+}
+
+.project {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
+  }
+
+  .node {
+    order: -1;
+  }
+
+  .column[data-side] {
+    align-items: center;
+  }
+}
