@@ -1,8 +1,144 @@
 import { z } from 'zod';
 
-export const siteSchema = z.object({
-  titulo: z.string().min(1),
-  subtitulo: z.string().min(1),
+const text = z.string().min(1);
+const httpsUrl = z.url({ protocol: /^https$/ });
+const partNumber = z.string().regex(/^(0\d|1[01])$/, 'use "00" a "11"');
+const quarterId = z.enum(['Q1', 'Q2', 'Q3', 'Q4']);
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug inválido');
+
+export const siteSchema = z.strictObject({
+  titulo: text,
+  subtitulo: text,
+});
+
+export const resourceSchema = z.strictObject({
+  label: text,
+  url: httpsUrl,
+  kind: z.enum(['alura', 'doc', 'video', 'course', 'tool']),
+  price: text.optional(),
+});
+
+export const topicSchema = z.strictObject({
+  id: z.string().regex(/^\d{2}(-[a-z0-9]+)+$/, 'use o formato "02-nestjs"'),
+  code: z.string().regex(/^\d{2}\.[1-8]$/, 'use o formato "02.3"'),
+  title: text,
+  side: z.enum(['left', 'right']),
+  summary: text,
+  tags: z.array(text).min(1),
+  resources: z.array(resourceSchema).min(1).max(4),
+});
+
+export const projectSchema = z.strictObject({
+  title: text,
+  summary: text,
+  requirements: z.array(text).min(4).max(6),
+  stack: z.array(text).min(1),
+  deliverable: text,
+});
+
+export const partSchema = z
+  .strictObject({
+    number: partNumber,
+    slug,
+    title: text.refine(
+      (title) => title === title.toLocaleUpperCase('pt-BR'),
+      'use caixa alta',
+    ),
+    summary: text,
+    tone: z.enum([
+      'navy',
+      'amber',
+      'violet',
+      'green',
+      'blue',
+      'red',
+      'teal',
+      'sand',
+    ]),
+    quarter: quarterId,
+    priority: z.enum(['crítico', 'alto', 'diferencial']),
+    topics: z.array(topicSchema).min(4).max(8),
+    project: projectSchema,
+  })
+  .superRefine(({ number, topics }, ctx) => {
+    topics.forEach((topic, index) => {
+      const code = `${number}.${index + 1}`;
+      if (topic.code !== code) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `esperado code "${code}"`,
+          path: ['topics', index, 'code'],
+        });
+      }
+      if (!topic.id.startsWith(`${number}-`)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `id deve começar com "${number}-"`,
+          path: ['topics', index, 'id'],
+        });
+      }
+    });
+  });
+
+/** Regras que só valem olhando o conjunto das partes. */
+export const partsSchema = z.array(partSchema).superRefine((parts, ctx) => {
+  const slugs = new Set<string>();
+  const topicIds = new Set<string>();
+
+  parts.forEach((part, index) => {
+    const fail = (message: string, ...path: (string | number)[]) =>
+      ctx.addIssue({ code: 'custom', message, path: [index, ...path] });
+
+    const number = String(index).padStart(2, '0');
+    if (part.number !== number) fail(`esperada a parte ${number}`, 'number');
+
+    if (slugs.has(part.slug)) fail(`slug repetido: ${part.slug}`, 'slug');
+    slugs.add(part.slug);
+
+    if (parts[index - 1]?.tone === part.tone) {
+      fail(`mesmo tom da parte anterior: ${part.tone}`, 'tone');
+    }
+
+    part.topics.forEach((topic, position) => {
+      if (topicIds.has(topic.id)) {
+        fail(`id repetido: ${topic.id}`, 'topics', position, 'id');
+      }
+      topicIds.add(topic.id);
+    });
+  });
+});
+
+export const aluraCourseSchema = z.strictObject({
+  id: slug,
+  partNumber,
+  name: text,
+  hours: text.optional(),
+  url: httpsUrl,
+});
+
+export const certificationSchema = z.strictObject({
+  name: text,
+  price: text,
+  priority: z.enum(['Alta', 'Média', 'Baixa', 'Cortar']),
+  when: text,
+  note: text,
+});
+
+export const quarterSchema = z.strictObject({
+  id: quarterId,
+  months: text,
+  focus: text,
+  partNumbers: z.array(partNumber),
+  courses: z.array(text),
+  deliverable: text,
+  milestones: z.array(text),
 });
 
 export type Site = z.infer<typeof siteSchema>;
+export type Resource = z.infer<typeof resourceSchema>;
+export type Topic = z.infer<typeof topicSchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type Part = z.infer<typeof partSchema>;
+export type AluraCourse = z.infer<typeof aluraCourseSchema>;
+export type Certification = z.infer<typeof certificationSchema>;
+export type Quarter = z.infer<typeof quarterSchema>;

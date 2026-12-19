@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Onest, Oxanium } from 'next/font/google';
-import { site } from '@/content/site';
+import { site } from '@/lib/content';
 import './globals.css';
 
 const sans = Onest({ variable: '--font-sans', subsets: ['latin'] });
