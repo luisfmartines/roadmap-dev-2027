@@ -1,7 +1,37 @@
 .section {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 32px;
+}
+
+/* Curvas nó → tópicos e nó → projeto. Coordenadas relativas à seção.
+   z-index 0 e depois do eixo no DOM: fica acima da linha central (canvas
+   ::before) e abaixo dos cartões, do nó e do projeto (z-index 1). */
+.connectors {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+  transition: stroke var(--dur-base) var(--ease-out);
+}
+
+.path[data-active] {
+  stroke: var(--tone);
+}
+
+.item {
+  position: relative;
+  z-index: 1;
 }
 
 /* O nó fica na coluna do meio e, com align-items: center, centraliza-se
@@ -37,5 +67,11 @@
 
   .node {
     order: -1;
+  }
+
+  /* Em uma coluna só, o nó fica acima dos cartões e as curvas não fazem
+     sentido. */
+  .connectors {
+    display: none;
   }
 }

@@ -1,12 +1,17 @@
+import type { Ref } from 'react';
 import type { Project } from '@/lib/schema';
 import { ChevronIcon, PencilIcon } from './icons';
 import styles from './ProjectBlock.module.css';
 
-type Props = Pick<Project, 'title'> & { label: string };
+type Props = Pick<Project, 'title'> & {
+  label: string;
+  ref?: Ref<HTMLButtonElement>;
+};
 
-export function ProjectBlock({ title, label }: Props) {
+export function ProjectBlock({ title, label, ref }: Props) {
   return (
     <button
+      ref={ref}
       type="button"
       className={styles.block}
       data-testid="project-block"
