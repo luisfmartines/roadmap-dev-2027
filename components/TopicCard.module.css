@@ -1,6 +1,4 @@
 .card {
-  width: 236px;
-  max-width: 100%;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -9,8 +7,8 @@
 .header {
   display: flex;
   align-items: center;
-  min-height: 38px;
-  padding: 8px 12px;
+  min-height: 46px;
+  padding: 10px 14px;
 }
 
 .title {

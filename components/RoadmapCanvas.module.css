@@ -2,8 +2,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 80px;
-  max-width: 1000px;
+  gap: 56px;
+  max-width: 1280px;
   margin-inline: auto;
   padding: 48px 40px 160px;
 }
@@ -12,7 +12,8 @@
 .canvas::before {
   content: '';
   position: absolute;
-  inset-block: 0;
+  top: 48px; /* = padding-top: a linha nasce na primeira parte */
+  bottom: 160px;
   left: 50%;
   width: 1px;
   background: var(--line);

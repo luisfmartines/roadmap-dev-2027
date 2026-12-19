@@ -1,7 +1,7 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 32px;
 }
 
 /* O nó fica na coluna do meio e, com align-items: center, centraliza-se
@@ -17,14 +17,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.column[data-side='left'] {
-  align-items: flex-end;
-}
-
-.column[data-side='right'] {
-  align-items: flex-start;
 }
 
 .node {
@@ -45,9 +37,5 @@
 
   .node {
     order: -1;
-  }
-
-  .column[data-side] {
-    align-items: center;
   }
 }

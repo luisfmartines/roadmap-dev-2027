@@ -16,5 +16,7 @@ test('layout estático mostra as 12 partes com seus projetos', async ({
   );
 
   await page.evaluate(() => document.fonts.ready);
+  // Se o teste reaproveitar um `next dev`, o indicador não entra no screenshot.
+  await page.addStyleTag({ content: 'nextjs-portal { display: none; }' });
   await page.screenshot({ path: 'docs/screens/etapa-2.png' });
 });
