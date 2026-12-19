@@ -1,30 +1,73 @@
-import type { Ref } from 'react';
-import type { Project } from '@/lib/schema';
+'use client';
+
+import { useId, useState, type Ref } from 'react';
+import type { Labels, Project } from '@/lib/schema';
+import { Collapse } from './Collapse';
 import { ChevronIcon, PencilIcon } from './icons';
 import styles from './ProjectBlock.module.css';
 
-type Props = Pick<Project, 'title'> & {
-  label: string;
-  ref?: Ref<HTMLButtonElement>;
+type Props = {
+  project: Project;
+  labels: Pick<Labels, 'projeto' | 'requisitos' | 'stack' | 'entregavel'>;
+  ref?: Ref<HTMLDivElement>;
 };
 
-export function ProjectBlock({ title, label, ref }: Props) {
+export function ProjectBlock({ project, labels, ref }: Props) {
+  const [open, setOpen] = useState(false);
+  const detailsId = useId();
+
   return (
-    <button
-      ref={ref}
-      type="button"
-      className={styles.block}
-      data-testid="project-block"
-      aria-expanded={false}
-    >
-      <span className={styles.icon}>
-        <PencilIcon size={14} />
-      </span>
-      <span className={styles.text}>
-        <span className={styles.label}>{label}</span>
-        <span className={styles.title}>{title}</span>
-      </span>
-      <ChevronIcon className={styles.chevron} size={16} />
-    </button>
+    <div ref={ref} className={styles.block}>
+      <button
+        type="button"
+        className={styles.trigger}
+        data-testid="project-block"
+        aria-expanded={open}
+        aria-controls={detailsId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className={styles.icon}>
+          <PencilIcon size={14} />
+        </span>
+        <span className={styles.text}>
+          <span className={styles.label}>{labels.projeto}</span>
+          <span className={styles.title}>{project.title}</span>
+        </span>
+        <ChevronIcon className={styles.chevron} size={16} />
+      </button>
+      <Collapse open={open} id={detailsId}>
+        <div className={styles.details}>
+          <p className={styles.summary}>{project.summary}</p>
+          <dl className={styles.facts}>
+            <div>
+              <dt className={styles.term}>{labels.requisitos}</dt>
+              <dd>
+                <ul className={styles.requirements}>
+                  {project.requirements.map((requirement) => (
+                    <li key={requirement}>{requirement}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt className={styles.term}>{labels.stack}</dt>
+              <dd>
+                <ul className={styles.stack}>
+                  {project.stack.map((item) => (
+                    <li key={item} className={styles.tag}>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt className={styles.term}>{labels.entregavel}</dt>
+              <dd className={styles.deliverable}>{project.deliverable}</dd>
+            </div>
+          </dl>
+        </div>
+      </Collapse>
+    </div>
   );
 }

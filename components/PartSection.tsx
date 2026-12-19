@@ -1,8 +1,8 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import type { LevelLabels, Part, Topic } from '@/lib/schema';
-import { useConnectors } from '@/lib/useConnectors';
+import type { Labels, Part, Topic } from '@/lib/schema';
+import { ConnectorsContext, useConnectors } from '@/lib/useConnectors';
 import { PartNode } from './PartNode';
 import { ProjectBlock } from './ProjectBlock';
 import { TopicCard } from './TopicCard';
@@ -10,10 +10,10 @@ import styles from './PartSection.module.css';
 
 type Props = {
   part: Part;
-  projectLabel: string;
-  levelLabels: LevelLabels;
-  /** Tópico em destaque: sua curva ganha a cor da parte. */
-  activeTopicId?: string;
+  labels: Labels;
+  /** Tópico aberto nesta parte: sua curva ganha a cor da parte. */
+  openTopicId?: string;
+  onToggleTopic?: (topicId: string) => void;
 };
 
 type TopicRef = ReturnType<typeof useConnectors>['topicRef'];
@@ -21,12 +21,15 @@ type TopicRef = ReturnType<typeof useConnectors>['topicRef'];
 function TopicColumn({
   topics,
   side,
-  levelLabels,
+  part,
+  labels,
+  openTopicId,
+  onToggleTopic,
   topicRef,
-}: {
+}: Omit<Props, 'part'> & {
   topics: Topic[];
   side: Topic['side'];
-  levelLabels: LevelLabels;
+  part: Part;
   topicRef: TopicRef;
 }) {
   return (
@@ -34,9 +37,12 @@ function TopicColumn({
       {topics.map((topic) => (
         <li key={topic.id} className={styles.item}>
           <TopicCard
-            title={topic.title}
-            level={topic.level}
-            levelLabels={levelLabels}
+            topic={topic}
+            tone={part.tone}
+            open={topic.id === openTopicId}
+            onToggle={() => onToggleTopic?.(topic.id)}
+            levelLabels={labels.niveis}
+            newTabLabel={labels.novaAba}
             ref={topicRef(topic.id, side, 'card')}
             headerRef={topicRef(topic.id, side, 'header')}
           />
@@ -48,69 +54,67 @@ function TopicColumn({
 
 export function PartSection({
   part,
-  projectLabel,
-  levelLabels,
-  activeTopicId,
+  labels,
+  openTopicId,
+  onToggleTopic,
 }: Props) {
-  const left = part.topics.filter((topic) => topic.side === 'left');
-  const right = part.topics.filter((topic) => topic.side === 'right');
-  const { paths, containerRef, nodeRef, projectRef, topicRef } = useConnectors<
-    HTMLElement,
-    HTMLButtonElement,
-    HTMLButtonElement
-  >();
+  const { paths, containerRef, nodeRef, projectRef, topicRef, animateFor } =
+    useConnectors<HTMLElement, HTMLButtonElement, HTMLDivElement>();
+  const columnProps = { part, labels, openTopicId, onToggleTopic, topicRef };
 
   return (
-    <section
-      ref={containerRef}
-      className={styles.section}
-      aria-labelledby={`parte-${part.number}`}
-    >
-      <svg
-        className={styles.connectors}
-        style={{ '--tone': `var(--${part.tone}-600)` } as CSSProperties}
-        data-testid="connectors"
-        aria-hidden="true"
-        focusable="false"
+    <ConnectorsContext value={animateFor}>
+      <section
+        ref={containerRef}
+        className={styles.section}
+        aria-labelledby={`parte-${part.number}`}
       >
-        {paths.map(({ key, d }) => (
-          <path
-            key={key}
-            d={d}
-            className={styles.path}
-            data-active={key === activeTopicId || undefined}
+        <svg
+          className={styles.connectors}
+          style={{ '--tone': `var(--${part.tone}-600)` } as CSSProperties}
+          data-testid="connectors"
+          aria-hidden="true"
+          focusable="false"
+        >
+          {paths.map(({ key, d }) => (
+            <path
+              key={key}
+              d={d}
+              className={styles.path}
+              data-active={key === openTopicId || undefined}
+            />
+          ))}
+        </svg>
+        <div className={styles.grid}>
+          <TopicColumn
+            {...columnProps}
+            topics={part.topics.filter((topic) => topic.side === 'left')}
+            side="left"
           />
-        ))}
-      </svg>
-      <div className={styles.grid}>
-        <TopicColumn
-          topics={left}
-          side="left"
-          levelLabels={levelLabels}
-          topicRef={topicRef}
-        />
-        <div className={styles.node} id={`parte-${part.number}`}>
-          <PartNode
-            ref={nodeRef}
-            number={part.number}
-            title={part.title}
-            tone={part.tone}
+          <div className={styles.node}>
+            <PartNode
+              ref={nodeRef}
+              id={`parte-${part.number}`}
+              number={part.number}
+              title={part.title}
+              tone={part.tone}
+              summary={part.summary}
+            />
+          </div>
+          <TopicColumn
+            {...columnProps}
+            topics={part.topics.filter((topic) => topic.side === 'right')}
+            side="right"
           />
         </div>
-        <TopicColumn
-          topics={right}
-          side="right"
-          levelLabels={levelLabels}
-          topicRef={topicRef}
-        />
-      </div>
-      <div className={styles.project}>
-        <ProjectBlock
-          ref={projectRef}
-          title={part.project.title}
-          label={projectLabel}
-        />
-      </div>
-    </section>
+        <div className={styles.project}>
+          <ProjectBlock
+            ref={projectRef}
+            project={part.project}
+            labels={labels}
+          />
+        </div>
+      </section>
+    </ConnectorsContext>
   );
 }

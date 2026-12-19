@@ -12,6 +12,10 @@ export const site = siteSchema.parse({
   rotulos: {
     navegacao: 'Seções do roadmap',
     projeto: 'PROJETO PRÁTICO',
+    requisitos: 'Requisitos',
+    stack: 'Stack',
+    entregavel: 'Entregável',
+    novaAba: 'abre em nova aba',
     niveis: {
       jr: { sigla: 'JR', ariaLabel: 'Nível: Júnior' },
       pleno: { sigla: 'PLENO', ariaLabel: 'Nível: Pleno' },

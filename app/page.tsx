@@ -1,5 +1,5 @@
 import { PageHeader } from '@/components/PageHeader';
-import { PartSection } from '@/components/PartSection';
+import { Roadmap } from '@/components/Roadmap';
 import { RoadmapCanvas } from '@/components/RoadmapCanvas';
 import { parts, site } from '@/lib/content';
 
@@ -8,14 +8,7 @@ export default function Home() {
     <main>
       <PageHeader site={site} />
       <RoadmapCanvas>
-        {parts.map((part) => (
-          <PartSection
-            key={part.slug}
-            part={part}
-            projectLabel={site.rotulos.projeto}
-            levelLabels={site.rotulos.niveis}
-          />
-        ))}
+        <Roadmap parts={parts} labels={site.rotulos} />
       </RoadmapCanvas>
     </main>
   );

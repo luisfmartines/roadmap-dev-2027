@@ -1,3 +1,42 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wrap[data-tone='navy'] {
+  --tone: var(--navy-600);
+  --tone-soft: var(--navy-100);
+}
+.wrap[data-tone='amber'] {
+  --tone: var(--amber-600);
+  --tone-soft: var(--amber-100);
+}
+.wrap[data-tone='violet'] {
+  --tone: var(--violet-600);
+  --tone-soft: var(--violet-100);
+}
+.wrap[data-tone='green'] {
+  --tone: var(--green-600);
+  --tone-soft: var(--green-100);
+}
+.wrap[data-tone='blue'] {
+  --tone: var(--blue-600);
+  --tone-soft: var(--blue-100);
+}
+.wrap[data-tone='red'] {
+  --tone: var(--red-600);
+  --tone-soft: var(--red-100);
+}
+.wrap[data-tone='teal'] {
+  --tone: var(--teal-600);
+  --tone-soft: var(--teal-100);
+}
+.wrap[data-tone='sand'] {
+  --tone: var(--sand-600);
+  --tone-soft: var(--sand-100);
+}
+
 .node {
   position: relative;
   z-index: 1;
@@ -12,39 +51,20 @@
   border-radius: 6px;
   color: var(--tone);
   text-align: left;
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.node[data-tone='navy'] {
-  --tone: var(--navy-600);
-  --tone-soft: var(--navy-100);
+@media (hover: hover) {
+  .node:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--tone) 45%, transparent);
+  }
 }
-.node[data-tone='amber'] {
-  --tone: var(--amber-600);
-  --tone-soft: var(--amber-100);
-}
-.node[data-tone='violet'] {
-  --tone: var(--violet-600);
-  --tone-soft: var(--violet-100);
-}
-.node[data-tone='green'] {
-  --tone: var(--green-600);
-  --tone-soft: var(--green-100);
-}
-.node[data-tone='blue'] {
-  --tone: var(--blue-600);
-  --tone-soft: var(--blue-100);
-}
-.node[data-tone='red'] {
-  --tone: var(--red-600);
-  --tone-soft: var(--red-100);
-}
-.node[data-tone='teal'] {
-  --tone: var(--teal-600);
-  --tone-soft: var(--teal-100);
-}
-.node[data-tone='sand'] {
-  --tone: var(--sand-600);
-  --tone-soft: var(--sand-100);
+
+.node:active {
+  transform: scale(0.98);
 }
 
 .chip {
@@ -71,4 +91,29 @@
 .chevron {
   flex: none;
   opacity: 0.8;
+  transform: rotate(0);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.node[aria-expanded='true'] .chevron {
+  transform: rotate(90deg);
+}
+
+.collapse {
+  position: relative;
+  z-index: 1;
+  width: 260px;
+  max-width: 100%;
+}
+
+/* Fundo opaco: cobre o eixo central que passa por trás. */
+.summary {
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
 }

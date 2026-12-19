@@ -1,16 +1,41 @@
 .block {
   position: relative;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
   width: 560px;
   max-width: 100%;
-  padding: 14px 16px;
   background: var(--project-bg);
   border: 1px solid var(--project-border);
   border-radius: 8px;
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+/* Mesmo hover e clique do nó da parte, mas só quando o ponteiro está no
+   cabeçalho (o detalhe aberto é texto, não botão). */
+@media (hover: hover) {
+  .block:has(.trigger:hover) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+}
+
+.block:has(.trigger:active) {
+  transform: scale(0.98);
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 7px;
   text-align: left;
+}
+
+.trigger:focus-visible {
+  outline-offset: -2px;
 }
 
 .icon {
@@ -33,7 +58,8 @@
   min-width: 0;
 }
 
-.label {
+.label,
+.term {
   color: var(--muted);
   font-family: var(--font-mono), monospace;
   font-size: 10px;
@@ -51,4 +77,69 @@
 .chevron {
   flex: none;
   color: var(--muted);
+  transform: rotate(0);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  transform: rotate(90deg);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 16px 16px 58px; /* alinha com o texto, depois do ícone */
+}
+
+.summary {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.term {
+  margin-bottom: 6px;
+}
+
+.requirements {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  list-style: disc;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 1px 8px;
+  background: var(--bg);
+  border: 1px solid var(--project-border);
+  border-radius: 4px;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.deliverable {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+@media (max-width: 720px) {
+  .details {
+    padding-left: 16px;
+  }
 }
