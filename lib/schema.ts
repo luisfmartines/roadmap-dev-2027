@@ -7,6 +7,8 @@ const quarterId = z.enum(['Q1', 'Q2', 'Q3', 'Q4']);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug inválido');
 /** Fase da carreira em que as vagas passam a cobrar o assunto. */
 const level = z.enum(['jr', 'pleno', 'senior']);
+/** Texto do selo de nível: sigla visível e nome completo para leitores de tela. */
+const levelLabel = z.strictObject({ sigla: text, ariaLabel: text });
 
 export const siteSchema = z
   .strictObject({
@@ -23,6 +25,11 @@ export const siteSchema = z
     rotulos: z.strictObject({
       navegacao: text,
       projeto: text,
+      niveis: z.strictObject({
+        jr: levelLabel,
+        pleno: levelLabel,
+        senior: levelLabel,
+      }),
     }),
   })
   .refine(({ abas, abaAtiva }) => abas.some((aba) => aba.id === abaAtiva), {
@@ -157,6 +164,8 @@ export const quarterSchema = z.strictObject({
 });
 
 export type Site = z.infer<typeof siteSchema>;
+export type Level = z.infer<typeof level>;
+export type LevelLabels = Site['rotulos']['niveis'];
 export type Resource = z.infer<typeof resourceSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Project = z.infer<typeof projectSchema>;

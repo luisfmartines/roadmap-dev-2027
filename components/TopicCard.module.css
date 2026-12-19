@@ -7,6 +7,7 @@
 .header {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 46px;
   padding: 10px 14px;
 }
@@ -15,4 +16,27 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
+}
+
+.level {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.level[data-level='jr'] {
+  background: var(--navy-100);
+  color: var(--navy-600);
+}
+.level[data-level='pleno'] {
+  background: var(--amber-100);
+  color: var(--amber-600);
+}
+.level[data-level='senior'] {
+  background: var(--violet-100);
+  color: var(--violet-600);
 }

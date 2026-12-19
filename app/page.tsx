@@ -13,6 +13,7 @@ export default function Home() {
             key={part.slug}
             part={part}
             projectLabel={site.rotulos.projeto}
+            levelLabels={site.rotulos.niveis}
           />
         ))}
       </RoadmapCanvas>
