@@ -1,0 +1,185 @@
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* Tema claro */
+:root {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --bg-subtle: #f4f6f8;
+  --ink: #14181f;
+  --muted: #5b6673;
+  --line: #e2e6ea;
+  --line-strong: rgba(20, 24, 31, 0.28);
+  --project-bg: #fff7ec;
+  --project-border: #f0dec4;
+  --focus: #14181f;
+
+  --navy-100: #e5eaf6;
+  --navy-600: #2a3f75;
+  --amber-100: #fdf0d2;
+  --amber-600: #8a5300;
+  --violet-100: #efe9fd;
+  --violet-600: #6236c4;
+  --green-100: #e0f4e6;
+  --green-600: #17703a;
+  --blue-100: #e2effd;
+  --blue-600: #1c5fb8;
+  --red-100: #fde8e7;
+  --red-600: #b3261e;
+  --teal-100: #dcf3f1;
+  --teal-600: #0b6b66;
+  --sand-100: #f4eee3;
+  --sand-600: #735c33;
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-expand: 260ms;
+  --dur-slow: 320ms;
+  --dur-panel: 360ms;
+}
+
+/* Tema escuro */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0f1217;
+  --bg-subtle: #171b22;
+  --ink: #eef1f5;
+  --muted: #9aa6b4;
+  --line: #262c35;
+  --line-strong: rgba(238, 241, 245, 0.28);
+  --project-bg: #231b10;
+  --project-border: #46361e;
+  --focus: #eef1f5;
+
+  --navy-100: #1b2440;
+  --navy-600: #a9bcf0;
+  --amber-100: #33260a;
+  --amber-600: #f2bd55;
+  --violet-100: #261d45;
+  --violet-600: #c3adfa;
+  --green-100: #102c1b;
+  --green-600: #6fd394;
+  --blue-100: #10283f;
+  --blue-600: #82bcfa;
+  --red-100: #391a18;
+  --red-600: #ff9d95;
+  --teal-100: #0c2d2b;
+  --teal-600: #63d3cb;
+  --sand-100: #2b251a;
+  --sand-600: #d8c194;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes badge-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
