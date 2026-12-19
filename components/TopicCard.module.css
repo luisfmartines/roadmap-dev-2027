@@ -37,14 +37,19 @@
   border-radius: inherit;
 }
 
+/* O anel de foco contorna o cabeçalho inteiro (o ::after), não só o texto. */
 .trigger:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 .trigger:focus-visible::after {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   border-radius: 5px;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--focus);
 }
 
 .level {

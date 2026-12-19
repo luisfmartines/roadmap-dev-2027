@@ -2,6 +2,7 @@
 
 import { useId, useState, type Ref } from 'react';
 import type { Part } from '@/lib/schema';
+import { closeOnEscape } from '@/lib/closeOnEscape';
 import { Collapse } from './Collapse';
 import { ChevronIcon } from './icons';
 import styles from './PartNode.module.css';
@@ -17,7 +18,11 @@ export function PartNode({ number, title, tone, summary, id, ref }: Props) {
   const summaryId = useId();
 
   return (
-    <div className={styles.wrap} data-tone={tone}>
+    <div
+      className={styles.wrap}
+      data-tone={tone}
+      onKeyDown={closeOnEscape(open, () => setOpen(false))}
+    >
       <button
         ref={ref}
         id={id}

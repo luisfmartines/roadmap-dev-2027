@@ -2,6 +2,7 @@
 
 import { useId, useState, type Ref } from 'react';
 import type { Labels, Project } from '@/lib/schema';
+import { closeOnEscape } from '@/lib/closeOnEscape';
 import { Collapse } from './Collapse';
 import { ChevronIcon, PencilIcon } from './icons';
 import styles from './ProjectBlock.module.css';
@@ -17,7 +18,11 @@ export function ProjectBlock({ project, labels, ref }: Props) {
   const detailsId = useId();
 
   return (
-    <div ref={ref} className={styles.block}>
+    <div
+      ref={ref}
+      className={styles.block}
+      onKeyDown={closeOnEscape(open, () => setOpen(false))}
+    >
       <button
         type="button"
         className={styles.trigger}
