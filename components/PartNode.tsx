@@ -1,12 +1,16 @@
+import type { Ref } from 'react';
 import type { Part } from '@/lib/schema';
 import { ChevronIcon } from './icons';
 import styles from './PartNode.module.css';
 
-type Props = Pick<Part, 'number' | 'title' | 'tone'>;
+type Props = Pick<Part, 'number' | 'title' | 'tone'> & {
+  ref?: Ref<HTMLButtonElement>;
+};
 
-export function PartNode({ number, title, tone }: Props) {
+export function PartNode({ number, title, tone, ref }: Props) {
   return (
     <button
+      ref={ref}
       type="button"
       className={styles.node}
       data-tone={tone}
