@@ -25,11 +25,13 @@ function makePart(number = '00', tone: Part['tone'] = 'navy'): Part {
     tone,
     quarter: 'Q1',
     priority: 'alto',
+    resources: [resource, resource],
     topics: [1, 2, 3, 4].map((i) => ({
       id: `${number}-topico-${i}`,
       code: `${number}.${i}`,
       title: `Tópico ${i}`,
       side: i <= 2 ? 'left' : 'right',
+      level: 'jr',
       summary: 'Resumo.',
       tags: ['tag'],
       resources: [resource],
@@ -84,10 +86,27 @@ describe('partSchema', () => {
     expect(accepts((p) => p.topics.pop())).toBe(false);
   });
 
-  it('exige de 1 a 4 recursos por tópico', () => {
-    expect(accepts((p) => (p.topics[0]!.resources = []))).toBe(false);
+  it('aceita de 0 a 3 recursos por tópico', () => {
+    expect(accepts((p) => (p.topics[0]!.resources = []))).toBe(true);
     expect(
-      accepts((p) => (p.topics[0]!.resources = Array(5).fill(resource))),
+      accepts((p) => (p.topics[0]!.resources = Array(3).fill(resource))),
+    ).toBe(true);
+    expect(
+      accepts((p) => (p.topics[0]!.resources = Array(4).fill(resource))),
+    ).toBe(false);
+  });
+
+  it('exige de 2 a 4 recursos na parte', () => {
+    expect(accepts((p) => (p.resources = [resource]))).toBe(false);
+    expect(accepts((p) => (p.resources = Array(5).fill(resource)))).toBe(false);
+  });
+
+  it('exige nível jr, pleno ou senior no tópico', () => {
+    expect(accepts((p) => (p.topics[0]!.level = 'senior'))).toBe(true);
+    expect(
+      accepts((p) => {
+        (p.topics[0] as { level: string }).level = 'junior';
+      }),
     ).toBe(false);
   });
 
@@ -107,8 +126,9 @@ describe('partSchema', () => {
     expect(accepts((p) => (p.topics[0]!.id = '00-Com Espaço'))).toBe(false);
   });
 
-  it('rejeita número de parte fora de 00 a 11', () => {
-    expect(partSchema.safeParse(makePart('12')).success).toBe(false);
+  it('aceita número de parte de 00 a 13', () => {
+    expect(partSchema.safeParse(makePart('13')).success).toBe(true);
+    expect(partSchema.safeParse(makePart('14')).success).toBe(false);
   });
 });
 
@@ -152,15 +172,27 @@ describe('schemas de cursos, certificações e trimestres', () => {
     expect(aluraCourseSchema.safeParse(course).success).toBe(true);
   });
 
+  const certification = {
+    name: 'Certificação',
+    price: 'Grátis',
+    priority: 'Alta',
+    when: 'Q1',
+    level: 'jr',
+    note: 'Nota',
+  };
+
+  it('aceita certificação válida', () => {
+    expect(certificationSchema.safeParse(certification).success).toBe(true);
+  });
+
   it('rejeita prioridade de certificação desconhecida', () => {
-    const certification = {
-      name: 'Certificação',
-      price: 'Grátis',
-      priority: 'Urgente',
-      when: 'Q1',
-      note: 'Nota',
-    };
-    expect(certificationSchema.safeParse(certification).success).toBe(false);
+    const invalid = { ...certification, priority: 'Urgente' };
+    expect(certificationSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it('exige nível na certificação', () => {
+    const semNivel = { ...certification, level: undefined };
+    expect(certificationSchema.safeParse(semNivel).success).toBe(false);
   });
 
   it('rejeita trimestre fora de Q1 a Q4', () => {

@@ -2,9 +2,11 @@ import { z } from 'zod';
 
 const text = z.string().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
-const partNumber = z.string().regex(/^(0\d|1[01])$/, 'use "00" a "11"');
+const partNumber = z.string().regex(/^(0\d|1[0-3])$/, 'use "00" a "13"');
 const quarterId = z.enum(['Q1', 'Q2', 'Q3', 'Q4']);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug inválido');
+/** Fase da carreira em que as vagas passam a cobrar o assunto. */
+const level = z.enum(['jr', 'pleno', 'senior']);
 
 export const siteSchema = z
   .strictObject({
@@ -40,9 +42,10 @@ export const topicSchema = z.strictObject({
   code: z.string().regex(/^\d{2}\.[1-8]$/, 'use o formato "02.3"'),
   title: text,
   side: z.enum(['left', 'right']),
+  level,
   summary: text,
   tags: z.array(text).min(1),
-  resources: z.array(resourceSchema).min(1).max(4),
+  resources: z.array(resourceSchema).max(3),
 });
 
 export const projectSchema = z.strictObject({
@@ -74,6 +77,7 @@ export const partSchema = z
     ]),
     quarter: quarterId,
     priority: z.enum(['crítico', 'alto', 'diferencial']),
+    resources: z.array(resourceSchema).min(2).max(4),
     topics: z.array(topicSchema).min(4).max(8),
     project: projectSchema,
   })
@@ -138,6 +142,7 @@ export const certificationSchema = z.strictObject({
   price: text,
   priority: z.enum(['Alta', 'Média', 'Baixa', 'Cortar']),
   when: text,
+  level,
   note: text,
 });
 

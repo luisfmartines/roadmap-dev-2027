@@ -1,216 +1,14 @@
 import type { Part, Resource } from '@/lib/schema';
 
-const roadmap: Resource = {
-  label: 'roadmap.sh: trilhas para desenvolvedores',
-  url: 'https://roadmap.sh',
-  kind: 'tool',
-  price: 'Grátis',
-};
-const typescriptDocs: Resource = {
-  label: 'TypeScript: documentação oficial',
-  url: 'https://www.typescriptlang.org/docs/',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const fullStackOpen: Resource = {
-  label: 'Full Stack Open (Universidade de Helsinque)',
-  url: 'https://fullstackopen.com/',
-  kind: 'course',
-  price: 'Grátis',
-};
-const reactDocs: Resource = {
-  label: 'React: documentação oficial',
-  url: 'https://react.dev',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const aluraReact: Resource = {
-  label: 'Alura: cursos de React',
-  url: 'https://www.alura.com.br/cursos-online-front-end/reactjs',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const aluraNest: Resource = {
-  label: 'Alura: API REST com NestJS e TypeScript',
-  url: 'https://www.alura.com.br/curso-online-nestjs-api-rest-typescript',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const nestDocs: Resource = {
-  label: 'NestJS: documentação oficial',
-  url: 'https://docs.nestjs.com',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const aluraData: Resource = {
-  label: 'Alura: cursos de dados',
-  url: 'https://www.alura.com.br/cursos-online-dados',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const postgresDocs: Resource = {
-  label: 'PostgreSQL: documentação oficial',
-  url: 'https://www.postgresql.org/docs/',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const prismaDocs: Resource = {
-  label: 'Prisma: documentação oficial',
-  url: 'https://www.prisma.io/docs',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const aluraTesting: Resource = {
-  label: 'Alura: primeiros testes com Jest e Testing Library',
-  url: 'https://www.alura.com.br/curso-online-react-primeiros-testes-jest-testing-library',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const testingLibraryDocs: Resource = {
-  label: 'Testing Library: documentação oficial',
-  url: 'https://testing-library.com',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const playwrightDocs: Resource = {
-  label: 'Playwright: documentação oficial',
-  url: 'https://playwright.dev',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const aluraCiCd: Resource = {
-  label: 'Alura: CI/CD, conceitos e práticas de pipeline',
-  url: 'https://www.alura.com.br/curso-online-ci-cd-conceitos-e-praticas-de-pipeline',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const aluraDelivery: Resource = {
-  label: 'Alura: entrega contínua com Docker e GitHub Actions (Python)',
-  url: 'https://www.alura.com.br/curso-online-entrega-continua-docker-githubactions-python',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const dockerDocs: Resource = {
-  label: 'Docker: documentação oficial',
-  url: 'https://docs.docker.com',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const actionsDocs: Resource = {
-  label: 'GitHub Actions: documentação oficial',
-  url: 'https://docs.github.com/actions',
-  kind: 'doc',
-  price: 'Grátis',
-};
+/** Documentação oficial e gratuita. */
+function doc(label: string, url: string): Resource {
+  return { label, url, kind: 'doc', price: 'Grátis' };
+}
 
-const aluraCloudPractitioner: Resource = {
-  label: 'Alura: formação AWS Certified Cloud Practitioner',
-  url: 'https://www.alura.com.br/formacao-aws-certified-cloud-practitioner',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const aluraContainersAws: Resource = {
-  label: 'Alura: formação Containers na AWS',
-  url: 'https://www.alura.com.br/formacao-containers-aws',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const skillBuilder: Resource = {
-  label: 'AWS Skill Builder',
-  url: 'https://skillbuilder.aws',
-  kind: 'course',
-  price: 'Grátis',
-};
-const aluraNext: Resource = {
-  label: 'Alura: formação Next.js',
-  url: 'https://cursos.alura.com.br/formacao-next-js',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const nextDocs: Resource = {
-  label: 'Next.js: documentação oficial',
-  url: 'https://nextjs.org/docs',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const aluraAgents: Resource = {
-  label: 'Alura: formação Criando Agentes de IA',
-  url: 'https://www.alura.com.br/formacao-criando-agentes-ia',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const aluraAi: Resource = {
-  label: 'Alura: cursos de Inteligência Artificial',
-  url: 'https://www.alura.com.br/cursos-online-inteligencia-artificial',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const mcpDocs: Resource = {
-  label: 'Model Context Protocol: documentação oficial',
-  url: 'https://modelcontextprotocol.io',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const deepLearningCourses: Resource = {
-  label: 'DeepLearning.AI: short courses',
-  url: 'https://www.deeplearning.ai/short-courses/',
-  kind: 'course',
-  price: 'Grátis',
-};
-const aluraMicroservices: Resource = {
-  label: 'Alura: Node.js, migração de monolito para microsserviço',
-  url: 'https://www.alura.com.br/curso-online-nodejs-migracao-monolito-para-microsservico',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const aluraCloud: Resource = {
-  label: 'Alura: cursos de Cloud',
-  url: 'https://www.alura.com.br/cursos-online-cloud',
-  kind: 'alura',
-  price: 'Alura · incluso',
-};
-const aluraDataStructures: Resource = {
-  label: 'Alura: introdução a estruturas de dados (artigo)',
-  url: 'https://www.alura.com.br/artigos/estruturas-de-dados-introducao',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const neetCode: Resource = {
-  label: 'NeetCode: trilha de problemas',
-  url: 'https://neetcode.io',
-  kind: 'course',
-  price: 'Grátis',
-};
-const cs50: Resource = {
-  label: 'CS50 (Universidade Harvard)',
-  url: 'https://cs50.harvard.edu',
-  kind: 'course',
-  price: 'Grátis',
-};
-const threeDocs: Resource = {
-  label: 'Three.js: documentação oficial',
-  url: 'https://threejs.org/docs/',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const r3fDocs: Resource = {
-  label: 'React Three Fiber: documentação oficial',
-  url: 'https://r3f.docs.pmnd.rs',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const gsapDocs: Resource = {
-  label: 'GSAP: documentação oficial',
-  url: 'https://gsap.com/docs/',
-  kind: 'doc',
-  price: 'Grátis',
-};
-const efSet: Resource = {
-  label: 'EF SET: teste de inglês com certificado',
-  url: 'https://www.efset.org',
-  kind: 'tool',
-  price: 'Grátis',
-};
+/** Conteúdo da assinatura Alura. Só URLs informadas no planejamento. */
+function alura(label: string, url: string): Resource {
+  return { label, url, kind: 'alura', price: 'Alura · incluso' };
+}
 
 const deliverable = 'Repositório + deploy + README com diagrama';
 
@@ -220,104 +18,166 @@ export const parts: Part[] = [
     slug: 'base-de-engenharia',
     title: 'BASE DE ENGENHARIA',
     summary:
-      'Fundamentos que sustentam todo o resto: versionamento, lógica, TypeScript e boas práticas de código.',
+      'Hábitos e ferramentas que toda vaga pressupõe: versionamento, TypeScript estrito, validação e leitura de documentação em inglês.',
     tone: 'navy',
     quarter: 'Q1',
     priority: 'crítico',
+    resources: [
+      {
+        label: 'roadmap.sh: trilhas para desenvolvedores',
+        url: 'https://roadmap.sh',
+        kind: 'tool',
+        price: 'Grátis',
+      },
+      doc(
+        'TypeScript: documentação oficial',
+        'https://www.typescriptlang.org/docs/',
+      ),
+      {
+        label: 'Full Stack Open (Universidade de Helsinque)',
+        url: 'https://fullstackopen.com/',
+        kind: 'course',
+        price: 'Grátis',
+      },
+    ],
     topics: [
       {
         id: '00-git-pull-requests',
         code: '00.1',
         title: 'Git flow e Pull Requests',
         side: 'left',
+        level: 'jr',
         summary:
-          'Fluxo de trabalho com branches, revisão de código e merge por Pull Request. As vagas cobram porque é assim que times entregam código sem quebrar a branch principal.',
+          'Trabalhar em branches, abrir Pull Requests pequenos e responder a revisões de código. É o fluxo de entrega de qualquer time, e a vaga júnior espera que você já chegue sabendo resolver conflito e fazer rebase.',
         tags: ['git', 'github', 'code review'],
-        resources: [roadmap, fullStackOpen],
+        resources: [
+          doc('Git: documentação oficial', 'https://git-scm.com/doc'),
+          doc(
+            'GitHub: Pull Requests',
+            'https://docs.github.com/en/pull-requests',
+          ),
+        ],
       },
       {
         id: '00-conventional-commits',
         code: '00.2',
         title: 'Conventional Commits',
         side: 'left',
+        level: 'jr',
         summary:
-          'Padrão de mensagens de commit com tipo, escopo e descrição. Times cobram porque deixa o histórico legível e permite gerar changelog e versão automaticamente.',
-        tags: ['git', 'padronização'],
-        resources: [roadmap],
+          'Convenção de mensagens de commit com tipo, escopo e descrição (feat, fix, chore…). Times adotam porque deixa o histórico legível e permite gerar versão e changelog automaticamente.',
+        tags: ['git', 'padronização', 'changelog'],
+        resources: [
+          doc(
+            'Conventional Commits 1.0.0',
+            'https://www.conventionalcommits.org/en/v1.0.0/',
+          ),
+        ],
       },
       {
         id: '00-logica-big-o',
         code: '00.3',
         title: 'Lógica e complexidade (Big-O)',
         side: 'left',
+        level: 'jr',
         summary:
-          'Resolver problemas com algoritmos e estimar como tempo e memória crescem com a entrada. Aparece em testes técnicos e evita código que trava quando os dados aumentam.',
-        tags: ['algoritmos', 'entrevista'],
-        resources: [roadmap],
+          'Resolver problemas com estruturas de dados básicas e estimar como tempo e memória crescem com a entrada. Cai em teste técnico de quase todo processo júnior e evita código que trava quando o volume de dados aumenta.',
+        tags: ['algoritmos', 'estruturas de dados', 'entrevista'],
+        resources: [],
       },
       {
         id: '00-terminal-linux',
         code: '00.4',
-        title: 'Terminal e Linux básico',
+        title: 'Terminal e Linux',
         side: 'left',
+        level: 'jr',
         summary:
-          'Navegar em arquivos e gerenciar processos, permissões e variáveis de ambiente pela linha de comando. Servidores, containers e pipelines rodam em Linux, e as vagas esperam que você se vire neles.',
-        tags: ['linux', 'shell'],
-        resources: [roadmap, fullStackOpen],
+          'Navegar no sistema de arquivos, ver processos, permissões, variáveis de ambiente e escrever scripts simples em shell. Servidores, containers e pipelines de CI rodam Linux, então a vaga espera autonomia no terminal.',
+        tags: ['linux', 'bash', 'shell'],
+        resources: [
+          doc(
+            'GNU Bash: manual oficial',
+            'https://www.gnu.org/software/bash/manual/',
+          ),
+        ],
       },
       {
         id: '00-typescript-estrito',
         code: '00.5',
-        title: 'TypeScript estrito (strict, generics, narrowing)',
+        title: 'TypeScript estrito (generics, narrowing)',
         side: 'right',
+        level: 'jr',
         summary:
-          'Usar o modo strict, tipos genéricos e refinamento de tipos para o compilador apontar erros antes da execução. É a linguagem pedida em grande parte das vagas fullstack.',
-        tags: ['typescript'],
-        resources: [typescriptDocs, fullStackOpen],
+          'Usar o modo strict, tipos genéricos e narrowing para que o compilador pegue erros antes de rodar. É a linguagem padrão das vagas de front e back em JavaScript, e saber tipar sem recorrer a any é o que diferencia o candidato.',
+        tags: ['typescript', 'tipos', 'generics'],
+        resources: [
+          doc(
+            'TypeScript Handbook: Generics',
+            'https://www.typescriptlang.org/docs/handbook/2/generics.html',
+          ),
+          doc(
+            'TypeScript Handbook: Narrowing',
+            'https://www.typescriptlang.org/docs/handbook/2/narrowing.html',
+          ),
+        ],
       },
       {
         id: '00-zod-validacao',
         code: '00.6',
         title: 'Zod e validação',
         side: 'right',
+        level: 'jr',
         summary:
-          'Validar em tempo de execução dados de APIs, formulários e variáveis de ambiente, com o tipo derivado do schema. As vagas cobram porque os tipos do TypeScript não existem na execução.',
-        tags: ['zod', 'typescript'],
-        resources: [typescriptDocs],
+          'Validar dados que vêm de fora (formulários, APIs, variáveis de ambiente) e derivar o tipo TypeScript do mesmo schema. Vagas cobram porque o tipo estático não protege nada em tempo de execução.',
+        tags: ['zod', 'validação', 'typescript'],
+        resources: [doc('Zod: documentação oficial', 'https://zod.dev')],
       },
       {
-        id: '00-clean-code-solid',
+        id: '00-desenvolvimento-com-ia',
         code: '00.7',
-        title: 'Clean Code e SOLID',
+        title: 'Desenvolvimento com IA (Claude Code, Copilot, spec-driven)',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Princípios para escrever módulos pequenos, com nomes claros e responsabilidades separadas. Entrevistas cobram porque código assim é mais barato de manter e testar.',
-        tags: ['arquitetura', 'boas práticas'],
-        resources: [roadmap],
+          'Usar agentes e assistentes de código a partir de uma especificação clara, revisando e testando tudo o que eles geram. Do júnior se espera usar a ferramenta sem aceitar código que não entende; no pleno, a cobrança é escrever a spec, dividir o trabalho e garantir qualidade com testes e revisão.',
+        tags: ['ia', 'produtividade', 'spec-driven'],
+        resources: [
+          doc(
+            'GitHub Copilot: documentação oficial',
+            'https://docs.github.com/en/copilot',
+          ),
+        ],
       },
       {
         id: '00-documentacao-ingles',
         code: '00.8',
-        title: 'Documentação em inglês',
+        title: 'Documentação técnica em inglês',
         side: 'right',
+        level: 'jr',
         summary:
-          'Ler documentação, mensagens de erro e issues direto em inglês. As vagas pedem leitura técnica porque a fonte oficial de quase toda ferramenta está nesse idioma.',
-        tags: ['inglês', 'leitura técnica'],
-        resources: [typescriptDocs, fullStackOpen],
+          'Ler documentação oficial e escrever README, descrição de PR e issue em inglês claro. A maior parte do material técnico só existe em inglês, e vagas internacionais e remotas testam isso na entrevista.',
+        tags: ['inglês', 'documentação', 'readme'],
+        resources: [
+          doc(
+            'Google: cursos de escrita técnica',
+            'https://developers.google.com/tech-writing',
+          ),
+        ],
       },
     ],
     project: {
       title: 'Toolkit TS',
       summary:
-        'Biblioteca de utilitários genéricos para datas em pt-BR, validação de CPF e CEP com Zod e formatação de moeda. Escrita em TypeScript estrito e publicada no npm.',
+        'Biblioteca de utilitários genéricos em TypeScript estrito: datas em pt-BR, validação de CPF e CEP com Zod e formatação de moeda. Publicada no npm, com todo o trabalho feito por Pull Requests e changelog gerado a partir dos commits.',
       requirements: [
-        'TypeScript com strict ligado e nenhum uso de any',
-        'Funções de datas em pt-BR, validação de CPF e CEP com Zod e formatação de moeda',
-        'Pacote publicado no npm com os tipos inclusos',
-        'Toda mudança entra por Pull Request, com Conventional Commits',
-        'Changelog gerado automaticamente a cada versão',
+        'tsconfig com "strict": true e nenhum any no código',
+        'Validação de CPF e CEP com schemas Zod e tipos derivados por z.infer',
+        'Cobertura de testes ≥ 80%',
+        'Pacote publicado no npm com versão semântica',
+        'Changelog gerado automaticamente a partir de Conventional Commits',
+        'Toda mudança entra por Pull Request com CI verde',
       ],
-      stack: ['TypeScript', 'Zod', 'npm', 'GitHub'],
+      stack: ['TypeScript', 'Zod', 'Vitest', 'GitHub Actions', 'npm'],
       deliverable,
     },
   },
@@ -326,104 +186,155 @@ export const parts: Part[] = [
     slug: 'react-typescript',
     title: 'REACT + TYPESCRIPT',
     summary:
-      'Construção de interfaces com componentes tipados, dados vindos de API e atenção a performance e acessibilidade.',
+      'A biblioteca de interface mais pedida nas vagas de front-end, do componente simples à arquitetura de aplicações grandes.',
     tone: 'blue',
     quarter: 'Q1',
     priority: 'alto',
+    resources: [
+      doc('React: documentação oficial', 'https://react.dev'),
+      alura(
+        'Alura: cursos de React',
+        'https://www.alura.com.br/cursos-online-front-end/reactjs',
+      ),
+    ],
     topics: [
       {
         id: '01-componentes-props-estado',
         code: '01.1',
         title: 'Componentes, props e estado',
         side: 'left',
+        level: 'jr',
         summary:
-          'Dividir a interface em componentes que recebem dados por props e guardam em estado o que muda. É a base do React e o primeiro assunto de um teste de front-end.',
-        tags: ['react'],
-        resources: [reactDocs, aluraReact],
+          'Dividir a interface em componentes, passar dados por props e guardar estado local. É a base de qualquer tela em React e o primeiro assunto do teste técnico de front-end.',
+        tags: ['react', 'componentes', 'estado'],
+        resources: [doc('React: aprenda React', 'https://react.dev/learn')],
       },
       {
-        id: '01-hooks',
+        id: '01-hooks-regras',
         code: '01.2',
         title: 'Hooks e regras do React',
         side: 'left',
+        level: 'jr',
         summary:
-          'Usar useState, useEffect e hooks próprios respeitando as regras de chamada. As vagas cobram porque o mau uso de efeitos é fonte comum de bugs e renderizações em excesso.',
+          'useState, useEffect, useMemo, hooks customizados e as regras que o React impõe (componentes puros, hooks só no topo). Vagas cobram porque efeitos mal escritos geram bugs de renderização e loops difíceis de achar.',
         tags: ['react', 'hooks'],
-        resources: [reactDocs, aluraReact],
+        resources: [
+          doc(
+            'React: referência de hooks',
+            'https://react.dev/reference/react/hooks',
+          ),
+          doc('React: regras do React', 'https://react.dev/reference/rules'),
+        ],
       },
       {
         id: '01-estado-global',
         code: '01.3',
-        title: 'Estado global (Context, Zustand/Redux Toolkit)',
+        title: 'Estado global (Context, Zustand, Redux Toolkit)',
         side: 'left',
+        level: 'jr',
         summary:
-          'Compartilhar estado entre telas com Context, Zustand ou Redux Toolkit, sabendo quando cada um faz sentido. Muitas vagas citam uma dessas opções.',
-        tags: ['context', 'zustand', 'redux'],
-        resources: [reactDocs, aluraReact],
+          'Compartilhar estado entre telas sem passar props por vários níveis. Muitas bases de código usam Redux Toolkit ou Zustand, e a vaga espera que você saiba quando um Context basta.',
+        tags: ['react', 'estado', 'redux', 'zustand'],
+        resources: [
+          doc(
+            'React: passando dados com Context',
+            'https://react.dev/learn/passing-data-deeply-with-context',
+          ),
+          doc(
+            'Redux Toolkit: documentação oficial',
+            'https://redux-toolkit.js.org',
+          ),
+        ],
       },
       {
         id: '01-react-query',
         code: '01.4',
-        title: 'Consumo de API com React Query',
+        title: 'Dados do servidor com React Query',
         side: 'left',
+        level: 'jr',
         summary:
-          'Buscar, guardar em cache e atualizar dados do servidor, tratando carregamento e erro. As vagas cobram porque quase todo front-end conversa com uma API.',
-        tags: ['react query', 'api'],
-        resources: [reactDocs, aluraReact],
+          'Buscar, guardar em cache e invalidar dados da API com TanStack Query, tratando carregamento e erro. Substitui o par useEffect + useState para chamadas HTTP e virou padrão em projetos novos.',
+        tags: ['react', 'tanstack query', 'cache', 'api'],
+        resources: [
+          doc(
+            'TanStack Query: documentação oficial',
+            'https://tanstack.com/query/latest',
+          ),
+        ],
       },
       {
         id: '01-formularios-validacao',
         code: '01.5',
         title: 'Formulários e validação',
         side: 'right',
+        level: 'jr',
         summary:
-          'Controlar campos, validar a entrada e mostrar erros claros ao usuário. Cadastro, login e checkout são formulários, por isso o tema aparece em testes práticos.',
-        tags: ['formulários', 'validação'],
-        resources: [reactDocs, aluraReact],
+          'Formulários controlados, mensagens de erro acessíveis e validação com schema no cliente. Quase todo produto tem cadastro, login e checkout, então isso aparece em toda vaga de front.',
+        tags: ['react', 'formulários', 'validação'],
+        resources: [
+          doc(
+            'React Hook Form: documentação oficial',
+            'https://react-hook-form.com',
+          ),
+        ],
       },
       {
-        id: '01-performance',
+        id: '01-performance-web-vitals',
         code: '01.6',
-        title: 'Performance (memo, Suspense)',
+        title: 'Performance e Core Web Vitals',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Evitar renderizações desnecessárias com memo e carregar partes da tela sob demanda com Suspense. Vagas perguntam como diagnosticar e corrigir uma interface lenta.',
-        tags: ['performance', 'suspense'],
-        resources: [reactDocs],
+          'Medir e melhorar LCP, INP e CLS, reduzir bundle e evitar renderizações desnecessárias. O júnior apenas não deve piorar a performance; do pleno se espera diagnosticar com DevTools e Lighthouse e propor a correção.',
+        tags: ['performance', 'web vitals', 'lighthouse'],
+        resources: [
+          doc('web.dev: Web Vitals', 'https://web.dev/articles/vitals'),
+        ],
       },
       {
-        id: '01-acessibilidade',
+        id: '01-acessibilidade-wcag',
         code: '01.7',
-        title: 'Acessibilidade',
+        title: 'Acessibilidade (WCAG)',
         side: 'right',
+        level: 'jr',
         summary:
-          'Usar HTML semântico, navegação por teclado, foco visível e contraste adequado. Empresas cobram porque o produto precisa funcionar para todas as pessoas e há exigência legal.',
-        tags: ['a11y', 'html'],
-        resources: [reactDocs],
+          'HTML semântico, navegação por teclado, contraste e atributos ARIA conforme as diretrizes WCAG. Empresas cobram por exigência legal e porque erros de acessibilidade são fáceis de achar em revisão de código.',
+        tags: ['acessibilidade', 'wcag', 'aria'],
+        resources: [
+          doc(
+            'W3C: visão geral da WCAG',
+            'https://www.w3.org/WAI/standards-guidelines/wcag/',
+          ),
+          doc(
+            'MDN: acessibilidade',
+            'https://developer.mozilla.org/en-US/docs/Web/Accessibility',
+          ),
+        ],
       },
       {
-        id: '01-componentes-reutilizaveis',
+        id: '01-arquitetura-front',
         code: '01.8',
-        title: 'Componentes reutilizáveis',
+        title: 'Arquitetura de front: design system e microfrontends',
         side: 'right',
+        level: 'senior',
         summary:
-          'Criar componentes com API clara, composição e variações, como base de um design system. Times cobram porque reduz duplicação e mantém a interface consistente.',
-        tags: ['design system', 'composição'],
-        resources: [reactDocs, aluraReact],
+          'Organizar uma biblioteca de componentes compartilhada e dividir aplicações grandes entre vários times. Enquanto júnior e pleno consomem o design system, do sênior se espera desenhá-lo, versioná-lo e decidir quando microfrontends compensam o custo.',
+        tags: ['arquitetura', 'design system', 'microfrontends'],
+        resources: [],
       },
     ],
     project: {
       title: 'Dashboard de finanças pessoais',
       summary:
-        'App de controle de gastos com categorias, filtros e gráficos, consumindo uma API mock. Usa um design system próprio e acessível.',
+        'App de controle de gastos com categorias, filtros e gráficos, consumindo uma API mock em json-server com React Query. A interface usa um design system próprio e acessível.',
       requirements: [
-        'Cadastro, edição e exclusão de gastos com categorias',
-        'Filtros por categoria e período aplicados à lista e aos gráficos',
-        'Dados lidos e gravados em um json-server usando React Query',
-        'Componentes de interface vindos de um design system próprio',
-        'Auditoria com axe sem erros',
+        'CRUD de gastos com categorias e filtros por período',
+        'Dados da API mock (json-server) carregados e invalidados com React Query',
+        'Componentes do design system documentados e reutilizados em todas as telas',
+        'Nenhum erro do axe nas telas principais',
+        'Lighthouse ≥ 90 em performance e acessibilidade',
       ],
-      stack: ['React', 'TypeScript', 'React Query', 'json-server', 'axe'],
+      stack: ['React', 'TypeScript', 'TanStack Query', 'json-server', 'Vitest'],
       deliverable,
     },
   },
@@ -432,189 +343,349 @@ export const parts: Part[] = [
     slug: 'node-nestjs',
     title: 'NODE.JS + NESTJS',
     summary:
-      'Back-end em Node.js com NestJS: APIs REST com validação, autenticação, documentação e segurança.',
+      'Backend em TypeScript com NestJS: o framework Node mais citado nas vagas, com APIs seguras, documentadas e observáveis.',
     tone: 'green',
     quarter: 'Q1',
     priority: 'crítico',
+    resources: [
+      alura(
+        'Alura: API REST com NestJS e TypeScript',
+        'https://www.alura.com.br/curso-online-nestjs-api-rest-typescript',
+      ),
+      doc('NestJS: documentação oficial', 'https://docs.nestjs.com'),
+      doc('OWASP Top 10', 'https://owasp.org/www-project-top-ten/'),
+    ],
     topics: [
       {
         id: '02-node-event-loop',
         code: '02.1',
         title: 'Node, event loop e código assíncrono',
         side: 'left',
+        level: 'jr',
         summary:
-          'Como o Node executa código, como o event loop agenda tarefas e como usar promises e async/await. Vagas perguntam porque bloquear o event loop derruba a performance da API inteira.',
-        tags: ['node', 'async'],
-        resources: [nestDocs, aluraNest],
+          'Como o Node executa código numa única thread com event loop, e como usar Promises e async/await sem bloquear o processo. Aparece em entrevista e explica por que um loop pesado derruba a API inteira.',
+        tags: ['node', 'event loop', 'async'],
+        resources: [
+          doc(
+            'Node.js: event loop, timers e process.nextTick',
+            'https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick',
+          ),
+        ],
       },
       {
-        id: '02-rest-http',
+        id: '02-design-apis-rest',
         code: '02.2',
-        title: 'REST e HTTP',
+        title: 'Design de APIs REST: versionamento, paginação e idempotência',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Modelar recursos com métodos, status codes, cabeçalhos e paginação. É o contrato entre front-end e back-end e assunto certo em entrevista.',
-        tags: ['http', 'rest'],
-        resources: [aluraNest, nestDocs],
+          'Desenhar rotas, códigos de status, paginação, versionamento e operações idempotentes. O júnior implementa endpoints que já foram definidos; o pleno decide o contrato e garante que ele evolua sem quebrar clientes.',
+        tags: ['rest', 'http', 'api design'],
+        resources: [
+          doc(
+            'RFC 9110: semântica do HTTP',
+            'https://www.rfc-editor.org/rfc/rfc9110',
+          ),
+          doc(
+            'NestJS: versionamento',
+            'https://docs.nestjs.com/techniques/versioning',
+          ),
+        ],
       },
       {
-        id: '02-nestjs',
+        id: '02-nestjs-modulos-di',
         code: '02.3',
         title: 'NestJS: módulos, injeção de dependência e providers',
         side: 'left',
+        level: 'jr',
         summary:
-          'Organizar a aplicação em módulos, controllers e providers ligados por injeção de dependência. Vagas com Node citam NestJS porque essa estrutura facilita testar e crescer o time.',
-        tags: ['nestjs', 'arquitetura'],
-        resources: [aluraNest, nestDocs],
+          'Organizar a aplicação em módulos e deixar o container de injeção de dependência montar os serviços. É a estrutura de qualquer projeto NestJS e o que torna o código testável com mocks.',
+        tags: ['nestjs', 'injeção de dependência', 'arquitetura'],
+        resources: [
+          doc('NestJS: módulos', 'https://docs.nestjs.com/modules'),
+          doc('NestJS: providers', 'https://docs.nestjs.com/providers'),
+        ],
       },
       {
         id: '02-dtos-validacao',
         code: '02.4',
         title: 'DTOs e validação',
         side: 'left',
+        level: 'jr',
         summary:
-          'Definir o formato de entrada de cada rota e rejeitar o que não bate, usando DTOs e pipes. As vagas cobram porque dado sem validação vira bug ou falha de segurança.',
-        tags: ['nestjs', 'validação'],
-        resources: [nestDocs, aluraNest],
+          'Definir o formato de entrada e saída de cada rota e rejeitar dados inválidos antes de chegar na regra de negócio. Vagas cobram porque é a primeira barreira contra bugs e ataques por entrada maliciosa.',
+        tags: ['nestjs', 'dto', 'validação'],
+        resources: [
+          doc(
+            'NestJS: validação',
+            'https://docs.nestjs.com/techniques/validation',
+          ),
+        ],
       },
       {
-        id: '02-autenticacao-jwt',
+        id: '02-autenticacao-autorizacao',
         code: '02.5',
-        title: 'Autenticação (JWT e refresh token)',
+        title: 'Autenticação e autorização: JWT, OAuth2/OIDC e RBAC',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Emitir um token de acesso curto e um refresh token para renovar a sessão, protegendo rotas com guards. Quase todo sistema tem login, e as vagas esperam que você saiba implementar e revogar.',
-        tags: ['jwt', 'segurança'],
-        resources: [nestDocs],
+          'Identificar o usuário com JWT ou provedores OAuth2/OIDC e controlar o que cada papel pode fazer. Do júnior se espera proteger rotas com uma estratégia pronta; do pleno, escolher o fluxo certo, lidar com refresh token e revogação e modelar as permissões.',
+        tags: ['auth', 'jwt', 'oauth2', 'rbac'],
+        resources: [
+          doc(
+            'NestJS: autenticação',
+            'https://docs.nestjs.com/security/authentication',
+          ),
+          doc(
+            'NestJS: autorização',
+            'https://docs.nestjs.com/security/authorization',
+          ),
+          doc(
+            'RFC 7519: JSON Web Token',
+            'https://www.rfc-editor.org/rfc/rfc7519',
+          ),
+        ],
       },
       {
         id: '02-erros-logs',
         code: '02.6',
-        title: 'Erros e logs',
+        title: 'Erros e logs estruturados',
         side: 'right',
+        level: 'jr',
         summary:
-          'Tratar exceções de forma centralizada, responder com status coerentes e registrar logs estruturados. Vagas cobram porque sem isso ninguém descobre o que quebrou em produção.',
-        tags: ['observabilidade', 'logs'],
-        resources: [nestDocs],
+          'Padronizar respostas de erro com exception filters e registrar logs em JSON com contexto da requisição. Sem isso não dá para investigar um problema em produção, e é a primeira coisa que o time pede ao revisar uma API.',
+        tags: ['logs', 'erros', 'observabilidade'],
+        resources: [
+          doc(
+            'NestJS: exception filters',
+            'https://docs.nestjs.com/exception-filters',
+          ),
+          doc('NestJS: logger', 'https://docs.nestjs.com/techniques/logger'),
+        ],
       },
       {
         id: '02-openapi-swagger',
         code: '02.7',
         title: 'OpenAPI/Swagger',
         side: 'right',
+        level: 'jr',
         summary:
-          'Descrever a API no padrão OpenAPI e publicar a documentação interativa com Swagger. Times cobram porque quem consome a API precisa saber chamá-la sem ler o código.',
-        tags: ['openapi', 'documentação'],
-        resources: [nestDocs, aluraNest],
+          'Gerar a especificação OpenAPI a partir do código e publicar a documentação interativa com Swagger UI. É o contrato que o front e outros times usam para integrar sem precisar perguntar ao backend.',
+        tags: ['openapi', 'swagger', 'documentação'],
+        resources: [
+          doc(
+            'NestJS: OpenAPI',
+            'https://docs.nestjs.com/openapi/introduction',
+          ),
+          doc(
+            'Especificação OpenAPI',
+            'https://spec.openapis.org/oas/latest.html',
+          ),
+        ],
       },
       {
         id: '02-seguranca-owasp',
         code: '02.8',
-        title: 'Segurança básica (OWASP Top 10)',
+        title: 'Segurança de aplicações (OWASP Top 10)',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Conhecer os riscos mais comuns em aplicações web, como injeção e controle de acesso quebrado, e como evitá-los. Vagas cobram porque uma falha dessas expõe dados de clientes.',
-        tags: ['owasp', 'segurança'],
-        resources: [nestDocs],
+          'Conhecer as vulnerabilidades mais comuns (injeção, controle de acesso quebrado, falhas de autenticação) e como evitá-las. O júnior segue as práticas do time; o pleno identifica falhas em revisão de código e configura headers, rate limit e gestão de segredos.',
+        tags: ['segurança', 'owasp'],
+        resources: [
+          doc('OWASP Cheat Sheet Series', 'https://cheatsheetseries.owasp.org'),
+        ],
       },
     ],
     project: {
       title: 'API de candidaturas',
       summary:
-        'Back-end NestJS para acompanhar vagas e etapas de processos seletivos. Tem autenticação JWT e documentação Swagger.',
+        'Backend NestJS para acompanhar vagas e as etapas de cada processo seletivo. Tem autenticação JWT com papéis, paginação e documentação Swagger.',
       requirements: [
-        'CRUD de vagas e de etapas do processo seletivo',
-        'Autenticação JWT com refresh token; cada usuário vê apenas os próprios dados',
-        'Entradas validadas por DTOs, com erro 400 quando inválidas',
-        'Todas as rotas documentadas no Swagger',
+        'Login com JWT e rotas protegidas por papel (RBAC) com ao menos 2 papéis',
+        'Listagens paginadas com limite máximo por página',
+        'Todos os DTOs validados; entrada inválida responde 400 com erro padronizado',
+        'Documentação Swagger cobrindo 100% das rotas',
+        'Cobertura de testes ≥ 70%',
         'README com diagrama de arquitetura',
       ],
-      stack: ['Node.js', 'NestJS', 'TypeScript', 'JWT', 'Swagger'],
+      stack: [
+        'Node.js',
+        'NestJS',
+        'TypeScript',
+        'PostgreSQL',
+        'Swagger',
+        'Jest',
+      ],
       deliverable,
     },
   },
   {
     number: '03',
-    slug: 'postgresql-prisma',
-    title: 'POSTGRESQL + PRISMA',
+    slug: 'bancos-de-dados',
+    title: 'BANCOS DE DADOS',
     summary:
-      'Modelagem e consulta de dados relacionais com PostgreSQL, usando Prisma no código TypeScript.',
+      'Modelar, consultar e otimizar dados no PostgreSQL, com ORM, NoSQL e cache para os casos em que o relacional não basta.',
     tone: 'violet',
     quarter: 'Q1',
     priority: 'crítico',
+    resources: [
+      alura(
+        'Alura: cursos de dados',
+        'https://www.alura.com.br/cursos-online-dados',
+      ),
+      doc(
+        'PostgreSQL: documentação oficial',
+        'https://www.postgresql.org/docs/',
+      ),
+      doc('Prisma: documentação oficial', 'https://www.prisma.io/docs'),
+      doc('Redis: documentação oficial', 'https://redis.io/docs/latest/'),
+    ],
     topics: [
       {
-        id: '03-modelagem-normalizacao',
+        id: '03-modelagem-relacional',
         code: '03.1',
         title: 'Modelagem relacional e normalização',
         side: 'left',
+        level: 'jr',
         summary:
-          'Desenhar tabelas, chaves e relacionamentos sem duplicar informação. Vagas cobram porque um modelo ruim é caro de corrigir depois que há dados.',
-        tags: ['sql', 'modelagem'],
-        resources: [postgresDocs, aluraData],
+          'Transformar requisitos em tabelas, chaves e relacionamentos, aplicando as formas normais para evitar dados duplicados. Um schema mal modelado contamina toda a aplicação, por isso aparece em entrevista desde o júnior.',
+        tags: ['sql', 'modelagem', 'normalização'],
+        resources: [
+          doc(
+            'PostgreSQL: definição de dados',
+            'https://www.postgresql.org/docs/current/ddl.html',
+          ),
+        ],
       },
       {
-        id: '03-sql-consultas',
+        id: '03-sql-avancado',
         code: '03.2',
-        title: 'SQL: JOINs, agregações e subqueries',
+        title: 'SQL avançado: window functions e CTEs',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Combinar tabelas, agrupar resultados e compor consultas. Testes técnicos pedem SQL escrito à mão, mesmo em times que usam ORM.',
-        tags: ['sql'],
-        resources: [postgresDocs, aluraData],
+          'Usar window functions para rankings e totais acumulados e CTEs para quebrar consultas complexas em partes legíveis. O júnior escreve SELECT com JOIN e GROUP BY; o pleno resolve relatórios no banco em vez de processar tudo na aplicação.',
+        tags: ['sql', 'window functions', 'cte'],
+        resources: [
+          doc(
+            'PostgreSQL: window functions',
+            'https://www.postgresql.org/docs/current/tutorial-window.html',
+          ),
+          doc(
+            'PostgreSQL: consultas WITH (CTEs)',
+            'https://www.postgresql.org/docs/current/queries-with.html',
+          ),
+        ],
       },
       {
         id: '03-indices-explain',
         code: '03.3',
         title: 'Índices e EXPLAIN',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Criar índices e ler o plano de execução para saber por que uma consulta está lenta. As vagas cobram porque é o primeiro passo para resolver gargalo no banco.',
-        tags: ['sql', 'performance'],
-        resources: [postgresDocs],
+          'Ler o plano de execução com EXPLAIN ANALYZE e criar índices que realmente atendem às consultas. Do júnior se espera saber o que é um índice; do pleno, achar a consulta lenta em produção e provar com o plano que a correção funcionou.',
+        tags: ['sql', 'índices', 'performance'],
+        resources: [
+          doc(
+            'PostgreSQL: índices',
+            'https://www.postgresql.org/docs/current/indexes.html',
+          ),
+          doc(
+            'PostgreSQL: usando EXPLAIN',
+            'https://www.postgresql.org/docs/current/using-explain.html',
+          ),
+        ],
       },
       {
-        id: '03-transacoes',
+        id: '03-transacoes-locks',
         code: '03.4',
-        title: 'Transações e consistência',
-        side: 'right',
+        title: 'Transações, isolamento e locks',
+        side: 'left',
+        level: 'pleno',
         summary:
-          'Agrupar operações para que todas aconteçam ou nenhuma, entendendo isolamento e concorrência. Vagas cobram porque pagamentos e estoque dependem disso.',
-        tags: ['sql', 'transações'],
-        resources: [postgresDocs, prismaDocs],
+          'Garantir consistência com transações, escolher o nível de isolamento e entender quando o banco bloqueia linhas. O júnior usa a transação que o ORM oferece; o pleno evita condições de corrida e deadlocks em operações concorrentes, como reservas e pagamentos.',
+        tags: ['sql', 'transações', 'concorrência'],
+        resources: [
+          doc(
+            'PostgreSQL: isolamento de transações',
+            'https://www.postgresql.org/docs/current/transaction-iso.html',
+          ),
+          doc(
+            'PostgreSQL: locks explícitos',
+            'https://www.postgresql.org/docs/current/explicit-locking.html',
+          ),
+        ],
       },
       {
         id: '03-prisma-migrations',
         code: '03.5',
         title: 'Prisma: schema e migrations',
         side: 'right',
+        level: 'jr',
         summary:
-          'Declarar o modelo no schema do Prisma, gerar o cliente tipado e versionar mudanças com migrations. Aparece em vagas TypeScript porque liga o banco aos tipos da aplicação.',
-        tags: ['prisma', 'orm'],
-        resources: [prismaDocs],
+          'Descrever o modelo no schema do Prisma, gerar migrations versionadas e consultar com um cliente tipado. É o ORM mais comum em projetos TypeScript novos e cobre a maior parte do acesso a dados do dia a dia.',
+        tags: ['prisma', 'orm', 'migrations'],
+        resources: [],
       },
       {
         id: '03-supabase-rls',
         code: '03.6',
-        title: 'Supabase (Postgres gerenciado e RLS)',
+        title: 'Supabase e RLS',
         side: 'right',
+        level: 'jr',
         summary:
-          'Usar Postgres hospedado e restringir o acesso por linha com Row Level Security. Vagas pedem porque entrega banco pronto, e sem RLS os dados podem ficar expostos.',
-        tags: ['supabase', 'rls'],
-        resources: [postgresDocs, prismaDocs],
+          'Usar o Supabase como Postgres gerenciado com autenticação e proteger as tabelas com Row Level Security. Startups adotam muito para entregar rápido, e RLS mal configurada expõe os dados de todos os usuários.',
+        tags: ['supabase', 'postgres', 'rls'],
+        resources: [
+          doc(
+            'Supabase: Row Level Security',
+            'https://supabase.com/docs/guides/database/postgres/row-level-security',
+          ),
+        ],
+      },
+      {
+        id: '03-nosql-mongodb-dynamodb',
+        code: '03.7',
+        title: 'NoSQL: MongoDB e DynamoDB',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Modelar dados em documentos ou em pares chave-valor, partindo dos padrões de acesso em vez das entidades. O júnior consegue fazer CRUD; o pleno decide quando NoSQL compensa e desenha chaves de partição que escalam.',
+        tags: ['nosql', 'mongodb', 'dynamodb'],
+        resources: [
+          doc('MongoDB: documentação oficial', 'https://www.mongodb.com/docs/'),
+          doc(
+            'Amazon DynamoDB: documentação oficial',
+            'https://docs.aws.amazon.com/dynamodb/',
+          ),
+        ],
+      },
+      {
+        id: '03-redis-cache',
+        code: '03.8',
+        title: 'Redis e estratégias de cache',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Guardar resultados caros em memória com Redis usando cache-aside, TTL e invalidação. Do júnior se espera saber usar um cache pronto; do pleno, decidir o que cachear, como invalidar e como evitar dados velhos ou estouro de memória.',
+        tags: ['redis', 'cache', 'performance'],
+        resources: [],
       },
     ],
     project: {
       title: 'Banco de uma biblioteca',
       summary:
-        'Schema Prisma de livros, autores, membros e empréstimos, com migrations e seed. Inclui consultas analíticas com índices justificados.',
+        'Schema Prisma de livros, autores, membros e empréstimos, com migrations, seed e consultas analíticas otimizadas. A consulta mais pesada passa a ser servida por cache no Redis.',
       requirements: [
-        'Schema com livros, autores, membros e empréstimos, criado por migrations',
-        'Seed que popula o banco com um único comando',
-        '5 consultas analíticas, entre elas mais emprestados, atrasos e ranking de leitores',
-        'Índices justificados com a saída do EXPLAIN antes e depois',
+        'Schema normalizado com migrations versionadas e seed reproduzível',
+        '5 consultas analíticas usando window functions e CTEs',
+        'Cada índice criado justificado com EXPLAIN ANALYZE antes e depois no README',
+        'Cache Redis com TTL e invalidação na consulta mais pesada',
+        'Testes de integração das consultas contra um Postgres real',
       ],
-      stack: ['PostgreSQL', 'Prisma', 'TypeScript'],
+      stack: ['PostgreSQL', 'Prisma', 'Redis', 'TypeScript', 'Docker'],
       deliverable,
     },
   },
@@ -623,754 +694,1585 @@ export const parts: Part[] = [
     slug: 'testes-automatizados',
     title: 'TESTES AUTOMATIZADOS',
     summary:
-      'Testes unitários, de integração e de ponta a ponta para mudar o código com segurança.',
+      'Testes em todas as camadas, do unitário ao de carga, para entregar mudanças com confiança.',
     tone: 'amber',
     quarter: 'Q1',
     priority: 'alto',
+    resources: [
+      alura(
+        'Alura: primeiros testes com Jest e Testing Library',
+        'https://www.alura.com.br/curso-online-react-primeiros-testes-jest-testing-library',
+      ),
+      doc(
+        'Testing Library: documentação oficial',
+        'https://testing-library.com',
+      ),
+      doc('Playwright: documentação oficial', 'https://playwright.dev'),
+      doc(
+        'Grafana k6: documentação oficial',
+        'https://grafana.com/docs/k6/latest/',
+      ),
+    ],
     topics: [
       {
         id: '04-piramide-testes',
         code: '04.1',
         title: 'Pirâmide de testes',
         side: 'left',
+        level: 'jr',
         summary:
-          'Equilibrar muitos testes unitários, alguns de integração e poucos de ponta a ponta. Entrevistas cobram o critério para escolher o que testar em cada nível.',
-        tags: ['estratégia de testes'],
-        resources: [testingLibraryDocs, aluraTesting],
+          'Equilibrar muitos testes unitários rápidos, alguns de integração e poucos ponta a ponta. Vagas perguntam porque a proporção errada gera suítes lentas e frágeis que o time para de rodar.',
+        tags: ['testes', 'estratégia'],
+        resources: [],
       },
       {
-        id: '04-jest-vitest',
+        id: '04-vitest-jest',
         code: '04.2',
-        title: 'Jest/Vitest (unitário)',
+        title: 'Vitest/Jest (unitário)',
         side: 'left',
+        level: 'jr',
         summary:
-          'Testar funções e módulos isolados, com mocks só quando necessário. São os executores de teste mais citados em vagas JavaScript.',
-        tags: ['jest', 'vitest'],
-        resources: [aluraTesting],
+          'Escrever testes unitários com asserções, mocks e cobertura usando Vitest ou Jest. É o mínimo que se espera em qualquer PR, e muitas empresas pedem testes no desafio técnico.',
+        tags: ['vitest', 'jest', 'unitário'],
+        resources: [
+          doc('Vitest: documentação oficial', 'https://vitest.dev'),
+          doc('Jest: documentação oficial', 'https://jestjs.io'),
+        ],
       },
       {
-        id: '04-supertest',
+        id: '04-supertest-api',
         code: '04.3',
         title: 'Supertest (API)',
         side: 'left',
+        level: 'jr',
         summary:
-          'Fazer requisições contra a API em teste e conferir status e corpo da resposta. Vagas de back-end cobram porque valida o contrato das rotas.',
-        tags: ['supertest', 'api'],
-        resources: [aluraTesting],
+          'Testar rotas HTTP de ponta a ponta dentro do processo, verificando status, corpo e headers. Garante que o contrato da API continua valendo a cada mudança, sem precisar subir o servidor manualmente.',
+        tags: ['supertest', 'api', 'integração'],
+        resources: [
+          doc('Supertest no npm', 'https://www.npmjs.com/package/supertest'),
+        ],
       },
       {
         id: '04-testcontainers',
         code: '04.4',
         title: 'Testcontainers (Postgres real)',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Subir um Postgres descartável em container durante os testes de integração. Vagas cobram porque pega erros que um banco simulado não mostra.',
-        tags: ['testcontainers', 'postgres'],
-        resources: [aluraTesting],
+          'Subir um Postgres real em container durante os testes de integração, em vez de usar mock ou SQLite. O júnior testa a regra de negócio isolada; o pleno garante que consultas, migrations e transações funcionam no banco de verdade.',
+        tags: ['testcontainers', 'integração', 'docker'],
+        resources: [
+          doc('Testcontainers para Node.js', 'https://node.testcontainers.org'),
+        ],
       },
       {
-        id: '04-testing-library',
+        id: '04-react-testing-library',
         code: '04.5',
         title: 'React Testing Library',
         side: 'right',
+        level: 'jr',
         summary:
-          'Testar componentes pelo que o usuário vê e faz, sem depender de detalhes internos. É o padrão pedido em vagas React.',
-        tags: ['react', 'testing library'],
-        resources: [testingLibraryDocs, aluraTesting],
+          'Testar componentes como o usuário os usa: buscar por papel e texto e disparar eventos, sem depender de detalhes de implementação. É o padrão em projetos React e aparece em quase todo desafio de front.',
+        tags: ['react', 'testing library', 'componentes'],
+        resources: [
+          doc(
+            'React Testing Library: introdução',
+            'https://testing-library.com/docs/react-testing-library/intro/',
+          ),
+        ],
       },
       {
         id: '04-playwright-e2e',
         code: '04.6',
         title: 'E2E com Playwright',
         side: 'right',
+        level: 'jr',
         summary:
-          'Automatizar o navegador para percorrer fluxos completos, como login e cadastro. Vagas cobram porque protege o que mais importa antes do deploy.',
-        tags: ['playwright', 'e2e'],
-        resources: [playwrightDocs],
+          'Automatizar fluxos completos no navegador, como login e checkout, com esperas automáticas e relatório de falhas. Times usam para proteger os caminhos críticos antes de cada deploy.',
+        tags: ['playwright', 'e2e', 'navegador'],
+        resources: [
+          doc(
+            'Playwright: primeiros passos',
+            'https://playwright.dev/docs/intro',
+          ),
+        ],
       },
       {
         id: '04-tdd',
         code: '04.7',
         title: 'TDD na prática',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Escrever o teste que falha, implementar o mínimo para passar e depois refatorar. Aparece em entrevistas ao vivo e mostra que você pensa no comportamento antes do código.',
-        tags: ['tdd'],
-        resources: [testingLibraryDocs, aluraTesting],
+          'Escrever o teste antes do código no ciclo vermelho, verde e refatorar. O júnior costuma escrever testes depois da implementação; do pleno se espera usar TDD para guiar o design e refatorar sem medo.',
+        tags: ['tdd', 'refatoração', 'design'],
+        resources: [],
       },
       {
-        id: '04-cobertura-ci',
+        id: '04-contrato-carga',
         code: '04.8',
-        title: 'Cobertura no CI',
+        title: 'Testes de contrato e de carga (Pact, k6)',
         side: 'right',
+        level: 'senior',
         summary:
-          'Medir a cobertura a cada Pull Request e barrar o merge quando cair abaixo do limite. Times cobram porque impede que o código fique sem testes com o tempo.',
-        tags: ['ci', 'cobertura'],
-        resources: [aluraTesting],
+          'Validar o contrato entre serviços com Pact e medir capacidade e latência sob carga com k6. Júnior e pleno testam dentro do próprio serviço; o sênior garante que vários serviços evoluem sem quebrar uns aos outros e que o sistema aguenta o pico.',
+        tags: ['pact', 'k6', 'contrato', 'carga'],
+        resources: [doc('Pact: documentação oficial', 'https://docs.pact.io')],
       },
     ],
     project: {
       title: 'Encurtador de URLs testado',
       summary:
-        'API e front-end simples de encurtamento de links, feitos em TDD. Cobertos por testes unitários, de integração e de ponta a ponta.',
+        'API e front simples de um encurtador de URLs, construídos em TDD. A suíte cobre unidade, integração com banco real, ponta a ponta e carga.',
       requirements: [
-        'Histórico de commits que mostra o ciclo de TDD',
         'Cobertura de testes ≥ 70%',
-        'Testes de integração com Postgres em container',
-        '3 fluxos e2e com Playwright',
+        'Testes de integração com Postgres em container (Testcontainers)',
+        '3 fluxos e2e com Playwright rodando no CI',
+        'Teste de carga com k6 e resultado (p95 e taxa de erro) documentado no README',
+        'Histórico de commits mostrando o ciclo teste → implementação',
       ],
       stack: [
-        'TypeScript',
+        'NestJS',
+        'React',
+        'PostgreSQL',
         'Vitest',
-        'Supertest',
         'Testcontainers',
         'Playwright',
+        'k6',
       ],
       deliverable,
     },
   },
   {
     number: '05',
-    slug: 'docker-ci-cd',
-    title: 'DOCKER + CI/CD',
+    slug: 'docker-ci-cd-kubernetes',
+    title: 'DOCKER, CI/CD E KUBERNETES',
     summary:
-      'Empacotar a aplicação em containers e automatizar validação e deploy a cada mudança.',
+      'Empacotar a aplicação em containers e automatizar teste, build e deploy até um cluster Kubernetes.',
     tone: 'teal',
     quarter: 'Q2',
     priority: 'crítico',
+    resources: [
+      alura(
+        'Alura: CI/CD — conceitos e práticas de pipeline',
+        'https://www.alura.com.br/curso-online-ci-cd-conceitos-e-praticas-de-pipeline',
+      ),
+      doc('Docker: documentação oficial', 'https://docs.docker.com'),
+      doc(
+        'GitHub Actions: documentação oficial',
+        'https://docs.github.com/actions',
+      ),
+      doc(
+        'Kubernetes: documentação oficial',
+        'https://kubernetes.io/docs/home/',
+      ),
+    ],
     topics: [
       {
         id: '05-dockerfile-multi-stage',
         code: '05.1',
         title: 'Dockerfile multi-stage',
         side: 'left',
+        level: 'jr',
         summary:
-          'Separar build e execução em estágios para gerar uma imagem menor, sem ferramentas sobrando. Vagas cobram porque imagem enxuta sobe mais rápido e tem menos brechas.',
-        tags: ['docker'],
-        resources: [dockerDocs, aluraDelivery],
+          'Separar build e execução em estágios para gerar imagens pequenas, sem ferramentas de compilação e rodando sem root. Quase toda vaga de backend pede Docker, e uma imagem enxuta reduz tempo de deploy e superfície de ataque.',
+        tags: ['docker', 'imagens', 'build'],
+        resources: [
+          doc(
+            'Docker: builds multi-stage',
+            'https://docs.docker.com/build/building/multi-stage/',
+          ),
+        ],
       },
       {
         id: '05-docker-compose',
         code: '05.2',
-        title: 'Docker Compose (API + Postgres + Redis)',
+        title: 'Docker Compose',
         side: 'left',
+        level: 'jr',
         summary:
-          'Descrever vários serviços em um arquivo e subir o ambiente inteiro com um comando. Times pedem porque iguala o ambiente de todos os desenvolvedores.',
-        tags: ['docker', 'compose', 'redis'],
-        resources: [dockerDocs],
+          'Subir a aplicação com banco, cache e demais dependências usando um único arquivo. É como os times padronizam o ambiente local e evitam o "na minha máquina funciona".',
+        tags: ['docker', 'compose', 'ambiente local'],
+        resources: [
+          doc(
+            'Docker Compose: documentação oficial',
+            'https://docs.docker.com/compose/',
+          ),
+        ],
       },
       {
         id: '05-variaveis-segredos',
         code: '05.3',
         title: 'Variáveis e segredos',
         side: 'left',
+        level: 'jr',
         summary:
-          'Configurar a aplicação por variáveis de ambiente e guardar chaves fora do repositório. Vazamento de segredo é incidente sério, e as vagas esperam esse cuidado.',
-        tags: ['segurança', 'configuração'],
-        resources: [dockerDocs, actionsDocs],
+          'Separar configuração do código com variáveis de ambiente e guardar senhas e tokens fora do repositório. Segredo vazado no Git é um dos incidentes mais comuns, e revisores barram isso de imediato.',
+        tags: ['configuração', 'segredos', 'segurança'],
+        resources: [
+          doc(
+            'The Twelve-Factor App: configuração',
+            'https://12factor.net/config',
+          ),
+        ],
       },
       {
         id: '05-github-actions',
         code: '05.4',
         title: 'GitHub Actions: lint → test → build',
         side: 'right',
+        level: 'jr',
         summary:
-          'Rodar lint, testes e build automaticamente em cada Pull Request. As vagas cobram CI porque barra código quebrado antes do merge.',
-        tags: ['github actions', 'ci'],
-        resources: [actionsDocs, aluraCiCd, aluraDelivery],
+          'Escrever workflows que rodam lint, testes e build a cada Pull Request e bloqueiam o merge se algo falhar. É o pipeline mínimo esperado em qualquer repositório profissional e no portfólio de quem procura a primeira vaga.',
+        tags: ['ci', 'github actions', 'automação'],
+        resources: [],
       },
       {
-        id: '05-deploy-rollback',
+        id: '05-deploy-estrategias',
         code: '05.5',
-        title: 'Deploy automático e rollback',
+        title: 'Deploy, rollback, blue-green e canary',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Publicar a cada merge e voltar rapidamente à versão anterior quando algo falhar. Empresas pedem porque reduz o risco e o tempo de uma entrega.',
-        tags: ['cd', 'deploy'],
-        resources: [aluraCiCd, aluraDelivery, actionsDocs],
+          'Publicar versões novas sem derrubar o serviço e voltar rápido quando algo dá errado. O júnior aciona o deploy que já existe; o pleno escolhe a estratégia, define health checks e automatiza o rollback.',
+        tags: ['deploy', 'rollback', 'canary', 'blue-green'],
+        resources: [
+          doc(
+            'Kubernetes: Deployments (rolling update e rollback)',
+            'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/',
+          ),
+        ],
       },
       {
         id: '05-seguranca-pipeline',
         code: '05.6',
         title: 'Segurança no pipeline (Dependabot, SAST)',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Atualizar dependências vulneráveis e analisar o código automaticamente no pipeline. Vagas cobram porque muitas falhas entram por bibliotecas desatualizadas.',
-        tags: ['dependabot', 'sast'],
-        resources: [actionsDocs, aluraCiCd],
+          'Atualizar dependências vulneráveis com Dependabot e analisar o código com ferramentas SAST, como o CodeQL, a cada PR. Do júnior se espera corrigir os alertas; do pleno, configurar as verificações e decidir o que bloqueia o merge.',
+        tags: ['segurança', 'dependabot', 'sast', 'codeql'],
+        resources: [
+          doc(
+            'GitHub: Dependabot',
+            'https://docs.github.com/en/code-security/dependabot',
+          ),
+          doc(
+            'CodeQL: documentação oficial',
+            'https://codeql.github.com/docs/',
+          ),
+        ],
+      },
+      {
+        id: '05-kubernetes-basico',
+        code: '05.7',
+        title: 'Kubernetes: pods, deployments e services',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Rodar containers em cluster com pods, deployments para réplicas e atualização, e services para expor a aplicação. O júnior costuma só ler os manifestos; do pleno se espera escrever, depurar com kubectl e ajustar recursos e probes.',
+        tags: ['kubernetes', 'containers', 'orquestração'],
+        resources: [
+          doc(
+            'Kubernetes: pods',
+            'https://kubernetes.io/docs/concepts/workloads/pods/',
+          ),
+          doc(
+            'Kubernetes: services',
+            'https://kubernetes.io/docs/concepts/services-networking/service/',
+          ),
+          doc('kind: Kubernetes local em Docker', 'https://kind.sigs.k8s.io'),
+        ],
       },
     ],
     project: {
       title: 'Pipeline de uma API de tarefas',
       summary:
-        'API de tarefas que sobe com Postgres e Redis via Docker Compose. O GitHub Actions valida cada PR e publica a imagem.',
+        'Uma API de tarefas que sobe com Docker Compose junto com Postgres e Redis, com pipeline completo no GitHub Actions. Cada merge na main publica a imagem e faz deploy num cluster Kubernetes local.',
       requirements: [
-        'docker compose up sobe API, Postgres e Redis',
-        'Dockerfile multi-stage para a API',
-        'Cada PR roda lint, testes e build',
+        'docker compose up sobe API, Postgres e Redis sem passos manuais',
+        'Imagem multi-stage rodando sem root e com menos de 200 MB',
+        'Cada PR roda lint, testes e build e só pode ser mesclado com tudo verde',
         'Merge na main publica a imagem no GitHub Container Registry',
-        'Nenhum segredo versionado no repositório',
+        'Deploy no cluster kind com 2 réplicas e readiness probe',
+        'Dependabot e CodeQL ativos no repositório',
       ],
       stack: [
         'Docker',
         'Docker Compose',
-        'PostgreSQL',
-        'Redis',
         'GitHub Actions',
+        'GHCR',
+        'Kubernetes',
+        'kind',
       ],
       deliverable,
     },
   },
   {
     number: '06',
-    slug: 'aws-essencial',
-    title: 'AWS ESSENCIAL',
+    slug: 'aws-infraestrutura-como-codigo',
+    title: 'AWS + INFRAESTRUTURA COMO CÓDIGO',
     summary:
-      'Os serviços da AWS para publicar, integrar e monitorar uma aplicação, sem perder o custo de vista.',
-    tone: 'amber',
+      'Os serviços AWS que mais aparecem nas vagas e a infraestrutura descrita em código, versionada e reproduzível.',
+    tone: 'red',
     quarter: 'Q2',
     priority: 'crítico',
+    resources: [
+      alura(
+        'Alura: formação AWS Certified Cloud Practitioner',
+        'https://www.alura.com.br/formacao-aws-certified-cloud-practitioner',
+      ),
+      alura(
+        'Alura: formação Containers na AWS',
+        'https://www.alura.com.br/formacao-containers-aws',
+      ),
+      {
+        label: 'AWS Skill Builder',
+        url: 'https://skillbuilder.aws',
+        kind: 'course',
+        price: 'Grátis',
+      },
+      doc(
+        'Terraform: documentação oficial',
+        'https://developer.hashicorp.com/terraform/docs',
+      ),
+    ],
     topics: [
       {
-        id: '06-iam-boas-praticas',
+        id: '06-iam',
         code: '06.1',
         title: 'IAM e boas práticas',
         side: 'left',
+        level: 'jr',
         summary:
-          'Controlar quem pode fazer o quê na conta, com papéis, políticas e o menor privilégio possível. Vagas cobram porque uma permissão larga demais expõe a conta inteira.',
-        tags: ['iam', 'segurança'],
-        resources: [aluraCloudPractitioner, skillBuilder],
+          'Controlar quem acessa o quê com usuários, papéis e políticas de menor privilégio. Permissão aberta demais é a causa de muitos vazamentos, e a vaga espera que você nunca use credenciais de root no dia a dia.',
+        tags: ['aws', 'iam', 'segurança'],
+        resources: [
+          doc(
+            'AWS IAM: boas práticas',
+            'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html',
+          ),
+        ],
       },
       {
         id: '06-s3',
         code: '06.2',
         title: 'S3',
         side: 'left',
+        level: 'jr',
         summary:
-          'Guardar arquivos em buckets, controlar o acesso e disparar eventos a cada upload. Aparece nas vagas porque é o destino padrão de imagens, documentos e backups.',
-        tags: ['s3', 'armazenamento'],
-        resources: [aluraCloudPractitioner, skillBuilder],
+          'Armazenar arquivos em buckets com controle de acesso, URLs pré-assinadas e eventos de upload. É o serviço AWS mais usado em aplicações web, de imagens de usuário a backups.',
+        tags: ['aws', 's3', 'armazenamento'],
+        resources: [
+          doc(
+            'Amazon S3: documentação oficial',
+            'https://docs.aws.amazon.com/s3/',
+          ),
+        ],
       },
       {
         id: '06-lambda',
         code: '06.3',
         title: 'Lambda',
         side: 'left',
+        level: 'jr',
         summary:
-          'Executar funções em resposta a eventos sem administrar servidor, pagando pelo uso. Vagas cobram porque é a base das arquiteturas serverless.',
-        tags: ['lambda', 'serverless'],
-        resources: [aluraCloudPractitioner, skillBuilder],
+          'Rodar funções sob demanda disparadas por eventos, sem gerenciar servidores. Vagas cobram para tarefas assíncronas e integrações, e é preciso entender cold start, limites de tempo e custo por execução.',
+        tags: ['aws', 'lambda', 'serverless'],
+        resources: [
+          doc(
+            'AWS Lambda: documentação oficial',
+            'https://docs.aws.amazon.com/lambda/',
+          ),
+        ],
       },
       {
         id: '06-ecs-fargate',
         code: '06.4',
         title: 'ECS/Fargate',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Rodar containers na AWS sem gerenciar as máquinas, definindo tarefas e serviços. Vagas pedem porque leva o que você empacotou com Docker até a produção.',
-        tags: ['ecs', 'containers'],
-        resources: [aluraContainersAws, skillBuilder],
+          'Rodar containers na AWS sem administrar máquinas, com serviços, tarefas e balanceador de carga. O júnior faz deploy num serviço já configurado; o pleno define rede, auto scaling e health checks.',
+        tags: ['aws', 'ecs', 'fargate', 'containers'],
+        resources: [
+          doc(
+            'Amazon ECS: documentação oficial',
+            'https://docs.aws.amazon.com/ecs/',
+          ),
+        ],
       },
       {
-        id: '06-rds',
+        id: '06-rds-dynamodb',
         code: '06.5',
-        title: 'RDS',
+        title: 'RDS e DynamoDB',
         side: 'right',
+        level: 'jr',
         summary:
-          'Usar um banco relacional gerenciado, com backups, atualizações e acesso restrito pela rede. Vagas cobram porque a maioria das aplicações depende de um banco confiável.',
-        tags: ['rds', 'postgres'],
-        resources: [aluraContainersAws, skillBuilder],
+          'Usar bancos gerenciados: RDS para Postgres e MySQL e DynamoDB para chave-valor em grande escala. A vaga espera que você conecte a aplicação com segurança e entenda backups e custo básico de cada opção.',
+        tags: ['aws', 'rds', 'dynamodb', 'banco de dados'],
+        resources: [
+          doc(
+            'Amazon RDS: documentação oficial',
+            'https://docs.aws.amazon.com/rds/',
+          ),
+          doc(
+            'Amazon DynamoDB: documentação oficial',
+            'https://docs.aws.amazon.com/dynamodb/',
+          ),
+        ],
       },
       {
-        id: '06-sqs',
+        id: '06-sqs-sns',
         code: '06.6',
-        title: 'SQS',
+        title: 'SQS e SNS',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Colocar mensagens em fila para processar tarefas depois, com novas tentativas e dead-letter queue. Times cobram porque desacopla serviços e absorve picos de uso.',
-        tags: ['sqs', 'filas'],
-        resources: [aluraCloudPractitioner, skillBuilder],
+          'Desacoplar serviços com filas (SQS) e publicação de eventos para vários assinantes (SNS). O júnior consome uma fila existente; o pleno trata reprocessamento, dead-letter queue e mensagens duplicadas.',
+        tags: ['aws', 'sqs', 'sns', 'mensageria'],
+        resources: [
+          doc(
+            'Amazon SQS: documentação oficial',
+            'https://docs.aws.amazon.com/sqs/',
+          ),
+          doc(
+            'Amazon SNS: documentação oficial',
+            'https://docs.aws.amazon.com/sns/',
+          ),
+        ],
       },
       {
         id: '06-cloudwatch',
         code: '06.7',
-        title: 'CloudWatch (logs e alarmes)',
+        title: 'CloudWatch: logs e alarmes',
         side: 'right',
+        level: 'jr',
         summary:
-          'Centralizar logs, acompanhar métricas e criar alarmes para quando algo sair do normal. Vagas cobram porque é como o time percebe uma falha antes do cliente.',
-        tags: ['cloudwatch', 'observabilidade'],
-        resources: [aluraCloudPractitioner, skillBuilder],
+          'Centralizar logs, criar métricas e configurar alarmes que avisam antes do usuário reclamar. É onde se investiga qualquer problema em produção na AWS.',
+        tags: ['aws', 'cloudwatch', 'observabilidade'],
+        resources: [
+          doc(
+            'Amazon CloudWatch: documentação oficial',
+            'https://docs.aws.amazon.com/cloudwatch/',
+          ),
+        ],
       },
       {
-        id: '06-custos-free-tier',
+        id: '06-terraform-cdk',
         code: '06.8',
-        title: 'Custos e Free Tier',
+        title: 'Terraform ou AWS CDK',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Entender como cada serviço cobra, quais são os limites gratuitos e como configurar alertas de gasto. Empresas cobram porque um recurso esquecido vira conta alta.',
-        tags: ['custos', 'free tier'],
-        resources: [aluraCloudPractitioner, skillBuilder],
+          'Descrever a infraestrutura em código versionado, revisado por PR e aplicado de forma reproduzível. Do júnior se espera alterar um módulo existente; do pleno, estruturar módulos, gerenciar estado remoto e revisar o plano antes de aplicar.',
+        tags: ['iac', 'terraform', 'cdk'],
+        resources: [
+          doc(
+            'AWS CDK: documentação oficial',
+            'https://docs.aws.amazon.com/cdk/',
+          ),
+        ],
       },
     ],
     project: {
       title: 'Processador de imagens na AWS',
       summary:
-        'O upload no S3 gera uma tarefa na fila SQS e um worker em Lambda cria as miniaturas. Uma API em ECS Fargate com RDS guarda os metadados.',
+        'Um upload no S3 gera uma tarefa na fila SQS, um worker em Lambda cria as miniaturas e uma API em ECS Fargate com RDS guarda os metadados. Toda a infraestrutura é descrita em Terraform, com alarmes no CloudWatch e custo mensal documentado.',
       requirements: [
-        'Upload no S3 que gera uma mensagem na fila SQS',
-        'Worker em Lambda que consome a fila e cria as miniaturas',
-        'API em ECS Fargate que grava e consulta os metadados no RDS',
-        'Alarmes no CloudWatch para falhas do processamento e da API',
-        'Custo mensal estimado e documentado no README',
+        '100% da infraestrutura criada com terraform apply, sem passos manuais no console',
+        'Upload no S3 → mensagem no SQS → miniaturas geradas pela Lambda',
+        'Dead-letter queue para mensagens que falham 3 vezes',
+        'Políticas IAM de menor privilégio para cada serviço',
+        'Alarmes no CloudWatch para erros da Lambda e tamanho da fila',
+        'Custo mensal estimado documentado no README',
       ],
-      stack: ['S3', 'SQS', 'Lambda', 'ECS Fargate', 'RDS', 'CloudWatch'],
+      stack: [
+        'AWS S3',
+        'SQS',
+        'Lambda',
+        'ECS Fargate',
+        'RDS',
+        'CloudWatch',
+        'Terraform',
+      ],
       deliverable,
     },
   },
   {
     number: '07',
-    slug: 'next-js',
+    slug: 'nextjs',
     title: 'NEXT.JS',
     summary:
-      'Aplicações React completas com Next.js: renderização no servidor, dados, autenticação, SEO e deploy.',
-    tone: 'navy',
+      'O framework React mais pedido nas vagas full stack, com renderização no servidor, cache e deploy integrado.',
+    tone: 'sand',
     quarter: 'Q3',
     priority: 'alto',
+    resources: [
+      alura(
+        'Alura: formação Next.js',
+        'https://cursos.alura.com.br/formacao-next-js',
+      ),
+      doc('Next.js: documentação oficial', 'https://nextjs.org/docs'),
+    ],
     topics: [
       {
         id: '07-app-router-server-components',
         code: '07.1',
         title: 'App Router e Server Components',
         side: 'left',
+        level: 'jr',
         summary:
-          'Organizar rotas e layouts pelo sistema de arquivos e decidir o que roda no servidor e no navegador. Vagas com Next.js cobram porque essa divisão define o desempenho da página.',
-        tags: ['next.js', 'react'],
-        resources: [nextDocs, aluraNext],
+          'Organizar rotas com pastas, layouts e páginas e decidir o que roda no servidor e o que vai para o cliente com "use client". É a base de qualquer projeto Next.js novo, e a vaga espera que você não mande para o navegador código que só precisava rodar no servidor.',
+        tags: ['next.js', 'app router', 'server components'],
+        resources: [
+          doc(
+            'Next.js: layouts e páginas',
+            'https://nextjs.org/docs/app/getting-started/layouts-and-pages',
+          ),
+          doc(
+            'Next.js: Server e Client Components',
+            'https://nextjs.org/docs/app/getting-started/server-and-client-components',
+          ),
+        ],
       },
       {
         id: '07-data-fetching-cache',
         code: '07.2',
         title: 'Data fetching e cache',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Buscar dados no servidor e controlar o que fica em cache e quando é atualizado. Entrevistas cobram porque um cache mal configurado mostra dado velho ou deixa o site lento.',
-        tags: ['next.js', 'cache'],
-        resources: [nextDocs, aluraNext],
+          'Buscar dados direto em Server Components, guardar resultados em cache e revalidar por tempo ou por tag. O júnior consome dados com o padrão que o projeto já usa; o pleno decide o que é estático, o que é dinâmico e como invalidar o cache sem servir dado velho.',
+        tags: ['next.js', 'cache', 'data fetching'],
+        resources: [
+          doc(
+            'Next.js: buscando dados',
+            'https://nextjs.org/docs/app/getting-started/fetching-data',
+          ),
+          doc(
+            'Next.js: cache',
+            'https://nextjs.org/docs/app/getting-started/caching',
+          ),
+          doc(
+            'Next.js: revalidação',
+            'https://nextjs.org/docs/app/getting-started/revalidating',
+          ),
+        ],
       },
       {
         id: '07-route-handlers-server-actions',
         code: '07.3',
         title: 'Route Handlers e Server Actions',
         side: 'left',
+        level: 'jr',
         summary:
-          'Criar endpoints HTTP e funções de servidor chamadas pelos formulários. Vagas fullstack cobram porque permitem entregar o back-end no mesmo projeto.',
-        tags: ['next.js', 'api'],
-        resources: [nextDocs, aluraNext],
+          'Criar endpoints HTTP com Route Handlers e alterar dados a partir de formulários com Server Actions. Substituem boa parte de um backend separado em projetos pequenos, e as vagas full stack esperam que você valide a entrada e trate erros nos dois.',
+        tags: ['next.js', 'route handlers', 'server actions'],
+        resources: [
+          doc(
+            'Next.js: Route Handlers',
+            'https://nextjs.org/docs/app/getting-started/route-handlers',
+          ),
+          doc(
+            'Next.js: alterando dados',
+            'https://nextjs.org/docs/app/getting-started/mutating-data',
+          ),
+        ],
       },
       {
         id: '07-autenticacao',
         code: '07.4',
         title: 'Autenticação',
         side: 'right',
+        level: 'jr',
         summary:
-          'Fazer login, manter a sessão e proteger páginas e ações no servidor. Vagas cobram porque checar permissão apenas na tela deixa os dados abertos.',
-        tags: ['autenticação', 'segurança'],
-        resources: [nextDocs, aluraNext],
+          'Implementar login, sessão e proteção de rotas no servidor, com uma biblioteca pronta ou com cookies assinados. Toda aplicação com área logada precisa disso, e checar a sessão só no cliente é uma falha de segurança que revisores apontam na hora.',
+        tags: ['next.js', 'auth', 'sessão'],
+        resources: [
+          doc(
+            'Next.js: guia de autenticação',
+            'https://nextjs.org/docs/app/guides/authentication',
+          ),
+        ],
       },
       {
         id: '07-seo-metadata',
         code: '07.5',
         title: 'SEO e metadata',
         side: 'right',
+        level: 'jr',
         summary:
-          'Definir títulos, descrições, imagens de compartilhamento e sitemap. Empresas cobram porque páginas bem descritas são mais fáceis de encontrar na busca.',
-        tags: ['seo', 'metadata'],
-        resources: [nextDocs, aluraNext],
+          'Gerar título, descrição, imagens Open Graph, sitemap e robots a partir da API de metadata. Blogs, e-commerces e páginas de produto dependem de busca orgânica, por isso a vaga cobra que cada página saia indexável.',
+        tags: ['seo', 'metadata', 'open graph'],
+        resources: [
+          doc(
+            'Next.js: metadata e imagens OG',
+            'https://nextjs.org/docs/app/getting-started/metadata-and-og-images',
+          ),
+        ],
       },
       {
         id: '07-deploy-vercel',
         code: '07.6',
         title: 'Deploy na Vercel',
         side: 'right',
+        level: 'jr',
         summary:
-          'Publicar a partir do repositório, com ambientes de preview e variáveis de ambiente. Times cobram porque cada Pull Request pode ser revisado em uma URL própria.',
-        tags: ['vercel', 'deploy'],
-        resources: [nextDocs, aluraNext],
+          'Publicar o projeto na Vercel com deploy a cada push, preview por Pull Request e variáveis separadas por ambiente. É o caminho mais curto do código ao ar, e um portfólio com link funcionando pesa na triagem de currículo.',
+        tags: ['vercel', 'deploy', 'preview'],
+        resources: [
+          doc(
+            'Next.js: deploy',
+            'https://nextjs.org/docs/app/getting-started/deploying',
+          ),
+          doc('Vercel: documentação oficial', 'https://vercel.com/docs'),
+        ],
       },
     ],
     project: {
       title: 'Blog técnico com Next.js',
       summary:
-        'Blog com posts em MDX, busca e painel administrativo com login. Vira o lugar dos seus posts técnicos.',
+        'Blog com posts em MDX, busca, SEO completo e painel administrativo com login, publicado na Vercel. Vira o lugar dos seus posts técnicos e o link principal do portfólio.',
       requirements: [
-        'Posts escritos em MDX',
-        'Busca nos posts',
-        'SEO completo: metadata, sitemap e imagem de compartilhamento',
-        'Painel admin protegido por login',
-        'Deploy na Vercel',
+        'Posts escritos em MDX e renderizados como Server Components',
+        'Busca por título e tag sem recarregar a página',
+        'Metadata, Open Graph, sitemap e robots gerados para todas as páginas',
+        'Painel admin protegido por login, com a sessão checada no servidor',
+        'Lighthouse ≥ 90 em SEO e performance',
+        'Deploy na Vercel com preview a cada Pull Request',
       ],
-      stack: ['Next.js', 'React', 'TypeScript', 'MDX', 'Vercel'],
+      stack: ['Next.js', 'TypeScript', 'MDX', 'Vercel'],
       deliverable,
     },
   },
   {
     number: '08',
-    slug: 'ia-aplicada',
-    title: 'IA APLICADA',
+    slug: 'python-backend',
+    title: 'PYTHON BACKEND',
     summary:
-      'Uso de modelos de linguagem em produto: custo, respostas estruturadas, busca em documentos, agentes e avaliação.',
-    tone: 'violet',
+      'Python para APIs e para o ecossistema de IA, com FastAPI, tipagem, ORM e testes.',
+    tone: 'green',
     quarter: 'Q3',
-    priority: 'diferencial',
+    priority: 'alto',
+    resources: [
+      doc(
+        'Python: tutorial oficial em português',
+        'https://docs.python.org/pt-br/3/tutorial/',
+      ),
+      doc('FastAPI: documentação oficial', 'https://fastapi.tiangolo.com'),
+      doc('pytest: documentação oficial', 'https://docs.pytest.org'),
+    ],
     topics: [
       {
-        id: '08-tokens-contexto-custo',
+        id: '08-python-moderno',
         code: '08.1',
-        title: 'Tokens, contexto e custo',
+        title: 'Python moderno: tipagem e async',
         side: 'left',
+        level: 'jr',
         summary:
-          'Entender como o texto vira tokens, o limite da janela de contexto e o preço de cada chamada. Empresas cobram porque isso decide se a funcionalidade é viável.',
-        tags: ['llm', 'custos'],
-        resources: [deepLearningCourses, aluraAi],
+          'Usar type hints, dataclasses e async/await com asyncio para escrever Python legível e checado por ferramentas como o mypy. A maior parte do código de IA e de dados é Python, e as vagas esperam código tipado, não scripts soltos.',
+        tags: ['python', 'tipagem', 'async'],
+        resources: [
+          doc(
+            'Python: módulo typing',
+            'https://docs.python.org/3/library/typing.html',
+          ),
+          doc(
+            'Python: asyncio',
+            'https://docs.python.org/3/library/asyncio.html',
+          ),
+        ],
       },
       {
-        id: '08-structured-output-zod',
+        id: '08-fastapi',
         code: '08.2',
-        title: 'Structured output com Zod',
+        title: 'FastAPI',
         side: 'left',
+        level: 'jr',
         summary:
-          'Pedir ao modelo respostas em um formato definido e validar o resultado com Zod. Times cobram porque texto livre quebra o código que consome a resposta.',
-        tags: ['llm', 'zod'],
-        resources: [deepLearningCourses, aluraAi],
+          'Criar APIs com rotas tipadas, injeção de dependência e documentação OpenAPI gerada automaticamente. É o framework Python que mais aparece nas vagas de backend e de IA, porque é rápido de escrever e já nasce documentado.',
+        tags: ['python', 'fastapi', 'api'],
+        resources: [
+          doc('FastAPI: tutorial', 'https://fastapi.tiangolo.com/tutorial/'),
+        ],
       },
       {
-        id: '08-embeddings',
+        id: '08-pydantic',
         code: '08.3',
-        title: 'Embeddings',
+        title: 'Pydantic',
         side: 'left',
+        level: 'jr',
         summary:
-          'Transformar textos em vetores para comparar o significado deles. Aparece em vagas de IA porque é a base da busca semântica.',
-        tags: ['embeddings', 'busca semântica'],
-        resources: [deepLearningCourses, aluraAi],
+          'Validar e converter dados de entrada, configurações e respostas com modelos tipados. É o equivalente ao Zod no mundo Python e a base do FastAPI e de muitas bibliotecas de LLM.',
+        tags: ['python', 'pydantic', 'validação'],
+        resources: [
+          doc(
+            'Pydantic: documentação oficial',
+            'https://docs.pydantic.dev/latest/',
+          ),
+        ],
       },
       {
-        id: '08-rag-pgvector',
+        id: '08-sqlalchemy-alembic',
         code: '08.4',
-        title: 'RAG com pgvector',
-        side: 'left',
+        title: 'SQLAlchemy e Alembic',
+        side: 'right',
+        level: 'pleno',
         summary:
-          'Buscar trechos relevantes no Postgres com pgvector e entregá-los ao modelo junto da pergunta. Vagas cobram porque faz a resposta se basear nos documentos da empresa.',
-        tags: ['rag', 'pgvector'],
-        resources: [deepLearningCourses, aluraAgents],
+          'Mapear tabelas com o ORM do SQLAlchemy, controlar sessões e transações e versionar o schema com migrations do Alembic. O júnior faz consultas simples com o modelo pronto; o pleno evita o problema N+1, gerencia sessões assíncronas e escreve migrations seguras para produção.',
+        tags: ['python', 'sqlalchemy', 'alembic', 'orm'],
+        resources: [
+          doc(
+            'SQLAlchemy: documentação oficial',
+            'https://docs.sqlalchemy.org/en/20/',
+          ),
+          doc(
+            'Alembic: documentação oficial',
+            'https://alembic.sqlalchemy.org/en/latest/',
+          ),
+        ],
       },
       {
-        id: '08-agentes-ferramentas',
+        id: '08-pytest',
         code: '08.5',
-        title: 'Agentes com ferramentas',
+        title: 'pytest',
         side: 'right',
+        level: 'jr',
         summary:
-          'Deixar o modelo chamar funções e encadear passos para concluir uma tarefa. Vagas pedem porque é assim que a IA passa a agir sobre sistemas reais.',
-        tags: ['agentes', 'tool use'],
-        resources: [aluraAgents, deepLearningCourses],
+          'Escrever testes com fixtures, parametrização e mocks, medindo a cobertura com pytest-cov. Projetos Python sérios exigem testes no PR, e é comum o desafio técnico ser avaliado pela qualidade deles.',
+        tags: ['python', 'pytest', 'testes'],
+        resources: [
+          doc(
+            'pytest: como usar fixtures',
+            'https://docs.pytest.org/en/stable/how-to/fixtures.html',
+          ),
+        ],
       },
       {
-        id: '08-mcp-typescript',
+        id: '08-uv-empacotamento-docker',
         code: '08.6',
-        title: 'MCP em TypeScript',
+        title: 'uv, empacotamento e Docker',
         side: 'right',
+        level: 'jr',
         summary:
-          'Criar um servidor no Model Context Protocol que expõe dados e ferramentas a assistentes. É um diferencial porque a mesma integração serve a vários clientes compatíveis.',
-        tags: ['mcp', 'typescript'],
-        resources: [mcpDocs, aluraAgents],
-      },
-      {
-        id: '08-evals-golden-set',
-        code: '08.7',
-        title: 'Evals (golden set)',
-        side: 'right',
-        summary:
-          'Medir a qualidade das respostas contra um conjunto de exemplos conhecidos a cada mudança. Times cobram porque sem isso não dá para saber se um ajuste piorou o sistema.',
-        tags: ['evals', 'qualidade'],
-        resources: [deepLearningCourses, aluraAi],
-      },
-      {
-        id: '08-guardrails-prompt-injection',
-        code: '08.8',
-        title: 'Guardrails e prompt injection',
-        side: 'right',
-        summary:
-          'Limitar o que o modelo pode fazer e tratar como não confiável o texto vindo de fora. Vagas cobram porque uma instrução escondida pode vazar dados ou disparar ações.',
-        tags: ['segurança', 'guardrails'],
-        resources: [deepLearningCourses, aluraAgents],
+          'Gerenciar a versão do Python, as dependências e o lockfile com uv e empacotar a aplicação numa imagem Docker enxuta. Ambiente reproduzível evita conflito de dependências e é pré-requisito para rodar no CI e em produção.',
+        tags: ['python', 'uv', 'docker'],
+        resources: [
+          doc('uv: documentação oficial', 'https://docs.astral.sh/uv/'),
+          doc(
+            'FastAPI: deploy com Docker',
+            'https://fastapi.tiangolo.com/deployment/docker/',
+          ),
+        ],
       },
     ],
     project: {
-      title: 'Assistente de documentação',
+      title: 'API de cotações',
       summary:
-        'RAG sobre a documentação de uma biblioteca open source, com respostas que citam a fonte. Um servidor MCP expõe a busca para outros assistentes.',
+        'API em FastAPI que consome uma API pública de câmbio, guarda o histórico no Postgres com SQLAlchemy e cacheia as respostas. Tem testes com pytest e roda inteira em Docker.',
       requirements: [
-        'Indexação da documentação de uma biblioteca open source com pgvector',
-        'Respostas com citações dos trechos usados',
-        'Servidor MCP que expõe a busca',
-        'Evals com golden set rodando no CI',
+        'Histórico de cotações salvo no Postgres com migrations do Alembic',
+        'Cache das respostas da API externa com TTL',
+        'Modelos Pydantic em todas as entradas e saídas, com documentação OpenAPI',
+        'Cobertura de testes ≥ 70% com pytest',
+        'docker compose up sobe API e Postgres sem passos manuais',
+        'Dependências travadas com uv.lock',
       ],
-      stack: ['TypeScript', 'PostgreSQL', 'pgvector', 'MCP', 'Zod'],
+      stack: [
+        'Python',
+        'FastAPI',
+        'Pydantic',
+        'SQLAlchemy',
+        'Alembic',
+        'PostgreSQL',
+        'pytest',
+        'Docker',
+      ],
       deliverable,
     },
   },
   {
     number: '09',
-    slug: 'mensageria-microsservicos',
-    title: 'MENSAGERIA E MICROSSERVIÇOS',
+    slug: 'ia-aplicada-llms-rag',
+    title: 'IA APLICADA: LLMS E RAG',
     summary:
-      'Serviços que se comunicam por filas e eventos, com cache e observabilidade para operar o conjunto.',
-    tone: 'red',
-    quarter: 'Q4',
+      'Integrar modelos de linguagem a produtos reais: saída estruturada, busca semântica sobre documentos próprios e avaliação contínua da qualidade.',
+    tone: 'violet',
+    quarter: 'Q3',
     priority: 'alto',
+    resources: [
+      alura(
+        'Alura: cursos de Inteligência Artificial',
+        'https://www.alura.com.br/cursos-online-inteligencia-artificial',
+      ),
+      doc(
+        'Gemini API: documentação oficial',
+        'https://ai.google.dev/gemini-api/docs',
+      ),
+      {
+        label: 'DeepLearning.AI: cursos curtos',
+        url: 'https://www.deeplearning.ai/short-courses/',
+        kind: 'course',
+        price: 'Grátis',
+      },
+    ],
     topics: [
       {
-        id: '09-monolito-microsservicos',
+        id: '09-tokens-contexto-custo',
         code: '09.1',
-        title: 'Monólito vs microsserviços',
+        title: 'Tokens, contexto e custo',
         side: 'left',
+        level: 'jr',
         summary:
-          'Comparar uma aplicação única com serviços separados e saber quando a divisão compensa. Entrevistas cobram porque dividir cedo demais só aumenta a complexidade.',
-        tags: ['arquitetura', 'microsserviços'],
-        resources: [aluraMicroservices],
+          'Entender como o texto vira tokens, o limite da janela de contexto e como entrada e saída são cobradas. Toda feature com LLM tem custo por chamada, e a vaga espera que você estime esse custo antes de colocar algo em produção.',
+        tags: ['llm', 'tokens', 'custo'],
+        resources: [
+          doc(
+            'Gemini API: entendendo tokens',
+            'https://ai.google.dev/gemini-api/docs/tokens',
+          ),
+        ],
       },
       {
-        id: '09-filas-sqs-rabbitmq',
+        id: '09-prompting-structured-output',
         code: '09.2',
-        title: 'Filas (SQS, RabbitMQ)',
+        title: 'Prompting e structured output (Zod/Pydantic)',
         side: 'left',
+        level: 'jr',
         summary:
-          'Enviar trabalho para uma fila e consumir com confirmação, novas tentativas e dead-letter queue. Vagas de back-end cobram porque tarefas lentas não devem travar a requisição.',
-        tags: ['sqs', 'rabbitmq'],
-        resources: [aluraMicroservices, aluraCloud],
+          'Escrever instruções claras, com exemplos, e exigir que o modelo responda num JSON validado por um schema Zod ou Pydantic. Sem saída estruturada, a resposta do modelo não pode ser usada com segurança pelo resto do código.',
+        tags: ['llm', 'prompting', 'structured output'],
+        resources: [
+          doc(
+            'Gemini API: saída estruturada',
+            'https://ai.google.dev/gemini-api/docs/structured-output',
+          ),
+          doc(
+            'Gemini API: estratégias de prompt',
+            'https://ai.google.dev/gemini-api/docs/prompting-strategies',
+          ),
+        ],
       },
       {
-        id: '09-event-driven-idempotencia',
+        id: '09-embeddings',
         code: '09.3',
-        title: 'Event-driven e idempotência',
+        title: 'Embeddings',
         side: 'left',
+        level: 'jr',
         summary:
-          'Reagir a eventos publicados por outros serviços sem repetir o efeito quando a mensagem chega duas vezes. Vagas cobram porque entrega duplicada pode virar cobrança em dobro.',
-        tags: ['eventos', 'idempotência'],
-        resources: [aluraMicroservices],
+          'Transformar textos em vetores que deixam significados parecidos próximos e comparar por similaridade. É o que permite buscar por sentido em vez de palavra exata, base de RAG, recomendação e deduplicação.',
+        tags: ['embeddings', 'vetores', 'busca semântica'],
+        resources: [
+          doc(
+            'Gemini API: embeddings',
+            'https://ai.google.dev/gemini-api/docs/embeddings',
+          ),
+        ],
       },
       {
-        id: '09-redis-cache-rate-limit',
+        id: '09-vector-databases-pgvector',
         code: '09.4',
-        title: 'Redis (cache e rate limit)',
-        side: 'right',
+        title: 'Vector databases e pgvector',
+        side: 'left',
+        level: 'pleno',
         summary:
-          'Guardar em memória os dados mais lidos e limitar a quantidade de requisições por cliente. Times cobram porque alivia o banco e protege a API de abuso.',
-        tags: ['redis', 'cache'],
-        resources: [aluraMicroservices, aluraCloud],
+          'Guardar embeddings e buscar os vizinhos mais próximos com índices como HNSW, num banco vetorial dedicado ou no Postgres com pgvector. O júnior usa uma busca vetorial pronta; o pleno escolhe o índice, equilibra precisão e latência e mantém os vetores sincronizados com os dados de origem.',
+        tags: ['pgvector', 'vector database', 'postgres'],
+        resources: [
+          doc(
+            'pgvector: repositório oficial',
+            'https://github.com/pgvector/pgvector',
+          ),
+        ],
       },
       {
-        id: '09-kafka-conceitual',
+        id: '09-chunking-busca-hibrida',
         code: '09.5',
-        title: 'Kafka (conceitual)',
+        title: 'Chunking e busca híbrida',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Entender tópicos, partições, grupos de consumidores e a releitura de eventos. Vagas citam para sistemas de alto volume, e saber explicar a diferença para uma fila já ajuda.',
-        tags: ['kafka', 'eventos'],
-        resources: [aluraCloud],
+          'Dividir documentos em trechos com tamanho e sobreposição adequados e combinar busca vetorial com busca por palavra-chave. Do júnior se espera montar o pipeline básico; do pleno, medir qual estratégia de chunking e de fusão de resultados recupera o trecho certo.',
+        tags: ['rag', 'chunking', 'busca híbrida'],
+        resources: [
+          doc(
+            'PostgreSQL: busca textual',
+            'https://www.postgresql.org/docs/current/textsearch.html',
+          ),
+        ],
       },
       {
-        id: '09-observabilidade',
+        id: '09-reranking-citacoes',
         code: '09.6',
-        title: 'Observabilidade (logs, métricas, traces)',
+        title: 'Reranking e citações',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Correlacionar logs, métricas e traces para seguir uma requisição entre serviços. Vagas cobram porque sem isso é difícil achar onde a falha começou.',
-        tags: ['observabilidade', 'traces'],
-        resources: [aluraCloud, aluraMicroservices],
+          'Reordenar os trechos recuperados com um modelo de reranking e fazer a resposta citar de onde veio cada informação. O júnior entrega uma resposta que parece certa; o pleno garante que ela seja verificável e reduz alucinação mostrando a fonte.',
+        tags: ['rag', 'reranking', 'citações'],
+        resources: [],
+      },
+      {
+        id: '09-evals-golden-set',
+        code: '09.7',
+        title: 'Evals: golden set e LLM-as-judge',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Montar um conjunto de perguntas com respostas esperadas e medir a qualidade com métricas automáticas e com um modelo avaliador. Do júnior se espera testar alguns casos à mão; do pleno, provar com números que uma mudança de prompt ou de modelo melhorou o sistema.',
+        tags: ['evals', 'golden set', 'llm-as-judge'],
+        resources: [],
+      },
+      {
+        id: '09-evals-ci',
+        code: '09.8',
+        title: 'Evals no CI',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Rodar o golden set a cada Pull Request e bloquear o merge quando a qualidade cair abaixo de um limite. O júnior roda a avaliação quando lembra; o pleno a transforma em teste de regressão, como qualquer outro teste automatizado.',
+        tags: ['evals', 'ci', 'regressão'],
+        resources: [
+          doc(
+            'GitHub Actions: documentação oficial',
+            'https://docs.github.com/actions',
+          ),
+        ],
       },
     ],
     project: {
-      title: 'Sistema de pedidos',
+      title: 'Assistente de documentação',
       summary:
-        'Serviços de pedidos, pagamento simulado e notificações conversando por eventos. Usa Redis como cache.',
+        'API em Python com FastAPI que responde perguntas sobre a documentação de uma biblioteca open source usando RAG, com busca híbrida e citações. A qualidade é medida por um golden set de 30 perguntas avaliado no CI.',
       requirements: [
-        'Serviços separados de pedidos, pagamento simulado e notificações',
-        'Comunicação entre os serviços por eventos',
-        'Retry e dead-letter queue para mensagens que falham',
-        'Consumidores idempotentes',
-        'Cache com Redis',
+        'Ingestão da documentação com chunking e embeddings guardados no pgvector',
+        'Busca híbrida (vetorial + palavra-chave) com reranking dos trechos',
+        'Toda resposta cita os trechos usados, com link para a fonte',
+        'Saída estruturada validada por Pydantic',
+        'Golden set de 30 perguntas avaliado no CI, bloqueando o merge se a nota cair',
+        'Custo médio por pergunta documentado no README',
       ],
-      stack: ['Node.js', 'TypeScript', 'RabbitMQ', 'Redis', 'Docker Compose'],
+      stack: [
+        'Python',
+        'FastAPI',
+        'Pydantic',
+        'PostgreSQL',
+        'pgvector',
+        'Gemini API',
+        'GitHub Actions',
+      ],
       deliverable,
     },
   },
   {
     number: '10',
-    slug: 'algoritmos-system-design',
-    title: 'ALGORITMOS E SYSTEM DESIGN',
+    slug: 'agentes-de-ia',
+    title: 'AGENTES DE IA',
     summary:
-      'Treino contínuo, de Q1 a Q4, de estruturas de dados, algoritmos e desenho de sistemas para entrevistas.',
-    tone: 'sand',
-    quarter: 'Q1',
-    priority: 'alto',
+      'Sistemas em que o modelo decide quais ferramentas usar, com estado, aprovação humana, segurança e avaliação.',
+    tone: 'amber',
+    quarter: 'Q4',
+    priority: 'diferencial',
+    resources: [
+      alura(
+        'Alura: formação Criando Agentes de IA',
+        'https://www.alura.com.br/formacao-criando-agentes-ia',
+      ),
+      doc(
+        'Model Context Protocol: documentação oficial',
+        'https://modelcontextprotocol.io',
+      ),
+      doc(
+        'LangGraph: documentação oficial',
+        'https://langchain-ai.github.io/langgraph/',
+      ),
+    ],
     topics: [
       {
-        id: '10-arrays-hash-maps-two-pointers',
+        id: '10-tool-calling',
         code: '10.1',
-        title: 'Arrays, hash maps e two pointers',
+        title: 'Tool calling',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Usar as estruturas mais comuns e a técnica de dois ponteiros para evitar laços aninhados. Testes técnicos cobram porque boa parte dos problemas começa aqui.',
-        tags: ['algoritmos', 'estruturas de dados'],
-        resources: [neetCode, aluraDataStructures],
+          'Descrever funções com schema para que o modelo escolha qual chamar e com quais argumentos, e devolver o resultado para ele continuar. O júnior integra uma chamada simples ao modelo; o pleno define ferramentas seguras, valida os argumentos e trata erros e chamadas repetidas.',
+        tags: ['agentes', 'tool calling', 'llm'],
+        resources: [
+          doc(
+            'Gemini API: function calling',
+            'https://ai.google.dev/gemini-api/docs/function-calling',
+          ),
+        ],
       },
       {
-        id: '10-pilhas-filas-arvores',
+        id: '10-agentes-multiagente',
         code: '10.2',
-        title: 'Pilhas, filas e árvores',
+        title: 'Agentes e multiagente',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Saber quando usar pilha ou fila e como percorrer uma árvore, com ou sem recursão. Aparece em entrevistas porque menus, DOM e histórico seguem essas formas.',
-        tags: ['estruturas de dados'],
-        resources: [aluraDataStructures, neetCode, cs50],
+          'Montar o ciclo em que o modelo planeja, usa ferramentas e observa o resultado, e dividir tarefas grandes entre agentes especializados. Do pleno se espera saber quando um fluxo fixo resolve melhor que um agente e limitar passos, custo e tempo de execução.',
+        tags: ['agentes', 'multiagente', 'orquestração'],
+        resources: [],
       },
       {
-        id: '10-grafos-bfs-dfs',
+        id: '10-langgraph',
         code: '10.3',
-        title: 'Grafos, BFS e DFS',
+        title: 'LangGraph: estado, checkpoint e human-in-the-loop',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Representar conexões e percorrê-las em largura ou em profundidade. Entrevistas cobram porque rotas, dependências e redes sociais são grafos.',
-        tags: ['grafos', 'algoritmos'],
-        resources: [neetCode, cs50],
+          'Modelar o agente como um grafo com estado, salvar checkpoints para retomar após falha e pausar para aprovação humana antes de ações sensíveis. O júnior roda o exemplo do tutorial; o pleno desenha o grafo, persiste o estado e garante que nenhuma ação irreversível aconteça sem revisão.',
+        tags: ['langgraph', 'checkpoint', 'human-in-the-loop'],
+        resources: [
+          doc(
+            'LangGraph: documentação oficial',
+            'https://langchain-ai.github.io/langgraph/',
+          ),
+        ],
       },
       {
-        id: '10-programacao-dinamica',
+        id: '10-mcp',
         code: '10.4',
-        title: 'Programação dinâmica (básico)',
-        side: 'right',
+        title: 'MCP: servidor e cliente',
+        side: 'left',
+        level: 'pleno',
         summary:
-          'Resolver um problema guardando os resultados de partes menores que se repetem. Aparece em testes técnicos para ver se você melhora uma solução exponencial.',
-        tags: ['algoritmos', 'memoização'],
-        resources: [neetCode, cs50],
+          'Expor ferramentas e dados para qualquer modelo pelo Model Context Protocol, escrevendo servidores e conectando clientes. O júnior usa servidores prontos; o pleno cria o próprio servidor, define permissões e versiona as ferramentas como uma API.',
+        tags: ['mcp', 'agentes', 'integração'],
+        resources: [
+          doc(
+            'Model Context Protocol: documentação oficial',
+            'https://modelcontextprotocol.io',
+          ),
+        ],
       },
       {
-        id: '10-system-design',
+        id: '10-guardrails-prompt-injection',
         code: '10.5',
-        title: 'System design: escala, cache e filas',
+        title: 'Guardrails e prompt injection',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Desenhar um sistema que aguenta mais usuários, escolhendo onde usar cache, filas e réplicas. Entrevistas cobram para avaliar como você pesa custo e complexidade.',
-        tags: ['system design', 'arquitetura'],
-        resources: [neetCode],
+          'Proteger o agente contra instruções maliciosas escondidas em documentos, e-mails ou páginas, e validar entradas e saídas. Do júnior se espera não executar conteúdo externo às cegas; do pleno, tratar tudo o que vem de fora como não confiável e limitar o que cada ferramenta pode fazer.',
+        tags: ['segurança', 'guardrails', 'prompt injection'],
+        resources: [
+          doc(
+            'OWASP Top 10 para aplicações com LLM',
+            'https://genai.owasp.org/llm-top-10/',
+          ),
+        ],
       },
       {
-        id: '10-entrevista-tecnica',
+        id: '10-observabilidade-llm',
         code: '10.6',
-        title: 'Entrevista técnica (comunicar o raciocínio)',
+        title: 'Observabilidade de LLM: traces e custo de tokens',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Explicar em voz alta as dúvidas, as opções e a complexidade enquanto resolve. Entrevistadores cobram porque avaliam o caminho, além da resposta.',
-        tags: ['entrevista', 'comunicação'],
-        resources: [neetCode, cs50],
+          'Registrar cada passo do agente em traces, com prompt, ferramentas chamadas, latência e tokens gastos. O júnior olha os logs quando algo quebra; o pleno acompanha custo e qualidade por execução e acha a etapa que está encarecendo ou errando.',
+        tags: ['observabilidade', 'traces', 'custo'],
+        resources: [
+          doc(
+            'OpenTelemetry: convenções semânticas para IA generativa',
+            'https://opentelemetry.io/docs/specs/semconv/gen-ai/',
+          ),
+        ],
+      },
+      {
+        id: '10-amazon-bedrock',
+        code: '10.7',
+        title: 'Amazon Bedrock',
+        side: 'right',
+        level: 'senior',
+        summary:
+          'Usar modelos de vários fornecedores pela AWS, com bases de conhecimento, agentes gerenciados e guardrails dentro da conta da empresa. Júnior e pleno chamam a API de um modelo; o sênior decide entre serviço gerenciado e solução própria pensando em custo, segurança dos dados e governança.',
+        tags: ['aws', 'bedrock', 'llm'],
+        resources: [
+          doc(
+            'Amazon Bedrock: documentação oficial',
+            'https://docs.aws.amazon.com/bedrock/',
+          ),
+        ],
+      },
+      {
+        id: '10-avaliacao-agentes',
+        code: '10.8',
+        title: 'Avaliação sistemática de agentes',
+        side: 'right',
+        level: 'senior',
+        summary:
+          'Medir taxa de sucesso, número de passos, custo e segurança de agentes em cenários repetíveis, comparando versões de prompt e de modelo. O pleno avalia respostas isoladas; o sênior define a estratégia de avaliação do produto e decide com dados quando uma versão pode ir para produção.',
+        tags: ['evals', 'agentes', 'qualidade'],
+        resources: [],
       },
     ],
     project: {
-      title: 'Repo de entrevistas',
+      title: 'Agente de triagem de tickets',
       summary:
-        'Repositório com problemas resolvidos em TypeScript, com testes e análise de complexidade. Reúne também system designs documentados.',
+        'Agente em LangGraph que classifica tickets de suporte, usa ferramentas de um servidor MCP próprio e pede aprovação humana antes de ações sensíveis. Cada execução gera traces com custo, e evals comparam 2 versões de prompt.',
       requirements: [
-        '100 problemas resolvidos em TypeScript',
-        'Testes para cada solução',
-        'Análise de complexidade de tempo e memória',
-        '3 system designs documentados: encurtador de URLs, feed de rede social e chat',
+        'Aprovação humana obrigatória antes de ações sensíveis (fechar, reembolsar, escalar)',
+        'Checkpoint do estado com retomada após falha no meio da execução',
+        'Servidor MCP próprio expondo as ferramentas do agente',
+        'Traces de cada execução com tokens gastos e custo',
+        'Testes com tentativas de prompt injection documentadas',
+        'Evals comparando 2 versões de prompt, com o resultado no README',
       ],
-      stack: ['TypeScript', 'Vitest', 'GitHub'],
+      stack: [
+        'Python',
+        'LangGraph',
+        'MCP',
+        'FastAPI',
+        'PostgreSQL',
+        'OpenTelemetry',
+      ],
       deliverable,
     },
   },
   {
     number: '11',
-    slug: 'frontend-criativo-carreira',
-    title: 'FRONTEND CRIATIVO + CARREIRA',
+    slug: 'arquitetura-distribuida',
+    title: 'ARQUITETURA DISTRIBUÍDA',
     summary:
-      'Animação e 3D na web, somados ao inglês, ao currículo e ao portfólio que apresentam seu trabalho.',
-    tone: 'blue',
+      'Dividir um sistema em serviços que conversam por mensagens e continuam funcionando quando uma parte falha.',
+    tone: 'teal',
     quarter: 'Q4',
-    priority: 'diferencial',
+    priority: 'alto',
+    resources: [
+      alura(
+        'Alura: Node.js — migração de monolito para microsserviço',
+        'https://www.alura.com.br/curso-online-nodejs-migracao-monolito-para-microsservico',
+      ),
+      alura(
+        'Alura: cursos de Cloud',
+        'https://www.alura.com.br/cursos-online-cloud',
+      ),
+      doc(
+        'Apache Kafka: documentação oficial',
+        'https://kafka.apache.org/documentation/',
+      ),
+      doc(
+        'OpenTelemetry: documentação oficial',
+        'https://opentelemetry.io/docs/',
+      ),
+    ],
     topics: [
       {
-        id: '11-three-react-three-fiber',
+        id: '11-monolito-microsservicos',
         code: '11.1',
-        title: 'Three.js e React Three Fiber',
+        title: 'Monólito modular vs microsserviços',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Montar cenas 3D com câmera, luz e modelos, de forma declarativa dentro do React. É um diferencial em vagas de produto e agências que querem interfaces marcantes.',
-        tags: ['three.js', '3d'],
-        resources: [threeDocs, r3fDocs],
+          'Separar o sistema em módulos com fronteiras claras e só extrair serviços quando houver motivo concreto. O júnior trabalha dentro de um serviço existente; o pleno pesa os custos de rede, deploy e consistência antes de propor uma divisão.',
+        tags: ['arquitetura', 'monólito', 'microsserviços'],
+        resources: [],
       },
       {
-        id: '11-gsap-scrolltrigger',
+        id: '11-filas-sqs-rabbitmq',
         code: '11.2',
-        title: 'GSAP e ScrollTrigger',
+        title: 'Filas: SQS e RabbitMQ',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Criar sequências de animação e ligá-las à rolagem da página. Vagas de front-end criativo citam porque dá controle fino sobre o ritmo de cada efeito.',
-        tags: ['gsap', 'animação'],
-        resources: [gsapDocs],
+          'Usar filas para processar trabalho de forma assíncrona, com confirmação, reentrega e dead-letter queue. O júnior publica e consome mensagens; o pleno decide entre fila e chamada síncrona e garante que nenhuma mensagem se perca.',
+        tags: ['filas', 'sqs', 'rabbitmq', 'mensageria'],
+        resources: [
+          doc(
+            'RabbitMQ: documentação oficial',
+            'https://www.rabbitmq.com/docs',
+          ),
+          doc(
+            'Amazon SQS: documentação oficial',
+            'https://docs.aws.amazon.com/sqs/',
+          ),
+        ],
       },
       {
-        id: '11-performance-animacao',
+        id: '11-kafka',
         code: '11.3',
-        title: 'Performance de animação (60 fps)',
+        title: 'Kafka: tópicos, partições e consumer groups',
         side: 'left',
+        level: 'pleno',
         summary:
-          'Medir os quadros por segundo, animar propriedades baratas e reduzir o peso das cenas 3D. Times cobram porque animação travada piora a experiência, principalmente no celular.',
-        tags: ['performance', 'animação'],
-        resources: [gsapDocs, r3fDocs, threeDocs],
+          'Publicar eventos em tópicos particionados e escalar o consumo com consumer groups, preservando a ordem por chave. O júnior consome um tópico já configurado; o pleno escolhe a chave de partição, controla offsets e lida com rebalanceamento sem processar eventos duas vezes.',
+        tags: ['kafka', 'eventos', 'streaming'],
+        resources: [
+          doc('Apache Kafka: introdução', 'https://kafka.apache.org/intro'),
+        ],
       },
       {
-        id: '11-ingles-tecnico-c1',
+        id: '11-event-driven-outbox',
         code: '11.4',
-        title: 'Inglês técnico rumo ao C1 (EF SET)',
-        side: 'right',
+        title: 'Event-driven, idempotência e outbox',
+        side: 'left',
+        level: 'senior',
         summary:
-          'Praticar leitura, escuta e conversa sobre o seu trabalho e medir o nível com o EF SET. Vagas remotas para fora cobram porque reuniões e revisões acontecem em inglês.',
-        tags: ['inglês', 'carreira'],
-        resources: [efSet],
+          'Publicar eventos de forma confiável com o padrão outbox e tornar consumidores idempotentes para aguentar mensagens duplicadas. O pleno implementa o padrão quando alguém o define; o sênior desenha o fluxo de eventos entre serviços e garante consistência eventual sem perder dados.',
+        tags: ['event-driven', 'outbox', 'idempotência'],
+        resources: [],
       },
       {
-        id: '11-curriculo-linkedin',
+        id: '11-resiliencia',
         code: '11.5',
-        title: 'Currículo e LinkedIn em PT e EN',
+        title: 'Resiliência: retry, timeout e circuit breaker',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Descrever projetos e resultados com clareza nos dois idiomas, com links para o código. Recrutadores filtram por aí antes de qualquer conversa.',
-        tags: ['carreira', 'currículo'],
-        resources: [efSet],
+          'Definir timeouts, repetir chamadas com backoff e abrir o circuito quando um serviço dependente está fora. O júnior trata o erro da chamada; o pleno evita que a falha de um serviço derrube todos os outros em cascata.',
+        tags: ['resiliência', 'retry', 'circuit breaker'],
+        resources: [],
       },
       {
-        id: '11-portfolio-posts',
+        id: '11-api-gateway-bff',
         code: '11.6',
-        title: 'Portfólio e posts técnicos',
+        title: 'API Gateway e BFF',
         side: 'right',
+        level: 'pleno',
         summary:
-          'Mostrar os projetos funcionando e escrever sobre as decisões tomadas. Ajuda em processos seletivos porque prova o que o currículo apenas afirma.',
-        tags: ['portfólio', 'escrita'],
-        resources: [threeDocs, gsapDocs],
+          'Centralizar autenticação, roteamento e limites num gateway e criar um backend específico para cada tipo de cliente. O júnior adiciona rotas a um gateway existente; o pleno decide o que fica no gateway e o que fica nos serviços, sem transformá-lo num novo monólito.',
+        tags: ['api gateway', 'bff', 'arquitetura'],
+        resources: [
+          doc(
+            'Amazon API Gateway: documentação oficial',
+            'https://docs.aws.amazon.com/apigateway/',
+          ),
+        ],
+      },
+      {
+        id: '11-observabilidade-opentelemetry',
+        code: '11.7',
+        title: 'Observabilidade: OpenTelemetry, métricas e SLOs',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Instrumentar serviços com traces, métricas e logs correlacionados e definir objetivos de nível de serviço. O júnior lê dashboards prontos; o pleno instrumenta o código, segue uma requisição entre serviços e cria alertas a partir dos SLOs.',
+        tags: ['observabilidade', 'opentelemetry', 'slo'],
+        resources: [
+          doc(
+            'OpenTelemetry: conceitos',
+            'https://opentelemetry.io/docs/concepts/',
+          ),
+          doc(
+            'Google SRE Book: objetivos de nível de serviço',
+            'https://sre.google/sre-book/service-level-objectives/',
+          ),
+        ],
+      },
+      {
+        id: '11-rate-limiting-backpressure',
+        code: '11.8',
+        title: 'Rate limiting e backpressure',
+        side: 'right',
+        level: 'senior',
+        summary:
+          'Limitar requisições por cliente e fazer o sistema desacelerar a produção quando o consumo não acompanha. O pleno aplica limites já definidos; o sênior dimensiona a capacidade e desenha o comportamento sob pico para o sistema degradar sem cair.',
+        tags: ['rate limiting', 'backpressure', 'escala'],
+        resources: [],
       },
     ],
     project: {
-      title: 'Portfólio 3D',
+      title: 'Sistema de pedidos',
       summary:
-        'Seu site de portfólio, com abertura em 3D feita com React Three Fiber e GSAP. Tem uma versão sem movimento.',
+        'Serviços de pedidos, pagamento simulado e notificações conversando por Kafka, com outbox, idempotência e circuit breaker. Cada requisição pode ser seguida por traces OpenTelemetry, e 2 SLOs ficam documentados.',
       requirements: [
-        'Hero 3D com React Three Fiber',
-        'Animações com GSAP',
-        'Lighthouse ≥ 90',
-        'Versão sem movimento para prefers-reduced-motion',
+        '3 serviços (pedidos, pagamento simulado e notificações) comunicando por Kafka',
+        'Padrão outbox na publicação e consumidores idempotentes',
+        'Circuit breaker e retry com backoff nas chamadas síncronas',
+        'Dead-letter para mensagens que falham repetidamente',
+        'Traces OpenTelemetry ponta a ponta entre os serviços',
+        '2 SLOs documentados no README, com métrica e alerta',
       ],
-      stack: ['React', 'TypeScript', 'Three.js', 'React Three Fiber', 'GSAP'],
+      stack: [
+        'Node.js',
+        'NestJS',
+        'Kafka',
+        'PostgreSQL',
+        'OpenTelemetry',
+        'Docker Compose',
+      ],
+      deliverable,
+    },
+  },
+  {
+    number: '12',
+    slug: 'algoritmos-system-design',
+    title: 'ALGORITMOS E SYSTEM DESIGN',
+    summary:
+      'Prática contínua ao longo do ano para entrevistas técnicas: estruturas de dados, algoritmos e desenho de sistemas que escalam.',
+    tone: 'blue',
+    quarter: 'Q1',
+    priority: 'alto',
+    resources: [
+      doc(
+        'Alura: introdução a estruturas de dados (artigo)',
+        'https://www.alura.com.br/artigos/estruturas-de-dados-introducao',
+      ),
+      {
+        label: 'NeetCode: problemas por padrão',
+        url: 'https://neetcode.io',
+        kind: 'tool',
+        price: 'Grátis',
+      },
+      doc(
+        'System Design Primer',
+        'https://github.com/donnemartin/system-design-primer',
+      ),
+      {
+        label: 'CS50 (Harvard)',
+        url: 'https://cs50.harvard.edu',
+        kind: 'course',
+        price: 'Grátis',
+      },
+    ],
+    topics: [
+      {
+        id: '12-arrays-hash-two-pointers',
+        code: '12.1',
+        title: 'Arrays, hash maps e two pointers',
+        side: 'left',
+        level: 'jr',
+        summary:
+          'Resolver problemas de busca e contagem em tempo linear com hash maps e técnicas como two pointers e sliding window. São os padrões mais frequentes em testes técnicos de júnior, e reconhecê-los rápido economiza metade do tempo da entrevista.',
+        tags: ['algoritmos', 'arrays', 'hash map'],
+        resources: [
+          doc(
+            'MDN: Map',
+            'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
+          ),
+        ],
+      },
+      {
+        id: '12-pilhas-filas-arvores',
+        code: '12.2',
+        title: 'Pilhas, filas e árvores',
+        side: 'left',
+        level: 'jr',
+        summary:
+          'Usar pilhas e filas no lugar certo e percorrer árvores binárias e de busca com recursão. Aparecem em entrevista e no dia a dia, de desfazer ações num editor a navegar estruturas como o DOM.',
+        tags: ['estruturas de dados', 'árvores', 'recursão'],
+        resources: [],
+      },
+      {
+        id: '12-grafos-bfs-dfs',
+        code: '12.3',
+        title: 'Grafos, BFS e DFS',
+        side: 'left',
+        level: 'jr',
+        summary:
+          'Representar relações como grafos e percorrê-los em largura ou em profundidade para achar caminhos e componentes. Mapas, redes sociais e dependências entre pacotes são grafos, e o tema cai com frequência em entrevistas.',
+        tags: ['grafos', 'bfs', 'dfs'],
+        resources: [],
+      },
+      {
+        id: '12-programacao-dinamica',
+        code: '12.4',
+        title: 'Programação dinâmica',
+        side: 'left',
+        level: 'pleno',
+        summary:
+          'Quebrar problemas em subproblemas que se repetem e guardar os resultados com memoização ou tabela. Do júnior se espera reconhecer o padrão; no pleno, entrevistas de empresas maiores pedem que você derive a recorrência e otimize a memória.',
+        tags: ['algoritmos', 'programação dinâmica'],
+        resources: [],
+      },
+      {
+        id: '12-system-design-cache-filas-lb',
+        code: '12.5',
+        title: 'System design: cache, filas e load balancer',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Desenhar um sistema a partir dos requisitos, usando balanceador de carga, cache e filas para atender mais usuários. Raramente cobrado do júnior, é etapa obrigatória na entrevista de pleno, onde se avalia a justificativa de cada escolha.',
+        tags: ['system design', 'cache', 'load balancer'],
+        resources: [],
+      },
+      {
+        id: '12-escala-de-dados',
+        code: '12.6',
+        title: 'Escala de dados: replicação, sharding e CAP',
+        side: 'right',
+        level: 'senior',
+        summary:
+          'Replicar dados para leitura e disponibilidade, particionar com sharding e escolher entre consistência e disponibilidade quando a rede falha. O pleno conhece os conceitos; o sênior decide a estratégia de dados de um sistema e explica as consequências de cada trade-off.',
+        tags: ['escala', 'replicação', 'sharding', 'cap'],
+        resources: [
+          doc(
+            'PostgreSQL: alta disponibilidade e replicação',
+            'https://www.postgresql.org/docs/current/high-availability.html',
+          ),
+        ],
+      },
+      {
+        id: '12-comunicar-raciocinio',
+        code: '12.7',
+        title: 'Entrevista técnica: comunicar o raciocínio',
+        side: 'right',
+        level: 'jr',
+        summary:
+          'Pensar em voz alta, fazer perguntas sobre o problema, propor uma solução simples e só depois otimizar. Entrevistadores avaliam o processo tanto quanto a resposta, e muita gente reprova por resolver o problema calada.',
+        tags: ['entrevista', 'comunicação'],
+        resources: [],
+      },
+    ],
+    project: {
+      title: 'Repo de entrevistas',
+      summary:
+        'Cem problemas resolvidos em TypeScript, cada um com testes e análise de complexidade de tempo e espaço. Inclui 3 system designs documentados: encurtador de URLs, feed de rede social e chat.',
+      requirements: [
+        '100 problemas resolvidos em TypeScript, organizados por padrão',
+        'Cada solução com testes e complexidade de tempo e espaço comentada',
+        '3 system designs documentados: encurtador de URLs, feed de rede social e chat',
+        'Cada design com diagrama, estimativa de carga e trade-offs explicados',
+        'Testes rodando no CI a cada push',
+      ],
+      stack: ['TypeScript', 'Vitest', 'GitHub Actions', 'Mermaid'],
+      deliverable,
+    },
+  },
+  {
+    number: '13',
+    slug: 'engenharia-de-software-carreira',
+    title: 'ENGENHARIA DE SOFTWARE E CARREIRA',
+    summary:
+      'Prática contínua de design de código, trabalho em time e carreira, do Clean Code às candidaturas para vagas pleno.',
+    tone: 'red',
+    quarter: 'Q4',
+    priority: 'alto',
+    resources: [
+      doc(
+        'Refactoring.Guru: design patterns',
+        'https://refactoring.guru/pt-br/design-patterns',
+      ),
+      doc('Scrum Guides', 'https://scrumguides.org'),
+      {
+        label: 'EF SET: teste de inglês',
+        url: 'https://www.efset.org',
+        kind: 'tool',
+        price: 'Grátis',
+      },
+    ],
+    topics: [
+      {
+        id: '13-clean-code-solid',
+        code: '13.1',
+        title: 'Clean Code e SOLID',
+        side: 'left',
+        level: 'jr',
+        summary:
+          'Escrever funções pequenas, nomes claros e classes com uma única responsabilidade, seguindo os princípios SOLID. É o vocabulário das revisões de código e aparece em entrevistas desde a vaga júnior.',
+        tags: ['clean code', 'solid', 'boas práticas'],
+        resources: [],
+      },
+      {
+        id: '13-design-patterns',
+        code: '13.2',
+        title: 'Design Patterns (Strategy, Factory, Repository, Adapter)',
+        side: 'left',
+        level: 'jr',
+        summary:
+          'Aplicar padrões consagrados para trocar comportamento, criar objetos, isolar o acesso a dados e integrar APIs externas. Frameworks como o NestJS usam esses padrões o tempo todo, e reconhecê-los torna o código alheio muito mais fácil de ler.',
+        tags: ['design patterns', 'arquitetura'],
+        resources: [
+          doc(
+            'Refactoring.Guru: Strategy',
+            'https://refactoring.guru/pt-br/design-patterns/strategy',
+          ),
+          doc(
+            'Refactoring.Guru: Adapter',
+            'https://refactoring.guru/pt-br/design-patterns/adapter',
+          ),
+        ],
+      },
+      {
+        id: '13-clean-architecture-ddd',
+        code: '13.3',
+        title: 'Clean Architecture e DDD',
+        side: 'left',
+        level: 'pleno',
+        summary:
+          'Isolar o domínio de frameworks e banco e modelar o negócio com entidades, agregados e linguagem ubíqua. O júnior segue a estrutura do projeto; o pleno define as camadas e as fronteiras de contexto e sabe quando essa estrutura é exagero.',
+        tags: ['clean architecture', 'ddd', 'domínio'],
+        resources: [],
+      },
+      {
+        id: '13-adrs-trade-offs',
+        code: '13.4',
+        title: 'ADRs e trade-offs técnicos',
+        side: 'left',
+        level: 'pleno',
+        summary:
+          'Registrar decisões de arquitetura com contexto, alternativas e consequências em documentos curtos, versionados no repositório. O júnior lê as decisões já tomadas; do pleno se espera justificar as próprias escolhas por escrito para que o time entenda o porquê meses depois.',
+        tags: ['adr', 'arquitetura', 'documentação'],
+        resources: [
+          doc('ADR: Architecture Decision Records', 'https://adr.github.io'),
+        ],
+      },
+      {
+        id: '13-agil-code-review-mentoria',
+        code: '13.5',
+        title: 'Ágil, code review e mentoria',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Participar dos rituais ágeis, revisar código com comentários úteis e ajudar colegas menos experientes. O júnior recebe revisão; do pleno se espera revisar com critério, destravar o time e acompanhar quem está chegando.',
+        tags: ['ágil', 'code review', 'mentoria'],
+        resources: [
+          doc('Scrum Guide', 'https://scrumguides.org/scrum-guide.html'),
+          doc(
+            'Google: práticas de code review',
+            'https://google.github.io/eng-practices/review/',
+          ),
+        ],
+      },
+      {
+        id: '13-produto-discovery',
+        code: '13.6',
+        title: 'Produto e discovery com o cliente',
+        side: 'right',
+        level: 'senior',
+        summary:
+          'Entender o problema do cliente antes de escrever código, validar hipóteses e negociar escopo com produto. Júnior e pleno executam o que foi definido; o sênior participa da definição e corta o que não gera valor.',
+        tags: ['produto', 'discovery', 'negócio'],
+        resources: [],
+      },
+      {
+        id: '13-ingles-c1',
+        code: '13.7',
+        title: 'Inglês técnico rumo ao C1 (EF SET)',
+        side: 'right',
+        level: 'jr',
+        summary:
+          'Estudar inglês todos os dias e medir o progresso com o EF SET até chegar ao nível C1. Vagas remotas e contratos internacionais pagam mais e fazem a entrevista inteira em inglês.',
+        tags: ['inglês', 'carreira', 'ef set'],
+        resources: [],
+      },
+      {
+        id: '13-curriculo-linkedin-portfolio',
+        code: '13.8',
+        title: 'Currículo, LinkedIn e portfólio no GitHub',
+        side: 'right',
+        level: 'jr',
+        summary:
+          'Manter currículo e LinkedIn em português e inglês e um GitHub com projetos bem documentados fixados no perfil. É o que o recrutador vê antes de qualquer conversa, e um portfólio com deploy e README claro passa na triagem.',
+        tags: ['carreira', 'currículo', 'portfólio'],
+        resources: [],
+      },
+    ],
+    project: {
+      title: 'Sistema de reservas com Clean Architecture',
+      summary:
+        'API em TypeScript com o domínio isolado de frameworks, 3 design patterns aplicados e explicados e 3 ADRs. Todo o trabalho entra por PRs com descrição pensada para o code review, e o README é escrito em inglês.',
+      requirements: [
+        'Domínio sem nenhuma dependência de framework ou banco',
+        '3 design patterns aplicados e explicados no README',
+        '3 ADRs versionados no repositório',
+        'Toda mudança entra por PR com descrição pensada para o code review',
+        'README em inglês',
+        'Cobertura de testes do domínio ≥ 80%',
+      ],
+      stack: ['TypeScript', 'NestJS', 'PostgreSQL', 'Vitest'],
       deliverable,
     },
   },
