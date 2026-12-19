@@ -1,0 +1,47 @@
+import { z } from 'zod';
+import { alura as rawAlura } from '@/content/alura';
+import { certifications as rawCertifications } from '@/content/certifications';
+import { parts as rawParts } from '@/content/parts';
+import { quarters as rawQuarters } from '@/content/quarters';
+import { site as rawSite } from '@/content/site';
+import {
+  aluraCourseSchema,
+  certificationSchema,
+  partsSchema,
+  quarterSchema,
+  siteSchema,
+} from './schema';
+
+// Único ponto de leitura do conteúdo: se algo for inválido, o parse lança
+// durante a pré-renderização e o build falha.
+function load<T extends z.ZodType>(
+  name: string,
+  schema: T,
+  data: unknown,
+): z.infer<T> {
+  const result = schema.safeParse(data);
+  if (!result.success) {
+    throw new Error(
+      `Conteúdo inválido em ${name}:\n${z.prettifyError(result.error)}`,
+    );
+  }
+  return result.data;
+}
+
+export const site = load('content/site.ts', siteSchema, rawSite);
+export const parts = load('content/parts.ts', partsSchema, rawParts);
+export const alura = load(
+  'content/alura.ts',
+  z.array(aluraCourseSchema),
+  rawAlura,
+);
+export const certifications = load(
+  'content/certifications.ts',
+  z.array(certificationSchema),
+  rawCertifications,
+);
+export const quarters = load(
+  'content/quarters.ts',
+  z.array(quarterSchema),
+  rawQuarters,
+);
