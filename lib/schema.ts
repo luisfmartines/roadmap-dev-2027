@@ -6,10 +6,27 @@ const partNumber = z.string().regex(/^(0\d|1[01])$/, 'use "00" a "11"');
 const quarterId = z.enum(['Q1', 'Q2', 'Q3', 'Q4']);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug inválido');
 
-export const siteSchema = z.strictObject({
-  titulo: text,
-  subtitulo: text,
-});
+export const siteSchema = z
+  .strictObject({
+    titulo: text,
+    subtitulo: text,
+    abas: z
+      .array(z.strictObject({ id: slug, label: text }))
+      .length(3)
+      .refine(
+        (abas) => new Set(abas.map((aba) => aba.id)).size === abas.length,
+        'id de aba repetido',
+      ),
+    abaAtiva: slug,
+    rotulos: z.strictObject({
+      navegacao: text,
+      projeto: text,
+    }),
+  })
+  .refine(({ abas, abaAtiva }) => abas.some((aba) => aba.id === abaAtiva), {
+    message: 'abaAtiva precisa ser o id de uma das abas',
+    path: ['abaAtiva'],
+  });
 
 export const resourceSchema = z.strictObject({
   label: text,

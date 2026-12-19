@@ -1,0 +1,21 @@
+.canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 48px 40px 160px;
+}
+
+/* Eixo central do roadmap. */
+.canvas::before {
+  content: '';
+  position: absolute;
+  top: 48px; /* = padding-top: a linha nasce na primeira parte */
+  bottom: 160px;
+  left: 50%;
+  width: 1px;
+  background: var(--line);
+  transform: translateX(-50%);
+}

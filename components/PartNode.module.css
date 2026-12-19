@@ -1,0 +1,74 @@
+.node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 216px;
+  min-height: 40px;
+  padding: 0 10px 0 8px;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  border-radius: 6px;
+  color: var(--tone);
+  text-align: left;
+}
+
+.node[data-tone='navy'] {
+  --tone: var(--navy-600);
+  --tone-soft: var(--navy-100);
+}
+.node[data-tone='amber'] {
+  --tone: var(--amber-600);
+  --tone-soft: var(--amber-100);
+}
+.node[data-tone='violet'] {
+  --tone: var(--violet-600);
+  --tone-soft: var(--violet-100);
+}
+.node[data-tone='green'] {
+  --tone: var(--green-600);
+  --tone-soft: var(--green-100);
+}
+.node[data-tone='blue'] {
+  --tone: var(--blue-600);
+  --tone-soft: var(--blue-100);
+}
+.node[data-tone='red'] {
+  --tone: var(--red-600);
+  --tone-soft: var(--red-100);
+}
+.node[data-tone='teal'] {
+  --tone: var(--teal-600);
+  --tone-soft: var(--teal-100);
+}
+.node[data-tone='sand'] {
+  --tone: var(--sand-600);
+  --tone-soft: var(--sand-100);
+}
+
+.chip {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--tone-soft);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.chevron {
+  flex: none;
+  opacity: 0.8;
+}

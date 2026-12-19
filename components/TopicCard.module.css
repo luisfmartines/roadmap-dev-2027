@@ -1,0 +1,18 @@
+.card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 14px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
