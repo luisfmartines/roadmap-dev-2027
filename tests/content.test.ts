@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { alura, certifications, parts, quarters } from '@/lib/content';
+import {
+  aluraCareers,
+  aluraCourses,
+  certifications,
+  parts,
+  quarters,
+} from '@/lib/content';
 
 const numbers = parts.map((part) => part.number);
 const topics = parts.flatMap((part) => part.topics);
@@ -16,25 +22,9 @@ function sentences(text: string): number {
 
 const levels = new Set(['jr', 'pleno', 'senior']);
 
-// URLs da Alura informadas no planejamento. Nada fora disso.
-const aluraUrls = new Set([
-  'https://www.alura.com.br/cursos-online-front-end/reactjs',
-  'https://www.alura.com.br/curso-online-nestjs-api-rest-typescript',
-  'https://www.alura.com.br/cursos-online-dados',
-  'https://www.alura.com.br/curso-online-react-primeiros-testes-jest-testing-library',
-  'https://www.alura.com.br/curso-online-ci-cd-conceitos-e-praticas-de-pipeline',
-  'https://www.alura.com.br/formacao-aws-certified-cloud-practitioner',
-  'https://www.alura.com.br/formacao-containers-aws',
-  'https://cursos.alura.com.br/formacao-next-js',
-  'https://www.alura.com.br/cursos-online-inteligencia-artificial',
-  'https://www.alura.com.br/formacao-criando-agentes-ia',
-  'https://www.alura.com.br/curso-online-nodejs-migracao-monolito-para-microsservico',
-  'https://www.alura.com.br/cursos-online-cloud',
-  'https://www.alura.com.br/artigos/estruturas-de-dados-introducao',
-  'https://www.alura.com.br/cursos-online-programacao/node-js',
-  'https://www.alura.com.br/curso-online-entrega-continua-docker-githubactions-python',
-  'https://www.alura.com.br/planos-cursos-online',
-]);
+// Recursos da Alura nas partes só podem usar cursos conferidos em
+// content/alura.ts.
+const aluraUrls = new Set(aluraCourses.map((course) => course.url));
 
 describe('conteúdo do roadmap', () => {
   it('tem exatamente 14 partes, de "00" a "13", em ordem', () => {
@@ -149,7 +139,7 @@ describe('conteúdo do roadmap', () => {
   it('só referencia partes que existem em alura e quarters', () => {
     const existing = new Set(numbers);
     const referenced = [
-      ...alura.map((course) => course.partNumber),
+      ...aluraCourses.map((course) => course.partNumber),
       ...quarters.flatMap((quarter) => quarter.partNumbers),
     ];
     expect(referenced.filter((n) => !existing.has(n))).toEqual([]);
@@ -162,9 +152,60 @@ describe('conteúdo do roadmap', () => {
   it('usa https:// em toda URL', () => {
     const urls = [
       ...resources.map((r) => r.url),
-      ...alura.map((course) => course.url),
+      ...aluraCourses.map((course) => course.url),
+      ...aluraCareers.map((career) => career.url),
     ];
     expect(urls.length).toBeGreaterThan(0);
     expect(urls.filter((url) => !url.startsWith('https://'))).toEqual([]);
+  });
+});
+
+describe('conteúdo da Alura', () => {
+  const careerLevels = new Set(['Base', 'N1', 'N2', 'N3', '—']);
+
+  it('usa https://www.alura.com.br/ em toda URL de curso e de carreira', () => {
+    const urls = [
+      ...aluraCourses.map((course) => course.url),
+      ...aluraCareers.map((career) => career.url),
+    ];
+    expect(
+      urls.filter((url) => !url.startsWith('https://www.alura.com.br/')),
+    ).toEqual([]);
+  });
+
+  it('dá carreira de origem e nível a todo curso', () => {
+    const missing = aluraCourses.filter(
+      (course) => !course.career || !careerLevels.has(course.careerLevel),
+    );
+    expect(missing.map((course) => course.id)).toEqual([]);
+  });
+
+  it('usa nível "—" só em curso avulso', () => {
+    const wrong = aluraCourses.filter(
+      (course) => (course.career === 'Avulso') !== (course.careerLevel === '—'),
+    );
+    expect(wrong.map((course) => course.id)).toEqual([]);
+  });
+
+  it('só cita partes que existem', () => {
+    const existing = new Set(numbers);
+    expect(
+      aluraCourses
+        .map((course) => course.partNumber)
+        .filter((n) => !existing.has(n)),
+    ).toEqual([]);
+  });
+
+  it('não repete id nem URL de curso', () => {
+    expect(new Set(aluraCourses.map((c) => c.id)).size).toBe(
+      aluraCourses.length,
+    );
+    expect(new Set(aluraCourses.map((c) => c.url)).size).toBe(
+      aluraCourses.length,
+    );
+  });
+
+  it('tem exatamente 1 carreira principal', () => {
+    expect(aluraCareers.filter((c) => c.role === 'principal')).toHaveLength(1);
   });
 });

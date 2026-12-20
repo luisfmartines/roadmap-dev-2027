@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { alura, site } from '@/lib/content';
+import { aluraCourses, site } from '@/lib/content';
 import { progressStore, STORAGE_KEY } from '@/lib/progress';
 import { CourseTable } from './CourseTable';
 
 const labels = site.alura.cursos;
-const courses = alura.filter((course) => course.partNumber === '02');
+const courses = aluraCourses.filter((course) => course.partNumber === '02');
 const first = courses[0]!;
 
 function renderTable() {
@@ -28,13 +28,19 @@ const group = (name: string) =>
 describe('CourseTable', () => {
   beforeEach(() => progressStore.reset());
 
-  it('lista os cursos com link em nova aba e carga vazia como "—"', () => {
+  it('lista os cursos com link em nova aba, selo da carreira e carga vazia como "—"', () => {
     renderTable();
     expect(screen.getByRole('table', { name: 'Parte' })).toBeInTheDocument();
     const link = screen.getByRole('link', { name: new RegExp(first.name) });
     expect(link).toHaveAttribute('href', first.url);
     expect(link).toHaveAttribute('target', '_blank');
-    expect(screen.getAllByText(labels.semCarga)).toHaveLength(courses.length);
+    expect(screen.getAllByText(labels.semCarga)).toHaveLength(
+      courses.filter((course) => !course.hours).length,
+    );
+    expect(screen.getAllByText('Back-End Node.js · N1').length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.getByText('Avulso')).toBeInTheDocument();
   });
 
   it('começa em "A fazer" e grava o status escolhido no storage', () => {

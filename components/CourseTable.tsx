@@ -15,7 +15,8 @@ type Props = {
 };
 
 /**
- * Cursos de uma parte com o status salvo em progress.courses. Tabela no
+ * Cursos de uma parte com o status salvo em progress.courses e um selo com a
+ * carreira de origem e o nível (ou "Avulso"). Tabela no
  * desktop; abaixo de 768px, o CSS transforma cada linha num cartão.
  */
 export function CourseTable({
@@ -47,7 +48,19 @@ export function CourseTable({
               <td className={styles.name}>
                 <ExternalLink href={course.url} newTabLabel={newTabLabel}>
                   {course.name}
-                </ExternalLink>
+                </ExternalLink>{' '}
+                <span
+                  className={styles.career}
+                  data-avulso={course.careerLevel === '—' ? '' : undefined}
+                >
+                  <span className={styles.srOnly}>{labels.rotuloSelo} </span>
+                  {course.careerLevel === '—'
+                    ? course.career
+                    : fillTemplate(labels.selo, {
+                        carreira: course.career,
+                        nivel: course.careerLevel,
+                      })}
+                </span>
               </td>
               <td
                 className={styles.meta}

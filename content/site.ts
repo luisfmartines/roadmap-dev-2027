@@ -10,6 +10,12 @@ export const site = siteSchema.parse({
   ],
   alura: {
     lead: 'Tudo isto está no seu plano Alura, exceto onde indicado.',
+    carreira: {
+      titulo: 'Sua carreira',
+      principal: 'Carreira principal',
+      complementares: 'Carreiras complementares',
+      abrir: 'Ver carreira na Alura',
+    },
     cursos: {
       curso: 'Curso',
       carga: 'Carga',
@@ -18,7 +24,21 @@ export const site = siteSchema.parse({
       semCursos:
         'Sem curso da Alura para esta parte. Use os recursos do roadmap.',
       rotuloStatus: 'Status de {curso}',
+      selo: '{carreira} · {nivel}',
+      rotuloSelo: 'Carreira de origem:',
       opcoes: { todo: 'A fazer', doing: 'Em andamento', done: 'Feito' },
+    },
+    naoCobre: {
+      titulo: 'O que a Alura não cobre',
+      itens: [
+        'Playwright (só há curso para Angular)',
+        'Testcontainers',
+        'k6',
+        'pgvector',
+        'Zustand',
+        'React Query',
+      ],
+      nota: 'Inglês e desafios de system design só existem no plano Pro.',
     },
     complementos: {
       titulo: 'Complementos gratuitos',

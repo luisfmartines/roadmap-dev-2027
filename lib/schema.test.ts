@@ -6,6 +6,7 @@ import {
   partsSchema,
   quarterSchema,
   resourceSchema,
+  aluraCareersSchema,
   aluraCourseSchema,
   type Part,
 } from './schema';
@@ -162,14 +163,52 @@ describe('partsSchema', () => {
 });
 
 describe('schemas de cursos, certificações e trimestres', () => {
+  const course = {
+    id: 'curso',
+    partNumber: '00',
+    name: 'Curso',
+    url: 'https://www.alura.com.br/curso',
+    career: 'Back-End Node.js',
+    careerLevel: 'N1',
+  };
+
   it('aceita curso da Alura sem carga horária', () => {
-    const course = {
-      id: 'curso',
-      partNumber: '00',
-      name: 'Curso',
-      url: 'https://www.alura.com.br',
-    };
     expect(aluraCourseSchema.safeParse(course).success).toBe(true);
+  });
+
+  it('exige carreira e nível no curso', () => {
+    const semCarreira = { ...course, career: undefined };
+    expect(aluraCourseSchema.safeParse(semCarreira).success).toBe(false);
+    const nivelInvalido = { ...course, careerLevel: 'N4' };
+    expect(aluraCourseSchema.safeParse(nivelInvalido).success).toBe(false);
+  });
+
+  it('liga "Avulso" ao nível "—"', () => {
+    const avulso = { ...course, career: 'Avulso', careerLevel: '—' };
+    expect(aluraCourseSchema.safeParse(avulso).success).toBe(true);
+    expect(
+      aluraCourseSchema.safeParse({ ...avulso, careerLevel: 'N1' }).success,
+    ).toBe(false);
+    expect(
+      aluraCourseSchema.safeParse({ ...course, careerLevel: '—' }).success,
+    ).toBe(false);
+  });
+
+  const career = (role: string, slug: string) => ({
+    slug,
+    name: 'Carreira',
+    url: `https://www.alura.com.br/carreiras/${slug}`,
+    role,
+    note: 'Nota.',
+  });
+
+  it('exige exatamente uma carreira principal', () => {
+    const ok = [career('principal', 'a'), career('complementar', 'b')];
+    expect(aluraCareersSchema.safeParse(ok).success).toBe(true);
+    const nenhuma = [career('complementar', 'a')];
+    expect(aluraCareersSchema.safeParse(nenhuma).success).toBe(false);
+    const duas = [career('principal', 'a'), career('principal', 'b')];
+    expect(aluraCareersSchema.safeParse(duas).success).toBe(false);
   });
 
   const certification = {
