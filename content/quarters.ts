@@ -1,5 +1,5 @@
 import type { Quarter } from '@/lib/schema';
-import { alura } from './alura';
+import { aluraCourses } from './alura';
 
 const plan: Omit<Quarter, 'courses'>[] = [
   {
@@ -51,7 +51,7 @@ const plan: Omit<Quarter, 'courses'>[] = [
 
 export const quarters: Quarter[] = plan.map((quarter) => ({
   ...quarter,
-  courses: alura
+  courses: aluraCourses
     .filter((course) => quarter.partNumbers.includes(course.partNumber))
     .map((course) => course.name),
 }));

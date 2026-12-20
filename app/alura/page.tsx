@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
+import { CareerBlock } from '@/components/CareerBlock';
 import { CertificationTable } from '@/components/CertificationTable';
 import { CourseTable } from '@/components/CourseTable';
 import { ResourceCard } from '@/components/ResourceCard';
 import { RevealSection } from '@/components/RevealSection';
 import { coursesByPart } from '@/lib/alura';
 import {
-  alura,
+  aluraCareers,
+  aluraCourses,
   certifications,
   freeResources,
   parts,
@@ -27,7 +29,13 @@ export default function Page() {
       <main className={styles.main}>
         <p className={styles.lead}>{labels.lead}</p>
 
-        {coursesByPart(parts, alura).map(({ part, courses }) => {
+        <CareerBlock
+          careers={aluraCareers}
+          labels={labels.carreira}
+          newTabLabel={newTabLabel}
+        />
+
+        {coursesByPart(parts, aluraCourses).map(({ part, courses }) => {
           const headingId = `alura-parte-${part.number}`;
           return (
             <RevealSection
@@ -61,6 +69,21 @@ export default function Page() {
             </RevealSection>
           );
         })}
+
+        <RevealSection
+          className={styles.section}
+          aria-labelledby="alura-nao-cobre"
+        >
+          <h2 id="alura-nao-cobre" className={styles.heading}>
+            {labels.naoCobre.titulo}
+          </h2>
+          <ul className={styles.gaps}>
+            {labels.naoCobre.itens.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className={styles.gapsNote}>{labels.naoCobre.nota}</p>
+        </RevealSection>
 
         <RevealSection
           className={styles.section}

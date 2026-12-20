@@ -51,6 +51,15 @@ export const siteSchema = z.strictObject({
   /** Página "Estude na Alura". */
   alura: z.strictObject({
     lead: text,
+    /** Bloco "Sua carreira", logo abaixo do lead. */
+    carreira: z.strictObject({
+      titulo: text,
+      /** Rótulo acima do nome da carreira principal. */
+      principal: text,
+      complementares: text,
+      /** Texto do link para a carreira principal. */
+      abrir: text,
+    }),
     cursos: z.strictObject({
       /** Cabeçalhos da tabela; no celular, rótulos dentro do cartão. */
       curso: text,
@@ -62,7 +71,17 @@ export const siteSchema = z.strictObject({
       semCursos: text,
       /** aria-label do seletor de status de um curso. */
       rotuloStatus: template('curso'),
+      /** Selo de carreira de origem e nível, ex.: "Back-End Node.js · N2". */
+      selo: template('carreira', 'nivel'),
+      /** Nome da coluna do selo para leitores de tela, antes do texto. */
+      rotuloSelo: text,
       opcoes: z.strictObject({ todo: text, doing: text, done: text }),
+    }),
+    /** Bloco "O que a Alura não cobre", abaixo das seções por parte. */
+    naoCobre: z.strictObject({
+      titulo: text,
+      itens: z.array(text).min(1),
+      nota: text,
     }),
     complementos: z.strictObject({
       titulo: text,
@@ -232,13 +251,60 @@ export const partsSchema = z.array(partSchema).superRefine((parts, ctx) => {
   });
 });
 
-export const aluraCourseSchema = z.strictObject({
-  id: slug,
-  partNumber,
+/** Nível dentro da carreira da Alura; "—" para cursos avulsos. */
+const careerLevel = z.enum(['Base', 'N1', 'N2', 'N3', '—']);
+
+export const aluraCourseSchema = z
+  .strictObject({
+    id: slug,
+    partNumber,
+    name: text,
+    hours: text.optional(),
+    url: httpsUrl,
+    /** Carreira de origem do curso, ou "Avulso". */
+    career: text,
+    careerLevel,
+  })
+  .refine(
+    ({ career, careerLevel }) =>
+      (career === 'Avulso') === (careerLevel === '—'),
+    {
+      message: 'use nível "—" só (e sempre) em curso avulso',
+      path: ['careerLevel'],
+    },
+  );
+
+export const aluraCareerSchema = z.strictObject({
+  slug,
   name: text,
-  hours: text.optional(),
   url: httpsUrl,
+  role: z.enum(['principal', 'complementar']),
+  note: text,
 });
+
+/** Carreiras sem slug repetido e com exatamente uma principal. */
+export const aluraCareersSchema = z
+  .array(aluraCareerSchema)
+  .refine(
+    (careers) => new Set(careers.map((c) => c.slug)).size === careers.length,
+    'slug de carreira repetido',
+  )
+  .refine(
+    (careers) => careers.filter((c) => c.role === 'principal').length === 1,
+    'use exatamente uma carreira principal',
+  );
+
+/** Cursos sem id nem URL repetidos. */
+export const aluraCoursesSchema = z
+  .array(aluraCourseSchema)
+  .refine(
+    (courses) => new Set(courses.map((c) => c.id)).size === courses.length,
+    'id de curso repetido',
+  )
+  .refine(
+    (courses) => new Set(courses.map((c) => c.url)).size === courses.length,
+    'URL de curso repetida',
+  );
 
 export const certificationSchema = z.strictObject({
   name: text,
@@ -274,5 +340,6 @@ export type Topic = z.infer<typeof topicSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type AluraCourse = z.infer<typeof aluraCourseSchema>;
+export type AluraCareer = z.infer<typeof aluraCareerSchema>;
 export type Certification = z.infer<typeof certificationSchema>;
 export type Quarter = z.infer<typeof quarterSchema>;

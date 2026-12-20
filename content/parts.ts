@@ -5,7 +5,7 @@ function doc(label: string, url: string): Resource {
   return { label, url, kind: 'doc', price: 'Grátis' };
 }
 
-/** Conteúdo da assinatura Alura. Só URLs informadas no planejamento. */
+/** Conteúdo da assinatura Alura. Só URLs conferidas (ver content/alura.ts). */
 function alura(label: string, url: string): Resource {
   return { label, url, kind: 'alura', price: 'Alura · incluso' };
 }
@@ -32,6 +32,10 @@ export const parts: Part[] = [
       doc(
         'TypeScript: documentação oficial',
         'https://www.typescriptlang.org/docs/',
+      ),
+      alura(
+        'Alura: Typescript: construção de uma API com tipagem segura',
+        'https://www.alura.com.br/curso-online-typescript-construcao-api-tipagem-segura',
       ),
       {
         label: 'Full Stack Open (Universidade de Helsinque)',
@@ -193,8 +197,8 @@ export const parts: Part[] = [
     resources: [
       doc('React: documentação oficial', 'https://react.dev'),
       alura(
-        'Alura: cursos de React',
-        'https://www.alura.com.br/cursos-online-front-end/reactjs',
+        'Alura: React 19: JSX, componentes, form action e useState',
+        'https://www.alura.com.br/curso-online-react-19-jsx-componentes-form-action-usestate',
       ),
     ],
     topics: [
@@ -531,8 +535,8 @@ export const parts: Part[] = [
     priority: 'crítico',
     resources: [
       alura(
-        'Alura: cursos de dados',
-        'https://www.alura.com.br/cursos-online-dados',
+        'Alura: Trilha SQL com PostgreSQL',
+        'https://www.alura.com.br/formacao-postgresql',
       ),
       doc(
         'PostgreSQL: documentação oficial',
@@ -1356,9 +1360,9 @@ export const parts: Part[] = [
     quarter: 'Q3',
     priority: 'alto',
     resources: [
-      doc(
-        'Python: tutorial oficial em português',
-        'https://docs.python.org/pt-br/3/tutorial/',
+      alura(
+        'Alura: FastAPI e Python: construindo APIs com autenticação, banco de dados e deploy',
+        'https://www.alura.com.br/curso-online-api-rest-fastapi-bancodedados-python-web',
       ),
       doc('FastAPI: documentação oficial', 'https://fastapi.tiangolo.com'),
       doc('pytest: documentação oficial', 'https://docs.pytest.org'),
@@ -1503,8 +1507,8 @@ export const parts: Part[] = [
     priority: 'alto',
     resources: [
       alura(
-        'Alura: cursos de Inteligência Artificial',
-        'https://www.alura.com.br/cursos-online-inteligencia-artificial',
+        'Alura: Arquiteturas RAG com LLMs: embeddings, busca semântica e criação de agentes com LangChain',
+        'https://www.alura.com.br/curso-online-langchain-chatbots-rag',
       ),
       doc(
         'Gemini API: documentação oficial',
@@ -1846,8 +1850,8 @@ export const parts: Part[] = [
         'https://www.alura.com.br/curso-online-nodejs-migracao-monolito-para-microsservico',
       ),
       alura(
-        'Alura: cursos de Cloud',
-        'https://www.alura.com.br/cursos-online-cloud',
+        'Alura: Node.js: mensageria e arquitetura orientada a eventos',
+        'https://www.alura.com.br/curso-online-nodejs-mensageria-arquitetura-orientada-eventos',
       ),
       doc(
         'Apache Kafka: documentação oficial',
@@ -2006,9 +2010,9 @@ export const parts: Part[] = [
     quarter: 'Q1',
     priority: 'alto',
     resources: [
-      doc(
-        'Alura: introdução a estruturas de dados (artigo)',
-        'https://www.alura.com.br/artigos/estruturas-de-dados-introducao',
+      alura(
+        'Alura: Node.js: dominando filas, pilhas e estruturas de dados',
+        'https://www.alura.com.br/curso-online-javascript-nodejs-dominando-filas-pilhas-estrutura-de-dados',
       ),
       {
         label: 'NeetCode: problemas por padrão',
@@ -2141,6 +2145,10 @@ export const parts: Part[] = [
     quarter: 'Q4',
     priority: 'alto',
     resources: [
+      alura(
+        'Alura: Padrões de projeto com TypeScript: aprimorando uma API com arquitetura limpa',
+        'https://www.alura.com.br/curso-online-padroes-projeto-typescript-api-arquitetura-limpa',
+      ),
       doc(
         'Refactoring.Guru: design patterns',
         'https://refactoring.guru/pt-br/design-patterns',

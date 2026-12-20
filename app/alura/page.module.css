@@ -61,6 +61,25 @@
   font-size: 13px;
 }
 
+/* "O que a Alura não cobre": lista em duas colunas no desktop. */
+.gaps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px 16px;
+  padding-left: 18px;
+  font-size: 14px;
+  list-style: disc;
+}
+
+.gaps > li::marker {
+  color: var(--muted);
+}
+
+.gapsNote {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .resources {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
