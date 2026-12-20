@@ -114,24 +114,29 @@ test('todo gatilho é <button> com aria-expanded e aria-controls válidos', asyn
   page,
 }) => {
   await page.goto('/');
-  const triggers = page.locator('[aria-expanded]');
-  const count = await triggers.count();
+  // O CSS do Playwright entra em shadow DOM; fica só o DOM da página, sem o
+  // botão das Dev Tools do Next quando o teste reaproveita um `next dev`.
+  const { count, problems } = await page
+    .locator('[aria-expanded]')
+    .evaluateAll((all) => {
+      const elements = all.filter((el) => el.getRootNode() === document);
+      return {
+        count: elements.length,
+        problems: elements.flatMap((el) => {
+          const issues: string[] = [];
+          const name = el.textContent?.trim().slice(0, 40);
+          if (el.tagName !== 'BUTTON') issues.push(`${name}: não é <button>`);
+          if (el.getAttribute('aria-expanded') !== 'false')
+            issues.push(`${name}: começa aberto`);
+          const id = el.getAttribute('aria-controls');
+          if (!id || !document.getElementById(id))
+            issues.push(`${name}: aria-controls sem alvo`);
+          return issues;
+        }),
+      };
+    });
   // 14 nós + 14 projetos + os tópicos.
   expect(count).toBeGreaterThan(28);
-
-  const problems = await triggers.evaluateAll((elements) =>
-    elements.flatMap((el) => {
-      const issues: string[] = [];
-      const name = el.textContent?.trim().slice(0, 40);
-      if (el.tagName !== 'BUTTON') issues.push(`${name}: não é <button>`);
-      if (el.getAttribute('aria-expanded') !== 'false')
-        issues.push(`${name}: começa aberto`);
-      const id = el.getAttribute('aria-controls');
-      if (!id || !document.getElementById(id))
-        issues.push(`${name}: aria-controls sem alvo`);
-      return issues;
-    }),
-  );
   expect(problems).toEqual([]);
 });
 
@@ -167,8 +172,9 @@ test('abas: aria-current na ativa e pílula desliza até ela', async ({
   await expect(
     page.getByRole('heading', { level: 1, name: 'Roadmap Dev 2027' }),
   ).toBeVisible();
+  await expect(page).toHaveTitle('Estude na Alura · Roadmap Dev 2027');
   await expect(
-    page.getByRole('heading', { level: 2, name: 'Estude na Alura' }),
+    page.getByRole('heading', { level: 2, name: 'Sua carreira' }),
   ).toBeVisible();
   await expect.poll(() => pillMatches(alura)).toBe(true);
 

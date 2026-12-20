@@ -112,8 +112,10 @@
 
 /* Baixa e Cortar ficam no cinza padrão. */
 
+/* Linha cortada: cinza e riscada, sem opacidade, para manter o contraste
+   mínimo de 4.5:1 (WCAG AA). */
 .table tr[data-cut] {
-  opacity: 0.5;
+  color: var(--muted);
 }
 
 .table tr[data-cut] .struck {
