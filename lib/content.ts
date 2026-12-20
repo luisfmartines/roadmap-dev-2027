@@ -4,6 +4,7 @@ import { certifications as rawCertifications } from '@/content/certifications';
 import { parts as rawParts } from '@/content/parts';
 import { quarters as rawQuarters } from '@/content/quarters';
 import { site as rawSite } from '@/content/site';
+import { resourcesByUrl } from './alura';
 import {
   aluraCourseSchema,
   certificationSchema,
@@ -44,4 +45,10 @@ export const quarters = load(
   'content/quarters.ts',
   z.array(quarterSchema),
   rawQuarters,
+);
+
+/** Cartões de "Complementos gratuitos", lidos de content/parts.ts. */
+export const freeResources = resourcesByUrl(
+  parts,
+  site.alura.complementos.urls,
 );

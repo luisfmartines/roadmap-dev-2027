@@ -1,0 +1,278 @@
+/* --tone e --tone-soft vêm da linha da linha do tempo (o tom do trimestre). */
+.card {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+
+.card[data-current] {
+  border-color: var(--tone);
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 5px;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.card[data-open] .header {
+  background: var(--tone-soft);
+  border-radius: 5px 5px 0 0;
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tone);
+  text-align: left;
+}
+
+.trigger::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* O anel de foco contorna o cabeçalho inteiro (o ::after), não só o texto. */
+.trigger:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.trigger:focus-visible::after {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--focus);
+}
+
+.chip {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--tone-soft);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.card[data-open] .chip {
+  background: var(--bg);
+}
+
+.months {
+  font-family: var(--font-display), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Selo "Agora": pulsa em currentColor, o tom do trimestre. */
+.now {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--tone);
+  border-radius: 4px;
+  background: var(--bg);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  animation:
+    pop-in var(--dur-base) var(--ease-spring) both,
+    badge-pulse calc(var(--dur-panel) * 4) var(--ease-out) var(--dur-base)
+      infinite;
+}
+
+.chevron {
+  flex: none;
+  color: var(--muted);
+  transform: rotate(0);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.card[data-open] .chevron {
+  transform: rotate(90deg);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px 14px;
+}
+
+.focus {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.term {
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.focus .term {
+  margin-right: 4px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track {
+  flex: 1;
+  max-width: 200px;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 1px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.count {
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* O padding deixa espaço para o anel de foco dos chips, que o
+   overflow: hidden do Collapse cortaria. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 14px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  margin-bottom: 6px;
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Chip no desenho do nó da parte, no tom dela. */
+.part {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid color-mix(in srgb, var(--part-tone) 40%, transparent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--part-tone);
+  text-decoration: none;
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .part:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px -6px
+      color-mix(in srgb, var(--part-tone) 45%, transparent);
+  }
+}
+
+.part:active {
+  transform: scale(0.98);
+}
+
+.partNumber {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--part-tone-soft);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.partTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.courses {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  list-style: disc;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.text {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.milestones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.milestones > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.flag {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tone);
+}

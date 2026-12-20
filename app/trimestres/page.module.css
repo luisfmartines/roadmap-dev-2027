@@ -1,0 +1,22 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 880px;
+  margin-inline: auto;
+  padding: 24px 24px 96px;
+}
+
+/* Faixa do ritmo semanal, no desenho dos rótulos mono do roadmap. */
+.band {
+  align-self: center;
+  padding: 6px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-align: center;
+}

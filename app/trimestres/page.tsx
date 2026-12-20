@@ -1,11 +1,24 @@
 import type { Metadata } from 'next';
-import { Placeholder } from '@/components/Placeholder';
-import { site } from '@/lib/content';
+import { QuarterTimeline } from '@/components/QuarterTimeline';
+import { parts, quarters, site } from '@/lib/content';
+import { quarterParts } from '@/lib/quarters';
+import styles from './page.module.css';
 
 const tab = site.abas.find((aba) => aba.id === 'trimestres')!;
 
 export const metadata: Metadata = { title: `${tab.label} · ${site.titulo}` };
 
 export default function Page() {
-  return <Placeholder title={tab.label} text={site.rotulos.emBreve} />;
+  const labels = site.trimestres;
+  const items = quarters.map((quarter) => ({
+    quarter,
+    parts: quarterParts(quarter, parts),
+  }));
+
+  return (
+    <main className={styles.main}>
+      <p className={styles.band}>{labels.faixa}</p>
+      <QuarterTimeline items={items} labels={labels} />
+    </main>
+  );
 }

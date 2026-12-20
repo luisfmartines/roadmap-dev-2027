@@ -1,0 +1,76 @@
+/* Mesmo desenho do LevelFilter. A cor da pílula segue o estado. */
+.group {
+  --status: var(--ink);
+
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.group[data-status='doing'] {
+  --status: var(--amber-600);
+}
+
+.group[data-status='done'] {
+  --status: var(--green-600);
+}
+
+.pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--pill-width);
+  background: var(--status);
+  border-radius: 4px;
+  transform: translateX(var(--pill-x));
+}
+
+.group[data-ready] .pill {
+  transition:
+    transform var(--dur-slow) var(--ease-out),
+    width var(--dur-slow) var(--ease-out),
+    background-color var(--dur-slow) var(--ease-out);
+}
+
+.option {
+  position: relative; /* acima da pílula; offsetParent continua .group */
+  z-index: 1;
+  min-height: 24px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: color var(--dur-slow) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .option:hover {
+    color: var(--ink);
+  }
+}
+
+.option[aria-pressed='true'] {
+  color: var(--bg);
+}
+
+.group:not([data-measured]) .option[aria-pressed='true'] {
+  background: var(--status);
+}
+
+@media (max-width: 767px) {
+  .group {
+    display: flex;
+  }
+
+  .option {
+    flex: 1;
+  }
+}

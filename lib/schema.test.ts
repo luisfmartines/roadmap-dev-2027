@@ -198,6 +198,7 @@ describe('schemas de cursos, certificações e trimestres', () => {
   it('rejeita trimestre fora de Q1 a Q4', () => {
     const quarter = {
       id: 'Q5',
+      tone: 'navy',
       months: 'jan–mar',
       focus: 'Base',
       partNumbers: ['00'],
