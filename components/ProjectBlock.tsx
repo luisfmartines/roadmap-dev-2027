@@ -4,16 +4,28 @@ import { useId, useState, type Ref } from 'react';
 import type { Labels, Project } from '@/lib/schema';
 import { closeOnEscape } from '@/lib/closeOnEscape';
 import { Collapse } from './Collapse';
+import { DoneCheckbox } from './DoneCheckbox';
 import { ChevronIcon, PencilIcon } from './icons';
 import styles from './ProjectBlock.module.css';
 
 type Props = {
   project: Project;
   labels: Pick<Labels, 'projeto' | 'requisitos' | 'stack' | 'entregavel'>;
+  done: boolean;
+  onDoneChange: (done: boolean) => void;
+  /** aria-label do checkbox, já com o título. */
+  doneLabel: string;
   ref?: Ref<HTMLDivElement>;
 };
 
-export function ProjectBlock({ project, labels, ref }: Props) {
+export function ProjectBlock({
+  project,
+  labels,
+  done,
+  onDoneChange,
+  doneLabel,
+  ref,
+}: Props) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
 
@@ -21,8 +33,17 @@ export function ProjectBlock({ project, labels, ref }: Props) {
     <div
       ref={ref}
       className={styles.block}
+      data-done={done || undefined}
       onKeyDown={closeOnEscape(open, () => setOpen(false))}
     >
+      {/* Irmão do gatilho, não filho: um botão não pode conter outro, e o
+          closeOnEscape procura o gatilho como filho direto do bloco. */}
+      <DoneCheckbox
+        className={styles.done}
+        checked={done}
+        onChange={onDoneChange}
+        label={doneLabel}
+      />
       <button
         type="button"
         className={styles.trigger}

@@ -1,0 +1,44 @@
+/* Área de clique de 24px (mínimo do WCAG 2.5.8) com o círculo de 18px
+   desenhado no ::before. position + z-index: fica acima do ::after que
+   estende o gatilho do cartão, então o clique aqui não abre o cartão. */
+.box {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -3px; /* ocupa no layout o mesmo que o círculo */
+  border-radius: 50%;
+  color: var(--bg);
+}
+
+.box::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .box:hover::before {
+    border-color: var(--ink);
+  }
+}
+
+.box[aria-checked='true']::before {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.check {
+  position: relative; /* acima do ::before */
+  stroke-width: 2.25;
+  animation: pop-in var(--dur-base) var(--ease-spring) both;
+}

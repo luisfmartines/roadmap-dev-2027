@@ -1,0 +1,54 @@
+/* Mesmo desenho do TabSwitch, em escala menor. Os offsets dos chips são
+   relativos a este container. */
+.chips {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--pill-width);
+  background: var(--ink);
+  border-radius: 4px;
+  transform: translateX(var(--pill-x));
+}
+
+.chips[data-ready] .pill {
+  transition:
+    transform var(--dur-slow) var(--ease-out),
+    width var(--dur-slow) var(--ease-out);
+}
+
+.chip {
+  position: relative; /* acima da pílula; offsetParent continua .chips */
+  z-index: 1;
+  padding: 4px 12px;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: color var(--dur-slow) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    color: var(--ink);
+  }
+}
+
+.chip[aria-pressed='true'] {
+  color: var(--bg);
+}
+
+.chips:not([data-measured]) .chip[aria-pressed='true'] {
+  background: var(--ink);
+}

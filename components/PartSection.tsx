@@ -1,6 +1,13 @@
 'use client';
 
 import type { AnimationEvent, CSSProperties } from 'react';
+import {
+  fillTemplate,
+  partCount,
+  progressStore,
+  useProgress,
+  type Progress,
+} from '@/lib/progress';
 import type { Labels, Part, Topic } from '@/lib/schema';
 import { ConnectorsContext, useConnectors } from '@/lib/useConnectors';
 import { useRevealOnce } from '@/lib/useRevealOnce';
@@ -32,11 +39,13 @@ function TopicColumn({
   openTopicId,
   onToggleTopic,
   topicRef,
+  progress,
 }: Omit<Props, 'part'> & {
   topics: Topic[];
   side: Topic['side'];
   part: Part;
   topicRef: TopicRef;
+  progress: Progress;
 }) {
   return (
     <ul className={styles.column} data-side={side}>
@@ -53,6 +62,14 @@ function TopicColumn({
             onToggle={() => onToggleTopic?.(topic.id)}
             levelLabels={labels.niveis}
             newTabLabel={labels.novaAba}
+            done={progress.topics[topic.id] === true}
+            onDoneChange={(done) => progressStore.setTopic(topic.id, done)}
+            doneLabel={fillTemplate(labels.progresso.marcarFeito, {
+              titulo: topic.title,
+            })}
+            dimmed={
+              progress.filter !== 'todos' && progress.filter !== topic.level
+            }
             ref={topicRef(topic.id, side, 'card')}
             headerRef={topicRef(topic.id, side, 'header')}
           />
@@ -71,7 +88,15 @@ export function PartSection({
   const { paths, containerRef, nodeRef, projectRef, topicRef, animateFor } =
     useConnectors<HTMLElement, HTMLButtonElement, HTMLDivElement>();
   const { ref: revealRef, revealed } = useRevealOnce<HTMLElement>();
-  const columnProps = { part, labels, openTopicId, onToggleTopic, topicRef };
+  const { progress, ready } = useProgress();
+  const columnProps = {
+    part,
+    labels,
+    openTopicId,
+    onToggleTopic,
+    topicRef,
+    progress,
+  };
 
   const sectionRef = (element: HTMLElement | null) => {
     containerRef.current = element;
@@ -123,6 +148,9 @@ export function PartSection({
               title={part.title}
               tone={part.tone}
               summary={part.summary}
+              count={partCount(part, progress)}
+              ready={ready}
+              completeLabel={labels.progresso.parteConcluida}
             />
           </div>
           <TopicColumn
@@ -139,6 +167,11 @@ export function PartSection({
             ref={projectRef}
             project={part.project}
             labels={labels}
+            done={progress.projects[part.number] === true}
+            onDoneChange={(done) => progressStore.setProject(part.number, done)}
+            doneLabel={fillTemplate(labels.progresso.marcarFeito, {
+              titulo: part.project.title,
+            })}
           />
         </div>
       </section>

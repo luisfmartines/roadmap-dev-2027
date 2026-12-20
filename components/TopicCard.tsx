@@ -4,6 +4,7 @@ import type { CSSProperties, Ref } from 'react';
 import type { LevelLabels, Part, Topic } from '@/lib/schema';
 import { topicDomId } from '@/lib/useUrlTopic';
 import { Collapse } from './Collapse';
+import { DoneCheckbox } from './DoneCheckbox';
 import { ResourceCard } from './ResourceCard';
 import styles from './TopicCard.module.css';
 
@@ -14,6 +15,12 @@ type Props = {
   onToggle: () => void;
   levelLabels: LevelLabels;
   newTabLabel: string;
+  done: boolean;
+  onDoneChange: (done: boolean) => void;
+  /** aria-label do checkbox, já com o título. */
+  doneLabel: string;
+  /** Fora do nível filtrado: esmaecido, mas no mesmo lugar e clicável. */
+  dimmed?: boolean;
   ref?: Ref<HTMLElement>;
   /** O conector mira o centro do cabeçalho, que não muda ao expandir. */
   headerRef?: Ref<HTMLElement>;
@@ -26,6 +33,10 @@ export function TopicCard({
   onToggle,
   levelLabels,
   newTabLabel,
+  done,
+  onDoneChange,
+  doneLabel,
+  dimmed = false,
   ref,
   headerRef,
 }: Props) {
@@ -39,9 +50,16 @@ export function TopicCard({
       className={styles.card}
       ref={ref}
       data-open={open || undefined}
+      data-done={done || undefined}
+      data-dimmed={dimmed || undefined}
       style={{ '--tone-soft': `var(--${tone}-100)` } as CSSProperties}
     >
       <header className={styles.header} ref={headerRef}>
+        <DoneCheckbox
+          checked={done}
+          onChange={onDoneChange}
+          label={doneLabel}
+        />
         <h3 className={styles.title}>
           {/* O ::after do botão cobre o cabeçalho inteiro: o clique em
               qualquer ponto dele (inclusive no selo) abre o tópico. */}

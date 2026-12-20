@@ -1,0 +1,10 @@
+/* O canvas termina com 160px de folga embaixo: o rodapé sobe para dentro
+   dela, sem empurrar a página. position: relative põe o rodapé acima do
+   canvas (também posicionado), senão ele recebe os cliques. */
+.footer {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: -112px;
+  padding: 0 24px 48px;
+}
