@@ -9,47 +9,77 @@ const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug inválido');
 const level = z.enum(['jr', 'pleno', 'senior']);
 /** Texto do selo de nível: sigla visível e nome completo para leitores de tela. */
 const levelLabel = z.strictObject({ sigla: text, ariaLabel: text });
+/** Texto com marcadores {nome}, trocados por fillTemplate. Todos obrigatórios. */
+const template = (...keys: string[]) =>
+  text.refine(
+    (value) => keys.every((key) => value.includes(`{${key}}`)),
+    `use os marcadores ${keys.map((key) => `{${key}}`).join(', ')}`,
+  );
 
-export const siteSchema = z
-  .strictObject({
-    titulo: text,
-    subtitulo: text,
-    abas: z
-      .array(
-        z.strictObject({
-          id: slug,
-          label: text,
-          /** Rota interna da aba, ex.: "/" ou "/alura". */
-          href: z.string().regex(/^\/([a-z0-9-]+)?$/, 'use "/" ou "/rota"'),
-        }),
-      )
-      .length(3)
-      .refine(
-        (abas) => new Set(abas.map((aba) => aba.id)).size === abas.length,
-        'id de aba repetido',
-      )
-      .refine(
-        (abas) => new Set(abas.map((aba) => aba.href)).size === abas.length,
-        'href de aba repetido',
-      ),
-    rotulos: z.strictObject({
-      navegacao: text,
-      /** Texto das páginas que ainda não têm conteúdo. */
-      emBreve: text,
-      projeto: text,
-      /** Termos do detalhe do projeto. */
-      requisitos: text,
-      stack: text,
-      entregavel: text,
-      /** Lido após o nome de um link externo, para leitores de tela. */
-      novaAba: text,
-      niveis: z.strictObject({
-        jr: levelLabel,
-        pleno: levelLabel,
-        senior: levelLabel,
+export const siteSchema = z.strictObject({
+  titulo: text,
+  subtitulo: text,
+  abas: z
+    .array(
+      z.strictObject({
+        id: slug,
+        label: text,
+        /** Rota interna da aba, ex.: "/" ou "/alura". */
+        href: z.string().regex(/^\/([a-z0-9-]+)?$/, 'use "/" ou "/rota"'),
+      }),
+    )
+    .length(3)
+    .refine(
+      (abas) => new Set(abas.map((aba) => aba.id)).size === abas.length,
+      'id de aba repetido',
+    )
+    .refine(
+      (abas) => new Set(abas.map((aba) => aba.href)).size === abas.length,
+      'href de aba repetido',
+    ),
+  rotulos: z.strictObject({
+    navegacao: text,
+    /** Texto das páginas que ainda não têm conteúdo. */
+    emBreve: text,
+    projeto: text,
+    /** Termos do detalhe do projeto. */
+    requisitos: text,
+    stack: text,
+    entregavel: text,
+    /** Lido após o nome de um link externo, para leitores de tela. */
+    novaAba: text,
+    niveis: z.strictObject({
+      jr: levelLabel,
+      pleno: levelLabel,
+      senior: levelLabel,
+    }),
+    progresso: z.strictObject({
+      /** aria-label do checkbox de tópico e de projeto. */
+      marcarFeito: template('titulo'),
+      resumo: template('feitos', 'total', 'projetosFeitos', 'projetos'),
+      /** Um item do progresso por nível, ex.: "Jr 12/40". */
+      porNivel: template('nivel', 'feitos', 'total'),
+      barraTotal: text,
+      /** Lido no nó da parte quando todos os tópicos e o projeto estão feitos. */
+      parteConcluida: text,
+      filtro: z.strictObject({
+        rotulo: text,
+        todos: text,
+        jr: text,
+        pleno: text,
+        senior: text,
+      }),
+      zerar: z.strictObject({
+        botao: text,
+        titulo: text,
+        texto: text,
+        confirmar: text,
+        cancelar: text,
+        aviso: text,
       }),
     }),
-  });
+  }),
+});
 
 export const resourceSchema = z.strictObject({
   label: text,
@@ -182,6 +212,7 @@ export type Level = z.infer<typeof level>;
 export type Labels = Site['rotulos'];
 export type Tab = Site['abas'][number];
 export type LevelLabels = Labels['niveis'];
+export type ProgressLabels = Labels['progresso'];
 export type Resource = z.infer<typeof resourceSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Project = z.infer<typeof projectSchema>;

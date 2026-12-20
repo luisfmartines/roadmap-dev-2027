@@ -21,5 +21,29 @@ export const site = siteSchema.parse({
       pleno: { sigla: 'PLENO', ariaLabel: 'Nível: Pleno' },
       senior: { sigla: 'SÊNIOR', ariaLabel: 'Nível: Sênior' },
     },
+    progresso: {
+      marcarFeito: 'Marcar {titulo} como feito',
+      resumo:
+        '{feitos} de {total} tópicos · {projetosFeitos} de {projetos} projetos',
+      porNivel: '{nivel} {feitos}/{total}',
+      barraTotal: 'Progresso total do roadmap',
+      parteConcluida: 'parte concluída',
+      filtro: {
+        rotulo: 'Filtrar tópicos por nível',
+        todos: 'Todos',
+        jr: 'Jr',
+        pleno: 'Pleno',
+        senior: 'Sênior',
+      },
+      zerar: {
+        botao: 'Zerar progresso',
+        titulo: 'Zerar todo o progresso?',
+        texto:
+          'Tópicos, projetos e cursos marcados voltam a ficar pendentes. Não dá para desfazer.',
+        confirmar: 'Zerar',
+        cancelar: 'Cancelar',
+        aviso: 'Progresso zerado.',
+      },
+    },
   },
 });
