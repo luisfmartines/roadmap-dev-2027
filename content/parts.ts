@@ -858,8 +858,8 @@ export const parts: Part[] = [
     priority: 'crítico',
     resources: [
       alura(
-        'Alura: CI/CD — conceitos e práticas de pipeline',
-        'https://www.alura.com.br/curso-online-ci-cd-conceitos-e-praticas-de-pipeline',
+        'Alura: Scripting: crie pipelines com Github Actions para deploy na AWS',
+        'https://www.alura.com.br/curso-online-scripting-crie-pipelines-github-actions-deploy-aws',
       ),
       doc('Docker: documentação oficial', 'https://docs.docker.com'),
       doc(
@@ -1027,8 +1027,8 @@ export const parts: Part[] = [
         'https://www.alura.com.br/formacao-aws-certified-cloud-practitioner',
       ),
       alura(
-        'Alura: formação Containers na AWS',
-        'https://www.alura.com.br/formacao-containers-aws',
+        'Alura: Cloud: realize o deploy de aplicações na AWS',
+        'https://www.alura.com.br/curso-online-cloud-realize-deploy-aplicacoes-aws',
       ),
       {
         label: 'AWS Skill Builder',
@@ -1214,8 +1214,8 @@ export const parts: Part[] = [
     priority: 'alto',
     resources: [
       alura(
-        'Alura: formação Next.js',
-        'https://cursos.alura.com.br/formacao-next-js',
+        'Alura: React: explorando estratégias de renderização do Next.js',
+        'https://www.alura.com.br/curso-online-react-explorando-estrategias-renderizacao-next-js',
       ),
       doc('Next.js: documentação oficial', 'https://nextjs.org/docs'),
     ],
@@ -1680,8 +1680,8 @@ export const parts: Part[] = [
     priority: 'diferencial',
     resources: [
       alura(
-        'Alura: formação Criando Agentes de IA',
-        'https://www.alura.com.br/formacao-criando-agentes-ia',
+        'Alura: Protocolos e arquitetura para construção de agentes: MCP, A2A, AG-UI e Backend for Agents (BFA)',
+        'https://www.alura.com.br/curso-online-protocolos-agentes-inteligentes',
       ),
       doc(
         'Model Context Protocol: documentação oficial',

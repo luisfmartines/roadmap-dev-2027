@@ -22,18 +22,9 @@ function sentences(text: string): number {
 
 const levels = new Set(['jr', 'pleno', 'senior']);
 
-// URLs da Alura que os recursos das partes podem usar: os cursos conferidos
-// em content/alura.ts e as formações antigas que ainda não foram trocadas.
-const legacyAluraUrls = [
-  'https://www.alura.com.br/curso-online-ci-cd-conceitos-e-praticas-de-pipeline',
-  'https://www.alura.com.br/formacao-containers-aws',
-  'https://cursos.alura.com.br/formacao-next-js',
-  'https://www.alura.com.br/formacao-criando-agentes-ia',
-];
-const aluraUrls = new Set([
-  ...aluraCourses.map((course) => course.url),
-  ...legacyAluraUrls,
-]);
+// Recursos da Alura nas partes só podem usar cursos conferidos em
+// content/alura.ts.
+const aluraUrls = new Set(aluraCourses.map((course) => course.url));
 
 describe('conteúdo do roadmap', () => {
   it('tem exatamente 14 partes, de "00" a "13", em ordem', () => {
