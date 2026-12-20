@@ -77,4 +77,26 @@ describe('Roadmap', () => {
     ).toHaveLength(0);
     expect(replace).not.toHaveBeenCalled();
   });
+
+  it('Esc fecha primeiro o nó ou o projeto em foco e só depois o tópico', () => {
+    render(<Roadmap parts={parts} labels={site.rotulos} />);
+    fireEvent.click(button(a!.title));
+
+    for (const testId of ['part-node', 'project-block']) {
+      const trigger = screen.getAllByTestId(testId)[1]!;
+      fireEvent.click(trigger);
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+      fireEvent.keyDown(trigger, { key: 'Escape' });
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(trigger).toHaveFocus();
+      expect(button(a!.title)).toHaveAttribute('aria-expanded', 'true');
+    }
+
+    // Nada mais aberto no bloco em foco: o Esc chega ao roadmap.
+    fireEvent.keyDown(screen.getAllByTestId('project-block')[1]!, {
+      key: 'Escape',
+    });
+    expect(button(a!.title)).toHaveAttribute('aria-expanded', 'false');
+  });
 });

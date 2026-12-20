@@ -1,0 +1,61 @@
+/* Os offsets das abas são relativos a este container (position: relative). */
+.tabs {
+  position: relative;
+  margin-bottom: 8px;
+  padding: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.list {
+  display: flex;
+  gap: 2px;
+}
+
+.pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--pill-width);
+  background: var(--ink);
+  border-radius: 4px;
+  transform: translateX(var(--pill-x));
+}
+
+.tabs[data-ready] .pill {
+  transition:
+    transform var(--dur-slow) var(--ease-out),
+    width var(--dur-slow) var(--ease-out);
+}
+
+.tab {
+  position: relative; /* acima da pílula; offsetParent continua .tabs */
+  z-index: 1;
+  display: block;
+  padding: 6px 14px;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color var(--dur-slow) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--ink);
+  }
+}
+
+.tab[aria-current='page'] {
+  color: var(--bg);
+}
+
+/* Sem JavaScript, ou antes da primeira medição, não há pílula: a aba ativa
+   pinta o próprio fundo. */
+.tabs:not([data-measured]) .tab[aria-current='page'] {
+  background: var(--ink);
+}

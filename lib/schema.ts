@@ -15,15 +15,27 @@ export const siteSchema = z
     titulo: text,
     subtitulo: text,
     abas: z
-      .array(z.strictObject({ id: slug, label: text }))
+      .array(
+        z.strictObject({
+          id: slug,
+          label: text,
+          /** Rota interna da aba, ex.: "/" ou "/alura". */
+          href: z.string().regex(/^\/([a-z0-9-]+)?$/, 'use "/" ou "/rota"'),
+        }),
+      )
       .length(3)
       .refine(
         (abas) => new Set(abas.map((aba) => aba.id)).size === abas.length,
         'id de aba repetido',
+      )
+      .refine(
+        (abas) => new Set(abas.map((aba) => aba.href)).size === abas.length,
+        'href de aba repetido',
       ),
-    abaAtiva: slug,
     rotulos: z.strictObject({
       navegacao: text,
+      /** Texto das páginas que ainda não têm conteúdo. */
+      emBreve: text,
       projeto: text,
       /** Termos do detalhe do projeto. */
       requisitos: text,
@@ -37,10 +49,6 @@ export const siteSchema = z
         senior: levelLabel,
       }),
     }),
-  })
-  .refine(({ abas, abaAtiva }) => abas.some((aba) => aba.id === abaAtiva), {
-    message: 'abaAtiva precisa ser o id de uma das abas',
-    path: ['abaAtiva'],
   });
 
 export const resourceSchema = z.strictObject({
@@ -172,6 +180,7 @@ export const quarterSchema = z.strictObject({
 export type Site = z.infer<typeof siteSchema>;
 export type Level = z.infer<typeof level>;
 export type Labels = Site['rotulos'];
+export type Tab = Site['abas'][number];
 export type LevelLabels = Labels['niveis'];
 export type Resource = z.infer<typeof resourceSchema>;
 export type Topic = z.infer<typeof topicSchema>;

@@ -1,8 +1,9 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { AnimationEvent, CSSProperties } from 'react';
 import type { Labels, Part, Topic } from '@/lib/schema';
 import { ConnectorsContext, useConnectors } from '@/lib/useConnectors';
+import { useRevealOnce } from '@/lib/useRevealOnce';
 import { PartNode } from './PartNode';
 import { ProjectBlock } from './ProjectBlock';
 import { TopicCard } from './TopicCard';
@@ -17,6 +18,11 @@ type Props = {
 };
 
 type TopicRef = ReturnType<typeof useConnectors>['topicRef'];
+
+/** Posição na entrada escalonada: nó = 0, tópicos 1…n, projeto = n + 1. */
+function stagger(i: number): CSSProperties {
+  return { '--i': i } as CSSProperties;
+}
 
 function TopicColumn({
   topics,
@@ -35,7 +41,11 @@ function TopicColumn({
   return (
     <ul className={styles.column} data-side={side}>
       {topics.map((topic) => (
-        <li key={topic.id} className={styles.item}>
+        <li
+          key={topic.id}
+          className={`${styles.item} ${styles.reveal}`}
+          style={stagger(part.topics.indexOf(topic) + 1)}
+        >
           <TopicCard
             topic={topic}
             tone={part.tone}
@@ -60,14 +70,28 @@ export function PartSection({
 }: Props) {
   const { paths, containerRef, nodeRef, projectRef, topicRef, animateFor } =
     useConnectors<HTMLElement, HTMLButtonElement, HTMLDivElement>();
+  const { ref: revealRef, revealed } = useRevealOnce<HTMLElement>();
   const columnProps = { part, labels, openTopicId, onToggleTopic, topicRef };
+
+  const sectionRef = (element: HTMLElement | null) => {
+    containerRef.current = element;
+    revealRef.current = element;
+  };
+
+  // As curvas são medidas com getBoundingClientRect, que inclui o transform
+  // da entrada: ao fim de cada animação, mede de novo na posição final.
+  const onAnimationEnd = (event: AnimationEvent) => {
+    if (event.animationName === 'rise-in') animateFor(0);
+  };
 
   return (
     <ConnectorsContext value={animateFor}>
       <section
-        ref={containerRef}
+        ref={sectionRef}
         className={styles.section}
         aria-labelledby={`parte-${part.number}`}
+        data-revealed={revealed || undefined}
+        onAnimationEnd={onAnimationEnd}
       >
         <svg
           className={styles.connectors}
@@ -91,7 +115,7 @@ export function PartSection({
             topics={part.topics.filter((topic) => topic.side === 'left')}
             side="left"
           />
-          <div className={styles.node}>
+          <div className={`${styles.node} ${styles.reveal}`} style={stagger(0)}>
             <PartNode
               ref={nodeRef}
               id={`parte-${part.number}`}
@@ -107,7 +131,10 @@ export function PartSection({
             side="right"
           />
         </div>
-        <div className={styles.project}>
+        <div
+          className={`${styles.project} ${styles.reveal}`}
+          style={stagger(part.topics.length + 1)}
+        >
           <ProjectBlock
             ref={projectRef}
             project={part.project}

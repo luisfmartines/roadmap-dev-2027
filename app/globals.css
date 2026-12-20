@@ -75,6 +75,8 @@ ol {
   --dur-expand: 260ms;
   --dur-slow: 320ms;
   --dur-panel: 360ms;
+  /* Atraso entre itens escalonados: animation-delay: calc(var(--i) * …). */
+  --dur-stagger: 40ms;
 }
 
 /* Tema escuro */
@@ -117,9 +119,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Anel duplo: a folga na cor do fundo separa o anel de qualquer superfície.
+   O outline transparente só aparece no modo de alto contraste do sistema,
+   onde box-shadow some. */
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--focus);
 }
 
 @keyframes rise-in {

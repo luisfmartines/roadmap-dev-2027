@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parts, site } from '@/lib/content';
 import { PartSection } from './PartSection';
 
@@ -107,5 +108,63 @@ describe('PartSection', () => {
 
     fireEvent.click(other);
     expect(onToggle).toHaveBeenCalledWith(part.topics[1]!.id);
+  });
+
+  describe('entrada', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('revela a seção uma vez, ao cruzar 15% da tela, com --i escalonado', () => {
+      let trigger: (
+        entries: Partial<IntersectionObserverEntry>[],
+      ) => void = () => {};
+      const observe = vi.fn();
+      const disconnect = vi.fn();
+      const options: (IntersectionObserverInit | undefined)[] = [];
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(
+            callback: (entries: Partial<IntersectionObserverEntry>[]) => void,
+            init?: IntersectionObserverInit,
+          ) {
+            trigger = callback;
+            options.push(init);
+          }
+          observe = observe;
+          disconnect = disconnect;
+        },
+      );
+
+      const { container } = render(
+        <PartSection part={part} labels={site.rotulos} />,
+      );
+      const section = container.querySelector('section')!;
+      expect(section).not.toHaveAttribute('data-revealed');
+      expect(observe).toHaveBeenCalledWith(section);
+      expect(options[0]).toEqual({ threshold: 0.15 });
+
+      act(() => trigger([{ isIntersecting: false }]));
+      expect(section).not.toHaveAttribute('data-revealed');
+
+      act(() => trigger([{ isIntersecting: true }]));
+      expect(section).toHaveAttribute('data-revealed');
+      expect(disconnect).toHaveBeenCalled();
+
+      // Nó = 0, tópicos 1…n na ordem do conteúdo, projeto = n + 1.
+      const i = (element: Element | null) =>
+        (element as HTMLElement).style.getPropertyValue('--i');
+      expect(
+        i(screen.getByTestId('part-node').parentElement!.parentElement),
+      ).toBe('0');
+      part.topics.forEach((topic, index) => {
+        const item = document.getElementById(
+          `topico-${topic.id}`,
+        )!.parentElement;
+        expect(i(item)).toBe(String(index + 1));
+      });
+      expect(
+        i(screen.getByTestId('project-block').parentElement!.parentElement),
+      ).toBe(String(part.topics.length + 1));
+    });
   });
 });

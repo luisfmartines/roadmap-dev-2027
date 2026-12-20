@@ -4,13 +4,13 @@ export const site = siteSchema.parse({
   titulo: 'Roadmap Dev 2027',
   subtitulo: 'Fullstack TypeScript → Jr forte / Pleno',
   abas: [
-    { id: 'roadmap', label: 'Roadmap' },
-    { id: 'cronograma', label: 'Cronograma' },
-    { id: 'certificacoes', label: 'Certificações' },
+    { id: 'roadmap', label: 'Roadmap', href: '/' },
+    { id: 'alura', label: 'Estude na Alura', href: '/alura' },
+    { id: 'trimestres', label: 'Trimestres 2027', href: '/trimestres' },
   ],
-  abaAtiva: 'roadmap',
   rotulos: {
     navegacao: 'Seções do roadmap',
+    emBreve: 'Esta página está em construção. Volte em breve.',
     projeto: 'PROJETO PRÁTICO',
     requisitos: 'Requisitos',
     stack: 'Stack',

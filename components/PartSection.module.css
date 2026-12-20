@@ -59,6 +59,26 @@
   justify-content: center;
 }
 
+/* Entrada: a seção espera invisível até entrar na tela (data-revealed, posto
+   pelo IntersectionObserver) e então sobe junto com o nó, os cartões e o
+   projeto, escalonados por --i. Só opacity e transform: o layout não muda.
+   Sem JavaScript (sem html[data-js]) ou com movimento reduzido, nada fica
+   escondido e nada anima. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-js]) .section:not([data-revealed]) {
+    opacity: 0;
+  }
+
+  .section[data-revealed],
+  .section[data-revealed] .reveal {
+    animation: rise-in var(--dur-slow) var(--ease-out) both;
+  }
+
+  .section[data-revealed] .reveal {
+    animation-delay: calc(var(--i, 0) * var(--dur-stagger));
+  }
+}
+
 @media (max-width: 720px) {
   .grid {
     grid-template-columns: 1fr;

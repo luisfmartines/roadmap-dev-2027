@@ -393,7 +393,7 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '02-nestjs-modulos-di',
+        id: '02-nestjs',
         code: '02.3',
         title: 'NestJS: módulos, injeção de dependência e providers',
         side: 'left',
