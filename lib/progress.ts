@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
-import type { Level, Part } from './schema';
+import type { Level, Part, Topic } from './schema';
 
 /** Chave versionada: um formato novo ganha chave nova e o antigo é ignorado. */
 export const STORAGE_KEY = 'roadmap:v1';
@@ -173,11 +173,30 @@ export function useProgress(store: ProgressStore = progressStore) {
 
 export type Count = { done: number; total: number };
 
+/** O que a contagem de uma parte precisa: o número e os ids dos tópicos. */
+export type CountablePart = Pick<Part, 'number'> & {
+  topics: readonly Pick<Topic, 'id'>[];
+};
+
 /** Tópicos + projeto de uma parte. */
-export function partCount(part: Part, progress: Progress): Count {
+export function partCount(part: CountablePart, progress: Progress): Count {
   const topics = part.topics.filter((t) => progress.topics[t.id]).length;
   const project = progress.projects[part.number] ? 1 : 0;
   return { done: topics + project, total: part.topics.length + 1 };
+}
+
+/** Soma de várias partes, ex.: as de um trimestre. */
+export function partsCount(
+  parts: readonly CountablePart[],
+  progress: Progress,
+): Count {
+  return parts.reduce(
+    (sum, part) => {
+      const count = partCount(part, progress);
+      return { done: sum.done + count.done, total: sum.total + count.total };
+    },
+    { done: 0, total: 0 },
+  );
 }
 
 export function topicCount(parts: Part[], progress: Progress): Count {

@@ -84,3 +84,24 @@ export function RouteIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** Seta para fora da caixa: link que abre em nova aba. */
+export function ExternalIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M9 3h4v4" />
+      <path d="M13 3L7.5 8.5" />
+      <path d="M11 9.5V13H3V5h3.5" />
+    </Icon>
+  );
+}
+
+/** Bandeira: marco do trimestre. */
+export function FlagIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 14.25V2" />
+      <path d="M3.5 2.5h8.25l-1.75 3 1.75 3H3.5" />
+    </Icon>
+  );
+}

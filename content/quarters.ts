@@ -4,6 +4,7 @@ import { alura } from './alura';
 const plan: Omit<Quarter, 'courses'>[] = [
   {
     id: 'Q1',
+    tone: 'navy',
     months: 'jan–mar',
     focus:
       'Tópicos jr de TS, React, NestJS, bancos e testes; algoritmos 3x/semana; inglês diário',
@@ -16,6 +17,7 @@ const plan: Omit<Quarter, 'courses'>[] = [
   },
   {
     id: 'Q2',
+    tone: 'teal',
     months: 'abr–jun',
     focus: 'Docker, CI/CD, Kubernetes básico, AWS e Terraform',
     partNumbers: ['05', '06'],
@@ -25,6 +27,7 @@ const plan: Omit<Quarter, 'courses'>[] = [
   },
   {
     id: 'Q3',
+    tone: 'violet',
     months: 'jul–set',
     focus: 'Next.js, Python e RAG',
     partNumbers: ['07', '08', '09'],
@@ -33,6 +36,7 @@ const plan: Omit<Quarter, 'courses'>[] = [
   },
   {
     id: 'Q4',
+    tone: 'amber',
     months: 'out–dez',
     focus:
       'Agentes de IA, arquitetura distribuída e tópicos pleno das partes anteriores',

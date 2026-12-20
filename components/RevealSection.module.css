@@ -1,0 +1,12 @@
+/* Mesma entrada do PartSection: invisível até entrar na tela e então sobe.
+   Sem JavaScript (sem html[data-js]) ou com movimento reduzido, nada fica
+   escondido e nada anima. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-js]) .section:not([data-revealed]) {
+    opacity: 0;
+  }
+
+  .section[data-revealed] {
+    animation: rise-in var(--dur-slow) var(--ease-out) both;
+  }
+}

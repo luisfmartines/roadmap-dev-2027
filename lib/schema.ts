@@ -5,6 +5,17 @@ const httpsUrl = z.url({ protocol: /^https$/ });
 const partNumber = z.string().regex(/^(0\d|1[0-3])$/, 'use "00" a "13"');
 const quarterId = z.enum(['Q1', 'Q2', 'Q3', 'Q4']);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug inválido');
+/** Cor de destaque, ligada às variáveis --<tom>-100/600 do globals.css. */
+const tone = z.enum([
+  'navy',
+  'amber',
+  'violet',
+  'green',
+  'blue',
+  'red',
+  'teal',
+  'sand',
+]);
 /** Fase da carreira em que as vagas passam a cobrar o assunto. */
 const level = z.enum(['jr', 'pleno', 'senior']);
 /** Texto do selo de nível: sigla visível e nome completo para leitores de tela. */
@@ -37,6 +48,56 @@ export const siteSchema = z.strictObject({
       (abas) => new Set(abas.map((aba) => aba.href)).size === abas.length,
       'href de aba repetido',
     ),
+  /** Página "Estude na Alura". */
+  alura: z.strictObject({
+    lead: text,
+    cursos: z.strictObject({
+      /** Cabeçalhos da tabela; no celular, rótulos dentro do cartão. */
+      curso: text,
+      carga: text,
+      status: text,
+      /** Célula de carga quando o curso não informa. */
+      semCarga: text,
+      /** Parte sem curso na Alura. */
+      semCursos: text,
+      /** aria-label do seletor de status de um curso. */
+      rotuloStatus: template('curso'),
+      opcoes: z.strictObject({ todo: text, doing: text, done: text }),
+    }),
+    complementos: z.strictObject({
+      titulo: text,
+      /** URLs de recursos que já existem em content/parts.ts. */
+      urls: z
+        .array(httpsUrl)
+        .min(1)
+        .refine((urls) => new Set(urls).size === urls.length, 'URL repetida'),
+    }),
+    certificacoes: z.strictObject({
+      titulo: text,
+      nome: text,
+      preco: text,
+      prioridade: text,
+      quando: text,
+    }),
+    rodape: text,
+  }),
+  /** Página "Trimestres 2027". */
+  trimestres: z.strictObject({
+    /** Ano do plano: antes dele, o Q1 fica em destaque; depois, nenhum. */
+    ano: z.number().int().min(2000),
+    faixa: text,
+    agora: text,
+    foco: text,
+    partes: text,
+    cursos: text,
+    semCursos: text,
+    entregavel: text,
+    marcos: text,
+    /** Progresso das partes vinculadas, visível no cartão. */
+    progresso: template('feitos', 'total'),
+    /** aria-label da barra de progresso do trimestre. */
+    barra: template('trimestre'),
+  }),
   rotulos: z.strictObject({
     navegacao: text,
     /** Texto das páginas que ainda não têm conteúdo. */
@@ -116,16 +177,7 @@ export const partSchema = z
       'use caixa alta',
     ),
     summary: text,
-    tone: z.enum([
-      'navy',
-      'amber',
-      'violet',
-      'green',
-      'blue',
-      'red',
-      'teal',
-      'sand',
-    ]),
+    tone,
     quarter: quarterId,
     priority: z.enum(['crítico', 'alto', 'diferencial']),
     resources: z.array(resourceSchema).min(2).max(4),
@@ -199,9 +251,10 @@ export const certificationSchema = z.strictObject({
 
 export const quarterSchema = z.strictObject({
   id: quarterId,
+  tone,
   months: text,
   focus: text,
-  partNumbers: z.array(partNumber),
+  partNumbers: z.array(partNumber).min(1),
   courses: z.array(text),
   deliverable: text,
   milestones: z.array(text),
@@ -213,6 +266,9 @@ export type Labels = Site['rotulos'];
 export type Tab = Site['abas'][number];
 export type LevelLabels = Labels['niveis'];
 export type ProgressLabels = Labels['progresso'];
+export type AluraLabels = Site['alura'];
+export type QuarterLabels = Site['trimestres'];
+export type Tone = z.infer<typeof tone>;
 export type Resource = z.infer<typeof resourceSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Project = z.infer<typeof projectSchema>;

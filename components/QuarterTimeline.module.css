@@ -1,0 +1,145 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* --tone e --tone-soft vêm do style da linha (o tom do trimestre). */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  align-items: start;
+  column-gap: 56px;
+}
+
+/* Curvas nó → cartão e nó → próximo nó, relativas à linha. Abaixo do nó e
+   do cartão (z-index 1). */
+.connectors {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+  transition: stroke var(--dur-base) var(--ease-out);
+}
+
+.path[data-active] {
+  stroke: var(--tone);
+}
+
+/* Centra o nó (40px) na altura do cabeçalho do cartão (48px + borda). */
+.nodeCell {
+  display: flex;
+  justify-content: center;
+  padding-top: 5px;
+}
+
+.cardCell {
+  min-width: 0;
+}
+
+/* Mesmo desenho do PartNode, sem ser botão. */
+.node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px 0 8px;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  border-radius: 6px;
+  color: var(--tone);
+  overflow: hidden;
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+
+.node[data-current] {
+  border-color: var(--tone);
+}
+
+.chip {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--tone-soft);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Progresso das partes do trimestre, como no nó da parte. */
+.bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--tone);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+/* Entrada escalonada por --i, como o roadmap. O nó só aparece (opacity): ele
+   é medido pela curva da linha anterior, que não acompanha a animação desta.
+   Sem JavaScript ou com movimento reduzido, nada fica escondido. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-js]) .timeline:not([data-revealed]) .row {
+    opacity: 0;
+  }
+
+  .timeline[data-revealed] .cardCell {
+    animation: rise-in var(--dur-slow) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--dur-stagger) * 2);
+  }
+
+  .timeline[data-revealed] .nodeCell {
+    animation: fade-in var(--dur-slow) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--dur-stagger) * 2);
+  }
+}
+
+@media (max-width: 720px) {
+  .row {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+  }
+
+  .nodeCell {
+    justify-content: flex-start;
+    padding-top: 0;
+  }
+
+  .node {
+    width: auto;
+  }
+
+  /* Em uma coluna só, o nó fica acima do cartão e as curvas não fazem
+     sentido. */
+  .connectors {
+    display: none;
+  }
+}
