@@ -10,22 +10,47 @@ export const site = siteSchema.parse({
   ],
   alura: {
     lead: 'Tudo isto está no seu plano Alura, exceto onde indicado.',
-    carreira: {
-      titulo: 'Sua carreira',
+    topo: {
+      totais: '{itens} itens · {horas}h',
+      progresso: '{feitos} de {total} feitos',
+      barra: 'Progresso geral na Alura',
+      proximo: 'Próximo curso',
+      item: '{ordem}. {curso}',
+      tudoFeito: 'Tudo feito. Bom trabalho!',
+    },
+    carreiras: {
+      titulo: 'Carreiras de origem',
       principal: 'Carreira principal',
-      complementares: 'Carreiras complementares',
-      abrir: 'Ver carreira na Alura',
+      progresso: '{feitos} de {total} cursos',
+      barra: 'Progresso em {carreira}',
+    },
+    secoes: {
+      resumo: '{feitos} de {total} feitos · {horas}h',
+      grupos: {
+        jr: 'Jr',
+        pleno: 'Pleno',
+        senior: 'Sênior',
+        avulsos: 'Avulsos',
+      },
     },
     cursos: {
-      curso: 'Curso',
-      carga: 'Carga',
-      status: 'Status',
+      horas: '{horas}h',
       semCarga: '—',
-      semCursos:
-        'Sem curso da Alura para esta parte. Use os recursos do roadmap.',
+      rotuloOrdem: 'Item',
       rotuloStatus: 'Status de {curso}',
       selo: '{carreira} · {nivel}',
-      rotuloSelo: 'Carreira de origem:',
+      avulso: 'Avulso',
+      rotuloSelo: 'Origem:',
+      siglas: {
+        'Back-End Node.js': 'Node',
+        'Front-End React': 'React',
+        'Engenharia DevOps': 'DevOps',
+        'Back-End Python': 'Python',
+        'Engenharia de Agentes de IA': 'Agentes IA',
+        'Eng. de Software com IA': 'Eng. IA',
+        'Arquitetura de Soluções com IA': 'Arq. IA',
+        'Tech Lead na Era da IA': 'Tech Lead',
+      },
       opcoes: { todo: 'A fazer', doing: 'Em andamento', done: 'Feito' },
     },
     naoCobre: {
@@ -82,6 +107,11 @@ export const site = siteSchema.parse({
     stack: 'Stack',
     entregavel: 'Entregável',
     novaAba: 'abre em nova aba',
+    alura: {
+      resumo: '{cursos} cursos da Alura · {horas}h',
+      ver: 'Ver cursos',
+      verParte: 'da parte {parte}',
+    },
     niveis: {
       jr: { sigla: 'JR', ariaLabel: 'Nível: Júnior' },
       pleno: { sigla: 'PLENO', ariaLabel: 'Nível: Pleno' },

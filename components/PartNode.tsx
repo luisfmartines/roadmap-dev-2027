@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useId, useState, type CSSProperties, type Ref } from 'react';
 import type { Count } from '@/lib/progress';
 import type { Part } from '@/lib/schema';
@@ -21,6 +22,15 @@ type Props = Pick<Part, 'number' | 'title' | 'tone' | 'summary'> & {
   /** id do botão: a seção usa como rótulo (aria-labelledby). */
   id?: string;
   ref?: Ref<HTMLButtonElement>;
+  /** Cursos da Alura da parte, mostrados no resumo que expande. */
+  alura?: {
+    /** Ex.: "6 cursos da Alura · 56h". */
+    summary: string;
+    href: string;
+    linkLabel: string;
+    /** Completa o link para leitores de tela, ex.: "da parte 03". */
+    linkDetail: string;
+  };
 };
 
 export function PartNode({
@@ -33,6 +43,7 @@ export function PartNode({
   completeLabel,
   id,
   ref,
+  alura,
 }: Props) {
   const [open, setOpen] = useState(false);
   const summaryId = useId();
@@ -80,7 +91,18 @@ export function PartNode({
         <span className={styles.bar} aria-hidden="true" />
       </button>
       <Collapse open={open} id={summaryId} gap={8} className={styles.collapse}>
-        <p className={styles.summary}>{summary}</p>
+        <div className={styles.summary}>
+          <p>{summary}</p>
+          {alura ? (
+            <p className={styles.alura} data-testid="part-alura">
+              <span>{alura.summary}</span>
+              <Link className={styles.aluraLink} href={alura.href}>
+                {alura.linkLabel}
+                <span className={styles.srOnly}> {alura.linkDetail}</span>
+              </Link>
+            </p>
+          ) : null}
+        </div>
       </Collapse>
     </div>
   );

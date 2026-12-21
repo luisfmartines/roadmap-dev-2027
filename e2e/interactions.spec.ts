@@ -174,7 +174,7 @@ test('abas: aria-current na ativa e pílula desliza até ela', async ({
   ).toBeVisible();
   await expect(page).toHaveTitle('Estude na Alura · Roadmap Dev 2027');
   await expect(
-    page.getByRole('heading', { level: 2, name: 'Sua carreira' }),
+    page.getByRole('heading', { level: 2, name: 'Carreiras de origem' }),
   ).toBeVisible();
   await expect.poll(() => pillMatches(alura)).toBe(true);
 

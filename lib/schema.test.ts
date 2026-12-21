@@ -7,7 +7,9 @@ import {
   quarterSchema,
   resourceSchema,
   aluraCareersSchema,
+  aluraCatalogSchema,
   aluraCourseSchema,
+  aluraCoursesSchema,
   type Part,
 } from './schema';
 
@@ -164,41 +166,77 @@ describe('partsSchema', () => {
 
 describe('schemas de cursos, certificações e trimestres', () => {
   const course = {
-    id: 'curso',
+    order: 1,
     partNumber: '00',
+    id: 'curso',
     name: 'Curso',
-    url: 'https://www.alura.com.br/curso',
-    career: 'Back-End Node.js',
+    hours: 8,
+    careers: ['Back-End Node.js'],
     careerLevel: 'N1',
+    seniority: 'jr',
+    checkpoint: false,
+    url: 'https://www.alura.com.br/curso',
+  };
+  const avulso = {
+    ...course,
+    id: 'trilha',
+    hours: null,
+    careers: ['Avulso'],
+    careerLevel: '—',
+    url: 'https://www.alura.com.br/trilha',
   };
 
-  it('aceita curso da Alura sem carga horária', () => {
+  it('aceita item com e sem carga horária (null)', () => {
     expect(aluraCourseSchema.safeParse(course).success).toBe(true);
+    expect(aluraCourseSchema.safeParse(avulso).success).toBe(true);
+    const semCampo = { ...course, hours: undefined };
+    expect(aluraCourseSchema.safeParse(semCampo).success).toBe(false);
   });
 
-  it('exige carreira e nível no curso', () => {
-    const semCarreira = { ...course, career: undefined };
-    expect(aluraCourseSchema.safeParse(semCarreira).success).toBe(false);
-    const nivelInvalido = { ...course, careerLevel: 'N4' };
-    expect(aluraCourseSchema.safeParse(nivelInvalido).success).toBe(false);
+  it('exige todos os campos e recusa campo a mais', () => {
+    for (const key of Object.keys(course)) {
+      const sem: Record<string, unknown> = { ...course };
+      delete sem[key];
+      expect(aluraCourseSchema.safeParse(sem).success, key).toBe(false);
+    }
+    const antigo = { ...course, career: 'Back-End Node.js' };
+    expect(aluraCourseSchema.safeParse(antigo).success).toBe(false);
+  });
+
+  it('valida carreiras, nível e senioridade', () => {
+    const nenhuma = { ...course, careers: [] };
+    expect(aluraCourseSchema.safeParse(nenhuma).success).toBe(false);
+    const nivel = { ...course, careerLevel: 'N4' };
+    expect(aluraCourseSchema.safeParse(nivel).success).toBe(false);
+    const senioridade = { ...course, seniority: 'estagio' };
+    expect(aluraCourseSchema.safeParse(senioridade).success).toBe(false);
   });
 
   it('liga "Avulso" ao nível "—"', () => {
-    const avulso = { ...course, career: 'Avulso', careerLevel: '—' };
-    expect(aluraCourseSchema.safeParse(avulso).success).toBe(true);
-    expect(
-      aluraCourseSchema.safeParse({ ...avulso, careerLevel: 'N1' }).success,
-    ).toBe(false);
-    expect(
-      aluraCourseSchema.safeParse({ ...course, careerLevel: '—' }).success,
-    ).toBe(false);
+    const avulsoComNivel = { ...avulso, careerLevel: 'N1' };
+    expect(aluraCourseSchema.safeParse(avulsoComNivel).success).toBe(false);
+    const carreiraSemNivel = { ...course, careerLevel: '—' };
+    expect(aluraCourseSchema.safeParse(carreiraSemNivel).success).toBe(false);
+    const misturado = { ...avulso, careers: ['Avulso', 'Back-End Node.js'] };
+    expect(aluraCourseSchema.safeParse(misturado).success).toBe(false);
   });
 
-  const career = (role: string, slug: string) => ({
+  it('exige order contínuo a partir de 1 e partes em sequência', () => {
+    const second = { ...avulso, order: 2 };
+    expect(aluraCoursesSchema.safeParse([course, second]).success).toBe(true);
+    const buraco = { ...avulso, order: 3 };
+    expect(aluraCoursesSchema.safeParse([course, buraco]).success).toBe(false);
+    const voltou = { ...second, partNumber: '00' };
+    const depois = { ...course, partNumber: '01' };
+    expect(aluraCoursesSchema.safeParse([depois, voltou]).success).toBe(false);
+  });
+
+  const career = (role: string, slug: string, courses = 1) => ({
     slug,
-    name: 'Carreira',
+    name: slug === 'a' ? 'Back-End Node.js' : `Carreira ${slug}`,
     url: `https://www.alura.com.br/carreiras/${slug}`,
     role,
+    courses,
     note: 'Nota.',
   });
 
@@ -209,6 +247,44 @@ describe('schemas de cursos, certificações e trimestres', () => {
     expect(aluraCareersSchema.safeParse(nenhuma).success).toBe(false);
     const duas = [career('principal', 'a'), career('principal', 'b')];
     expect(aluraCareersSchema.safeParse(duas).success).toBe(false);
+  });
+
+  describe('catálogo da Alura', () => {
+    const second = { ...avulso, order: 2 };
+    const catalog = {
+      careers: [career('principal', 'a')],
+      courses: [course, second],
+      totalHours: 8,
+    };
+
+    it('aceita catálogo coerente', () => {
+      expect(aluraCatalogSchema.safeParse(catalog).success).toBe(true);
+    });
+
+    it('recusa carreira citada que não existe', () => {
+      const fantasma = { ...course, careers: ['Fantasma'] };
+      expect(
+        aluraCatalogSchema.safeParse({
+          ...catalog,
+          courses: [fantasma, second],
+        }).success,
+      ).toBe(false);
+    });
+
+    it('recusa contagem de carreira diferente de courses', () => {
+      expect(
+        aluraCatalogSchema.safeParse({
+          ...catalog,
+          careers: [career('principal', 'a', 2)],
+        }).success,
+      ).toBe(false);
+    });
+
+    it('recusa total de horas diferente da soma', () => {
+      expect(
+        aluraCatalogSchema.safeParse({ ...catalog, totalHours: 9 }).success,
+      ).toBe(false);
+    });
   });
 
   const certification = {
