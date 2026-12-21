@@ -147,7 +147,7 @@ for (const start of ['/trimestres', '/']) {
     await expect(tabs(page).roadmap).toHaveAttribute('aria-current', 'page');
 
     const card = page.locator(`#topico-${topicId}`);
-    await expect(card.getByRole('button')).toHaveAttribute(
+    await expect(card.locator('h3 button')).toHaveAttribute(
       'aria-expanded',
       'true',
     );

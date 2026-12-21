@@ -87,29 +87,47 @@
   color: var(--violet-600);
 }
 
-/* O padding deixa espaço para o contorno de foco dos links, que o
-   overflow: hidden do Collapse cortaria. */
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px 14px;
+/* Três colunas estreitas (seção de 480 a 860px: tablet ou drawer aberto): o selo
+   desce para a linha de baixo e sobra largura para o título. */
+@container (min-width: 480px) and (max-width: 860px) {
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .title {
+    flex: 1 0 calc(100% - 26px);
+    max-width: calc(100% - 26px);
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .level {
+    margin-left: 26px;
+  }
 }
 
-.summary {
-  font-size: 14px;
-  line-height: 1.5;
+/* Só onde o painel é um drawer ao lado; abaixo de 768px o próprio cartão o
+   abre, e no meio-termo o conteúdo expandido já basta. */
+.details {
+  display: none;
 }
 
-.tags {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.4;
+@media (min-width: 1024px) {
+  .details {
+    display: block;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
 }
 
-.resources {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 2px;
+@media (hover: hover) {
+  .details:hover {
+    border-color: var(--line-strong);
+  }
 }

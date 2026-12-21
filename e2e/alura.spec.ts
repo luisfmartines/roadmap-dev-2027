@@ -84,3 +84,36 @@ test('"Ver cursos" no nó da parte abre a seção da parte em /alura', async ({
   await expect(page.locator('#parte-03')).toHaveCount(1);
   await expect(page.locator('#parte-03')).toBeInViewport();
 });
+
+test('seção fechada não é desenhada; ao fechar, some só depois da animação', async ({
+  page,
+}) => {
+  await page.goto('/alura');
+  const toggle = sectionToggle(page, '02');
+  const row = page.locator('#parte-02 li').first();
+  const rendered = () => row.evaluate((el) => el.checkVisibility());
+
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(await rendered()).toBe(false);
+  // Nem a pílula do status é medida: são 92 leituras de layout na hidratação.
+  const measured = page.locator('#parte-02 [data-measured]');
+  await expect(sectionToggle(page, '00')).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await expect(page.locator('#parte-00 [data-measured]')).not.toHaveCount(0);
+  await expect(measured).toHaveCount(0);
+
+  await toggle.click();
+  await expect.poll(rendered).toBe(true);
+  await expect(measured).not.toHaveCount(0);
+
+  // Logo após o clique, a saída ainda está em andamento.
+  const during = await toggle.evaluate(async (button: HTMLElement) => {
+    button.click();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    return document.querySelector('#parte-02 li')!.checkVisibility();
+  });
+  expect(during).toBe(true);
+  await expect.poll(rendered).toBe(false);
+});

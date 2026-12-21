@@ -42,8 +42,8 @@ export function ResourceThumb({ image, favicon }: Props) {
           className={styles.preview}
           src={image}
           alt=""
-          fill
-          sizes="80px"
+          width={80}
+          height={48}
           unoptimized={attempt === 'direct'}
           referrerPolicy="no-referrer"
           onLoad={() => setLoaded(true)}

@@ -14,7 +14,7 @@ import { ConnectorsContext, useConnectors } from '@/lib/useConnectors';
 import { useRevealOnce } from '@/lib/useRevealOnce';
 import { PartNode } from './PartNode';
 import { ProjectBlock } from './ProjectBlock';
-import { TopicCard } from './TopicCard';
+import { TopicCard, type TopicPanel } from './TopicCard';
 import styles from './PartSection.module.css';
 
 type Props = {
@@ -23,6 +23,8 @@ type Props = {
   /** Tópico aberto nesta parte: sua curva ganha a cor da parte. */
   openTopicId?: string;
   onToggleTopic?: (topicId: string) => void;
+  /** Painel que mostra o tópico; sem ele, os cartões só expandem. */
+  panel?: TopicPanel;
   /** Cursos da Alura desta parte; sem eles, o nó não mostra o link. */
   alura?: PartAluraSummary;
 };
@@ -41,6 +43,7 @@ function TopicColumn({
   labels,
   openTopicId,
   onToggleTopic,
+  panel,
   topicRef,
   progress,
 }: Omit<Props, 'part'> & {
@@ -51,7 +54,11 @@ function TopicColumn({
   progress: Progress;
 }) {
   return (
-    <ul className={styles.column} data-side={side}>
+    <ul
+      className={styles.column}
+      data-side={side}
+      style={{ '--guide': `var(--${part.tone}-100)` } as CSSProperties}
+    >
       {topics.map((topic) => (
         <li
           key={topic.id}
@@ -73,6 +80,7 @@ function TopicColumn({
             dimmed={
               progress.filter !== 'todos' && progress.filter !== topic.level
             }
+            panel={panel}
             ref={topicRef(topic.id, side, 'card')}
             headerRef={topicRef(topic.id, side, 'header')}
           />
@@ -87,6 +95,7 @@ export function PartSection({
   labels,
   openTopicId,
   onToggleTopic,
+  panel,
   alura,
 }: Props) {
   const { paths, containerRef, nodeRef, projectRef, topicRef, animateFor } =
@@ -98,6 +107,7 @@ export function PartSection({
     labels,
     openTopicId,
     onToggleTopic,
+    panel,
     topicRef,
     progress,
   };

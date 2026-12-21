@@ -30,6 +30,8 @@ const template = (...keys: string[]) =>
 export const siteSchema = z.strictObject({
   titulo: text,
   subtitulo: text,
+  /** Resumo para buscadores e compartilhamento. */
+  descricao: text,
   abas: z
     .array(
       z.strictObject({
@@ -50,6 +52,7 @@ export const siteSchema = z.strictObject({
     ),
   /** Página "Estude na Alura". */
   alura: z.strictObject({
+    descricao: text,
     lead: text,
     /** Topo: totais, progresso geral e o botão "Próximo curso". */
     topo: z.strictObject({
@@ -128,6 +131,7 @@ export const siteSchema = z.strictObject({
   }),
   /** Página "Trimestres 2027". */
   trimestres: z.strictObject({
+    descricao: text,
     /** Ano do plano: antes dele, o Q1 fica em destaque; depois, nenhum. */
     ano: z.number().int().min(2000),
     faixa: text,
@@ -145,6 +149,8 @@ export const siteSchema = z.strictObject({
   }),
   rotulos: z.strictObject({
     navegacao: text,
+    /** aria-label do botão de tema, ligado (aria-pressed) no escuro. */
+    temaEscuro: text,
     /** Texto das páginas que ainda não têm conteúdo. */
     emBreve: text,
     projeto: text,
@@ -162,6 +168,14 @@ export const siteSchema = z.strictObject({
       ver: text,
       /** Completa o link para leitores de tela, ex.: "da parte 03". */
       verParte: template('parte'),
+    }),
+    /** Painel com o conteúdo do tópico: bottom sheet ou drawer. */
+    painel: z.strictObject({
+      verDetalhes: text,
+      /** aria-label do botão; começa com o texto visível. */
+      verDetalhesDe: template('titulo'),
+      /** aria-label do botão de fechar. */
+      fechar: text,
     }),
     niveis: z.strictObject({
       jr: levelLabel,

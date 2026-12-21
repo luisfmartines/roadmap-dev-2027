@@ -10,7 +10,7 @@ test('marca um tópico, recarrega e continua marcado; zerar remove', async ({
 }) => {
   await page.goto('/');
   const card = page.locator('article').first();
-  const title = (await card.getByRole('button').textContent())!.trim();
+  const title = (await card.locator('h3 button').textContent())!.trim();
   const checkbox = card.getByRole('checkbox', {
     name: `Marcar ${title} como feito`,
   });
@@ -23,7 +23,7 @@ test('marca um tópico, recarrega e continua marcado; zerar remove', async ({
   await checkbox.click();
   await expect(checkbox).toHaveAttribute('aria-checked', 'true');
   // Clicar no checkbox não abre o cartão.
-  await expect(card.getByRole('button')).toHaveAttribute(
+  await expect(card.locator('h3 button')).toHaveAttribute(
     'aria-expanded',
     'false',
   );

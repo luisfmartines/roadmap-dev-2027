@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useMemo, useState } from 'react';
 import {
   closeTopic,
   currentTopic,
@@ -9,9 +9,17 @@ import {
   type OpenTopics,
 } from '@/lib/openTopics';
 import type { PartAluraSummary } from '@/lib/alura';
+import { fillTemplate } from '@/lib/progress';
 import type { Labels, Part } from '@/lib/schema';
+import {
+  DESKTOP_QUERY,
+  MOBILE_QUERY,
+  useMediaQuery,
+} from '@/lib/useMediaQuery';
 import { topicDomId, useUrlTopic } from '@/lib/useUrlTopic';
 import { PartSection } from './PartSection';
+import { SidePanel } from './SidePanel';
+import { TopicDetails } from './TopicDetails';
 
 type Props = {
   parts: Part[];
@@ -23,16 +31,34 @@ type Props = {
 /**
  * Estado dos tópicos abertos de todas as partes: um por parte, o mais recente
  * espelhado em ?topic= e fechado pelo Esc.
+ *
+ * O mesmo estado serve às três larguras: abaixo de 768px o tópico atual
+ * aparece no SidePanel (bottom sheet) em vez de expandir o cartão; a partir de
+ * 1024px, "Ver detalhes" abre o tópico expandido também no drawer.
  */
 export function Roadmap({ parts, labels, aluraByPart = {} }: Props) {
   const [open, setOpen] = useState<OpenTopics>([]);
-  const topicIds = useMemo(
-    () => new Set(parts.flatMap((part) => part.topics.map((t) => t.id))),
+  const [details, setDetails] = useState<string | null>(null);
+  const [shownId, setShownId] = useState<string | null>(null);
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const panelId = useId();
+  const topics = useMemo(
+    () => new Map(parts.flatMap((part) => part.topics.map((t) => [t.id, t]))),
     [parts],
   );
 
+  let panelTopicId: string | null = null;
+  if (isMobile) panelTopicId = currentTopic(open);
+  else if (isDesktop && details && open.includes(details)) {
+    panelTopicId = details;
+  }
+  // O painel mantém o último tópico enquanto desliza para fora.
+  if (panelTopicId && panelTopicId !== shownId) setShownId(panelTopicId);
+  const shown = shownId ? topics.get(shownId) : undefined;
+
   const setUrlTopic = useUrlTopic((topicId) => {
-    if (!topicIds.has(topicId)) return false;
+    if (!topics.has(topicId)) return false;
     setOpen((current) => openTopic(current, topicId));
     return true;
   });
@@ -50,6 +76,20 @@ export function Roadmap({ parts, labels, aluraByPart = {} }: Props) {
         ? closeTopic(open, topicId)
         : openTopic(open, topicId),
     );
+  }
+
+  function closePanel() {
+    setDetails(null);
+    // No celular o painel é o tópico: fecha todos, senão o aberto antes
+    // (em outra parte, com a tela larga) apareceria no lugar.
+    if (isMobile) update([]);
+  }
+
+  function returnFocus() {
+    if (!shownId) return null;
+    return document
+      .getElementById(topicDomId(shownId))
+      ?.querySelector<HTMLElement>(isDesktop ? '[data-details]' : 'h3 button');
   }
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -70,14 +110,42 @@ export function Roadmap({ parts, labels, aluraByPart = {} }: Props) {
     return () => document.removeEventListener('keydown', listener);
   }, []);
 
-  return parts.map((part) => (
-    <PartSection
-      key={part.slug}
-      part={part}
-      labels={labels}
-      openTopicId={openTopicOfPart(open, part.number)}
-      onToggleTopic={toggle}
-      alura={aluraByPart[part.number]}
-    />
-  ));
+  const panel = {
+    id: panelId,
+    sheet: isMobile,
+    detailsOpen: panelTopicId !== null,
+    detailsText: labels.painel.verDetalhes,
+    detailsLabel: (titulo: string) =>
+      fillTemplate(labels.painel.verDetalhesDe, { titulo }),
+    onShowDetails: setDetails,
+  };
+
+  return (
+    <>
+      {parts.map((part) => (
+        <PartSection
+          key={part.slug}
+          part={part}
+          labels={labels}
+          openTopicId={openTopicOfPart(open, part.number)}
+          onToggleTopic={toggle}
+          panel={panel}
+          alura={aluraByPart[part.number]}
+        />
+      ))}
+      <SidePanel
+        id={panelId}
+        open={panelTopicId !== null}
+        onClose={closePanel}
+        sheet={isMobile}
+        title={shown?.title ?? ''}
+        closeLabel={labels.painel.fechar}
+        returnFocus={returnFocus}
+      >
+        {shown ? (
+          <TopicDetails topic={shown} newTabLabel={labels.novaAba} />
+        ) : null}
+      </SidePanel>
+    </>
+  );
 }

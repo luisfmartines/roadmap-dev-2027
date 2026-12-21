@@ -3,12 +3,16 @@ import { siteSchema } from '@/lib/schema';
 export const site = siteSchema.parse({
   titulo: 'Roadmap Dev 2027',
   subtitulo: 'Fullstack TypeScript → Jr forte / Pleno',
+  descricao:
+    'Roadmap de estudos fullstack com TypeScript: 14 partes, da base de engenharia ao portfólio, com tópicos por nível, recursos e um projeto prático em cada uma.',
   abas: [
     { id: 'roadmap', label: 'Roadmap', href: '/' },
     { id: 'alura', label: 'Estude na Alura', href: '/alura' },
     { id: 'trimestres', label: 'Trimestres 2027', href: '/trimestres' },
   ],
   alura: {
+    descricao:
+      'Cursos da Alura na ordem de estudo do roadmap, separados por parte e nível, com carga horária, progresso, certificações e complementos gratuitos.',
     lead: 'Tudo isto está no seu plano Alura, exceto onde indicado.',
     topo: {
       totais: '{itens} itens · {horas}h',
@@ -87,6 +91,8 @@ export const site = siteSchema.parse({
     rodape: 'Preços de dez/2026; dólar ~R$ 5,55 + IOF. Confira antes de pagar.',
   },
   trimestres: {
+    descricao:
+      'O plano de 2027 em quatro trimestres: foco, partes do roadmap, cursos, entregável e marcos de cada um, com o progresso atualizado.',
     ano: 2027,
     faixa: '~15h/semana · 70% construindo, 30% curso',
     agora: 'Agora',
@@ -101,6 +107,7 @@ export const site = siteSchema.parse({
   },
   rotulos: {
     navegacao: 'Seções do roadmap',
+    temaEscuro: 'Tema escuro',
     emBreve: 'Esta página está em construção. Volte em breve.',
     projeto: 'PROJETO PRÁTICO',
     requisitos: 'Requisitos',
@@ -111,6 +118,11 @@ export const site = siteSchema.parse({
       resumo: '{cursos} cursos da Alura · {horas}h',
       ver: 'Ver cursos',
       verParte: 'da parte {parte}',
+    },
+    painel: {
+      verDetalhes: 'Ver detalhes',
+      verDetalhesDe: 'Ver detalhes de {titulo}',
+      fechar: 'Fechar',
     },
     niveis: {
       jr: { sigla: 'JR', ariaLabel: 'Nível: Júnior' },

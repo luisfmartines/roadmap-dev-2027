@@ -5,8 +5,20 @@ import type { LevelLabels, Part, Topic } from '@/lib/schema';
 import { topicDomId } from '@/lib/useUrlTopic';
 import { Collapse } from './Collapse';
 import { DoneCheckbox } from './DoneCheckbox';
-import { ResourceCard } from './ResourceCard';
+import { TopicDetails } from './TopicDetails';
 import styles from './TopicCard.module.css';
+
+/** Como os cartões se ligam ao SidePanel do roadmap. */
+export type TopicPanel = {
+  id: string;
+  /** Abaixo de 768px o cartão não expande: abre o painel. */
+  sheet: boolean;
+  /** O drawer está aberto (para o "Ver detalhes" do tópico aberto). */
+  detailsOpen: boolean;
+  detailsText: string;
+  detailsLabel: (title: string) => string;
+  onShowDetails: (topicId: string) => void;
+};
 
 type Props = {
   topic: Topic;
@@ -21,6 +33,7 @@ type Props = {
   doneLabel: string;
   /** Fora do nível filtrado: esmaecido, mas no mesmo lugar e clicável. */
   dimmed?: boolean;
+  panel?: TopicPanel;
   ref?: Ref<HTMLElement>;
   /** O conector mira o centro do cabeçalho, que não muda ao expandir. */
   headerRef?: Ref<HTMLElement>;
@@ -37,19 +50,21 @@ export function TopicCard({
   onDoneChange,
   doneLabel,
   dimmed = false,
+  panel,
   ref,
   headerRef,
 }: Props) {
   const { sigla, ariaLabel } = levelLabels[topic.level];
   const domId = topicDomId(topic.id);
   const contentId = `${domId}-conteudo`;
+  const asSheet = panel?.sheet ?? false;
 
   return (
     <article
       id={domId}
       className={styles.card}
       ref={ref}
-      data-open={open || undefined}
+      data-open={(open && !asSheet) || undefined}
       data-done={done || undefined}
       data-dimmed={dimmed || undefined}
       style={{ '--tone-soft': `var(--${tone}-100)` } as CSSProperties}
@@ -67,7 +82,8 @@ export function TopicCard({
             type="button"
             className={styles.trigger}
             aria-expanded={open}
-            aria-controls={contentId}
+            aria-controls={asSheet ? panel?.id : contentId}
+            aria-haspopup={asSheet ? 'dialog' : undefined}
             onClick={onToggle}
           >
             {topic.title}
@@ -82,21 +98,26 @@ export function TopicCard({
           {sigla}
         </span>
       </header>
-      <Collapse open={open} id={contentId}>
-        <div className={styles.body}>
-          <p className={styles.summary}>{topic.summary}</p>
-          <p className={styles.tags}>{topic.tags.join(' · ')}</p>
-          {topic.resources.length > 0 ? (
-            <ul className={styles.resources}>
-              {topic.resources.map((resource) => (
-                <li key={resource.url}>
-                  <ResourceCard {...resource} newTabLabel={newTabLabel} />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      </Collapse>
+      {asSheet ? null : (
+        <Collapse open={open} id={contentId}>
+          <TopicDetails topic={topic} newTabLabel={newTabLabel}>
+            {panel ? (
+              <button
+                type="button"
+                className={styles.details}
+                aria-label={panel.detailsLabel(topic.title)}
+                aria-haspopup="dialog"
+                aria-expanded={panel.detailsOpen}
+                aria-controls={panel.id}
+                data-details=""
+                onClick={() => panel.onShowDetails(topic.id)}
+              >
+                {panel.detailsText}
+              </button>
+            ) : null}
+          </TopicDetails>
+        </Collapse>
+      )}
     </article>
   );
 }

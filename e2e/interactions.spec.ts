@@ -11,7 +11,7 @@ const VIDEO_PATH = 'docs/screens/etapa-4.webm';
 /** Gatilho do primeiro tópico da primeira parte. */
 function firstTopic(page: Page) {
   const card = page.locator('article').first();
-  return { card, trigger: card.getByRole('button') };
+  return { card, trigger: card.locator('h3 button') };
 }
 
 async function expectControls(
@@ -98,7 +98,7 @@ test('abre e fecha tópico com mouse e teclado', async ({ page }) => {
 test('/?topic=02-nestjs abre o tópico certo', async ({ page }) => {
   await page.goto('/?topic=02-nestjs');
   const card = page.locator('#topico-02-nestjs');
-  const trigger = card.getByRole('button');
+  const trigger = card.locator('h3 button');
 
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(trigger).toHaveText(/NestJS/);
@@ -235,7 +235,7 @@ test.describe('com movimento reduzido', () => {
       await page.evaluate(() => document.fonts.ready);
       if (path.includes('topic')) {
         await expect(
-          page.locator('#topico-02-nestjs').getByRole('button'),
+          page.locator('#topico-02-nestjs h3 button'),
         ).toHaveAttribute('aria-expanded', 'true');
       }
       const { violations } = await new AxeBuilder({ page })
