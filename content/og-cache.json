@@ -1,0 +1,634 @@
+{
+  "https://12factor.net/config": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.466Z"
+  },
+  "https://adr.github.io": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:20.040Z"
+  },
+  "https://ai.google.dev/gemini-api/docs": {
+    "image": "https://ai.google.dev/static/site-assets/images/share-ais-513315318.png",
+    "fetchedAt": "2026-12-20T02:02:18.885Z"
+  },
+  "https://ai.google.dev/gemini-api/docs/embeddings": {
+    "image": "https://ai.google.dev/static/site-assets/images/share-ais-513315318.png",
+    "fetchedAt": "2026-12-20T02:02:19.566Z"
+  },
+  "https://ai.google.dev/gemini-api/docs/function-calling": {
+    "image": "https://ai.google.dev/static/site-assets/images/share-ais-513315318.png",
+    "fetchedAt": "2026-12-20T02:02:19.576Z"
+  },
+  "https://ai.google.dev/gemini-api/docs/prompting-strategies": {
+    "image": "https://ai.google.dev/static/site-assets/images/share-ais-513315318.png",
+    "fetchedAt": "2026-12-20T02:02:19.573Z"
+  },
+  "https://ai.google.dev/gemini-api/docs/structured-output": {
+    "image": "https://ai.google.dev/static/site-assets/images/share-ais-513315318.png",
+    "fetchedAt": "2026-12-20T02:02:19.543Z"
+  },
+  "https://ai.google.dev/gemini-api/docs/tokens": {
+    "image": "https://ai.google.dev/static/site-assets/images/share-ais-513315318.png",
+    "fetchedAt": "2026-12-20T02:02:18.821Z"
+  },
+  "https://alembic.sqlalchemy.org/en/latest/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:16.868Z"
+  },
+  "https://cheatsheetseries.owasp.org": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:11.913Z"
+  },
+  "https://codeql.github.com/docs/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:14.968Z"
+  },
+  "https://cs50.harvard.edu": {
+    "image": "https://www.edx.org/og_default.png",
+    "fetchedAt": "2026-12-20T02:02:19.700Z"
+  },
+  "https://developer.hashicorp.com/terraform/docs": {
+    "image": "https://developer.hashicorp.com/og-image/terraform.jpg",
+    "fetchedAt": "2026-12-20T02:02:15.410Z"
+  },
+  "https://developer.mozilla.org/en-US/docs/Web/Accessibility": {
+    "image": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+    "fetchedAt": "2026-12-20T02:02:11.217Z"
+  },
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map": {
+    "image": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+    "fetchedAt": "2026-12-20T02:02:18.971Z"
+  },
+  "https://developers.google.com/tech-writing": {
+    "image": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/opengraph/white.png",
+    "fetchedAt": "2026-12-20T02:02:10.636Z"
+  },
+  "https://docs.astral.sh/uv/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:16.838Z"
+  },
+  "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.216Z"
+  },
+  "https://docs.aws.amazon.com/apigateway/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:18.473Z"
+  },
+  "https://docs.aws.amazon.com/bedrock/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:18.101Z"
+  },
+  "https://docs.aws.amazon.com/cdk/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.724Z"
+  },
+  "https://docs.aws.amazon.com/cloudwatch/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.649Z"
+  },
+  "https://docs.aws.amazon.com/dynamodb/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:13.985Z"
+  },
+  "https://docs.aws.amazon.com/ecs/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.579Z"
+  },
+  "https://docs.aws.amazon.com/lambda/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.420Z"
+  },
+  "https://docs.aws.amazon.com/rds/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.536Z"
+  },
+  "https://docs.aws.amazon.com/s3/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.374Z"
+  },
+  "https://docs.aws.amazon.com/sns/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.699Z"
+  },
+  "https://docs.aws.amazon.com/sqs/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.579Z"
+  },
+  "https://docs.docker.com": {
+    "image": "https://docs.docker.com/images/thumbnail.png",
+    "fetchedAt": "2026-12-20T02:02:14.600Z"
+  },
+  "https://docs.docker.com/build/building/multi-stage/": {
+    "image": "https://docs.docker.com/images/thumbnail.png",
+    "fetchedAt": "2026-12-20T02:02:14.628Z"
+  },
+  "https://docs.docker.com/compose/": {
+    "image": "https://docs.docker.com/images/thumbnail.png",
+    "fetchedAt": "2026-12-20T02:02:14.595Z"
+  },
+  "https://docs.github.com/actions": {
+    "image": "https://docs.github.com/assets/cb-345/images/social-cards/actions.png",
+    "fetchedAt": "2026-12-20T02:02:15.904Z"
+  },
+  "https://docs.github.com/en/code-security/dependabot": {
+    "image": "https://docs.github.com/assets/cb-345/images/social-cards/code-security.png",
+    "fetchedAt": "2026-12-20T02:02:15.232Z"
+  },
+  "https://docs.github.com/en/copilot": {
+    "image": "https://docs.github.com/assets/cb-345/images/social-cards/copilot.png",
+    "fetchedAt": "2026-12-20T02:02:12.385Z"
+  },
+  "https://docs.github.com/en/pull-requests": {
+    "image": "https://docs.github.com/assets/cb-345/images/social-cards/pull-requests.png",
+    "fetchedAt": "2026-12-20T02:02:10.478Z"
+  },
+  "https://docs.nestjs.com": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:11.643Z"
+  },
+  "https://docs.nestjs.com/exception-filters": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:12.027Z"
+  },
+  "https://docs.nestjs.com/modules": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:11.874Z"
+  },
+  "https://docs.nestjs.com/openapi/introduction": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:12.036Z"
+  },
+  "https://docs.nestjs.com/providers": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:11.796Z"
+  },
+  "https://docs.nestjs.com/security/authentication": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:11.680Z"
+  },
+  "https://docs.nestjs.com/security/authorization": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:11.985Z"
+  },
+  "https://docs.nestjs.com/techniques/logger": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:11.921Z"
+  },
+  "https://docs.nestjs.com/techniques/validation": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:11.778Z"
+  },
+  "https://docs.nestjs.com/techniques/versioning": {
+    "image": "https://docs.nestjs.com/assets/og-image.jpg",
+    "fetchedAt": "2026-12-20T02:02:11.781Z"
+  },
+  "https://docs.pact.io": {
+    "image": "https://docs.pact.io/img/docusaurus.png",
+    "fetchedAt": "2026-12-20T02:02:14.582Z"
+  },
+  "https://docs.pydantic.dev/latest/": {
+    "image": "https://pydantic.dev/docs/og/validation/latest/get-started/index.png",
+    "fetchedAt": "2026-12-20T02:02:16.528Z"
+  },
+  "https://docs.pytest.org": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:16.680Z"
+  },
+  "https://docs.pytest.org/en/stable/how-to/fixtures.html": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:16.558Z"
+  },
+  "https://docs.python.org/3/library/asyncio.html": {
+    "image": "https://docs.python.org/3.15/_images/social_previews/summary_library_asyncio_c0d82eb4.png",
+    "fetchedAt": "2026-12-20T02:02:16.371Z"
+  },
+  "https://docs.python.org/3/library/typing.html": {
+    "image": "https://docs.python.org/3.15/_images/social_previews/summary_library_typing_cafdca99.png",
+    "fetchedAt": "2026-12-20T02:02:16.373Z"
+  },
+  "https://docs.sqlalchemy.org/en/20/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:16.668Z"
+  },
+  "https://fastapi.tiangolo.com": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:16.464Z"
+  },
+  "https://fastapi.tiangolo.com/deployment/docker/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:16.511Z"
+  },
+  "https://fastapi.tiangolo.com/tutorial/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:16.467Z"
+  },
+  "https://fullstackopen.com/": {
+    "image": "https://fullstackopen.com/static/seo_image-939e8e249cf62a835ed560f6da4200ad.jpg",
+    "fetchedAt": "2026-12-20T02:02:09.910Z"
+  },
+  "https://genai.owasp.org/llm-top-10/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:17.633Z"
+  },
+  "https://git-scm.com/doc": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:09.831Z"
+  },
+  "https://github.com/donnemartin/system-design-primer": {
+    "image": "https://opengraph.githubassets.com/d7ced5ba68bc00e3b66e294aae14882fa650cb5202e305966191064abc09c18f/donnemartin/system-design-primer",
+    "fetchedAt": "2026-12-20T02:02:19.391Z"
+  },
+  "https://github.com/pgvector/pgvector": {
+    "image": "https://opengraph.githubassets.com/77f84d5e576b0933d028f0d24f24c7bd4f7574b5b28d7be051232368a18fa2e0/pgvector/pgvector",
+    "fetchedAt": "2026-12-20T02:02:17.395Z"
+  },
+  "https://google.github.io/eng-practices/review/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:20.065Z"
+  },
+  "https://grafana.com/docs/k6/latest/": {
+    "image": "https://grafana.com/meta-generator/Grafana+k6@@@k6-docs@@@3.png",
+    "fetchedAt": "2026-12-20T02:02:14.404Z"
+  },
+  "https://jestjs.io": {
+    "image": "https://jestjs.io/img/opengraph.png",
+    "fetchedAt": "2026-12-20T02:02:14.360Z"
+  },
+  "https://kafka.apache.org/documentation/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:18.138Z"
+  },
+  "https://kafka.apache.org/intro": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:18.662Z"
+  },
+  "https://kind.sigs.k8s.io": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:15.283Z"
+  },
+  "https://kubernetes.io/docs/concepts/services-networking/service/": {
+    "image": "https://kubernetes.io/images/kubernetes-open-graph.png",
+    "fetchedAt": "2026-12-20T02:02:14.876Z"
+  },
+  "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/": {
+    "image": "https://kubernetes.io/images/kubernetes-open-graph.png",
+    "fetchedAt": "2026-12-20T02:02:14.866Z"
+  },
+  "https://kubernetes.io/docs/concepts/workloads/pods/": {
+    "image": "https://kubernetes.io/images/kubernetes-open-graph.png",
+    "fetchedAt": "2026-12-20T02:02:14.874Z"
+  },
+  "https://kubernetes.io/docs/home/": {
+    "image": "https://kubernetes.io/images/kubernetes-open-graph.png",
+    "fetchedAt": "2026-12-20T02:02:14.841Z"
+  },
+  "https://langchain-ai.github.io/langgraph/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:17.571Z"
+  },
+  "https://modelcontextprotocol.io": {
+    "image": "https://raw.githubusercontent.com/modelcontextprotocol/docs/2eb6171ddbfeefde349dc3b8d5e2b87414c26250/images/og-image.png",
+    "fetchedAt": "2026-12-20T02:02:17.864Z"
+  },
+  "https://neetcode.io": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:18.940Z"
+  },
+  "https://nextjs.org/docs": {
+    "image": "https://nextjs.org/api/og?title=Next.js+Docs&sig=e663e83ea6913286",
+    "fetchedAt": "2026-12-20T02:02:15.922Z"
+  },
+  "https://nextjs.org/docs/app/getting-started/caching": {
+    "image": "https://nextjs.org/api/og?title=Caching&section=Getting+Started&sig=f51eea608a53db46",
+    "fetchedAt": "2026-12-20T02:02:16.088Z"
+  },
+  "https://nextjs.org/docs/app/getting-started/deploying": {
+    "image": "https://nextjs.org/api/og?title=Deploying&section=Getting+Started&sig=f0c90b21bcca291e",
+    "fetchedAt": "2026-12-20T02:02:15.982Z"
+  },
+  "https://nextjs.org/docs/app/getting-started/fetching-data": {
+    "image": "https://nextjs.org/api/og?title=Fetching+Data&section=Getting+Started&sig=ab655977f660cec0",
+    "fetchedAt": "2026-12-20T02:02:15.889Z"
+  },
+  "https://nextjs.org/docs/app/getting-started/layouts-and-pages": {
+    "image": "https://nextjs.org/api/og?title=Layouts+and+Pages&section=Getting+Started&sig=1436c36661c04761",
+    "fetchedAt": "2026-12-20T02:02:15.901Z"
+  },
+  "https://nextjs.org/docs/app/getting-started/metadata-and-og-images": {
+    "image": "https://nextjs.org/api/og?title=Metadata+and+OG+images&section=Getting+Started&sig=9d6bd2ffd00a9aff",
+    "fetchedAt": "2026-12-20T02:02:15.952Z"
+  },
+  "https://nextjs.org/docs/app/getting-started/mutating-data": {
+    "image": "https://nextjs.org/api/og?title=Mutating+Data&section=Getting+Started&sig=73dc129100cdf76d",
+    "fetchedAt": "2026-12-20T02:02:16.806Z"
+  },
+  "https://nextjs.org/docs/app/getting-started/revalidating": {
+    "image": "https://nextjs.org/api/og?title=Revalidating&section=Getting+Started&sig=1373460b0667e0c2",
+    "fetchedAt": "2026-12-20T02:02:16.159Z"
+  },
+  "https://nextjs.org/docs/app/getting-started/route-handlers": {
+    "image": "https://nextjs.org/api/og?title=Route+Handlers&section=Getting+Started&sig=1838c55cb95deaed",
+    "fetchedAt": "2026-12-20T02:02:15.882Z"
+  },
+  "https://nextjs.org/docs/app/getting-started/server-and-client-components": {
+    "image": "https://nextjs.org/api/og?title=Server+and+Client+Components&section=Getting+Started&sig=c18b06cf9af56440",
+    "fetchedAt": "2026-12-20T02:02:15.918Z"
+  },
+  "https://nextjs.org/docs/app/guides/authentication": {
+    "image": "https://nextjs.org/api/og?title=How+to+implement+authentication+in+Next.js&section=Guides&sig=7076d1b47d62ed0f",
+    "fetchedAt": "2026-12-20T02:02:15.977Z"
+  },
+  "https://node.testcontainers.org": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:14.409Z"
+  },
+  "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick": {
+    "image": "https://nodejs.org/en/next-data/og/announcement/Node.js%20%E2%80%94%20Run%20JavaScript%20Everywhere",
+    "fetchedAt": "2026-12-20T02:02:11.172Z"
+  },
+  "https://opentelemetry.io/docs/": {
+    "image": "https://opentelemetry.io/img/social/logo-wordmark-001.png",
+    "fetchedAt": "2026-12-20T02:02:18.283Z"
+  },
+  "https://opentelemetry.io/docs/concepts/": {
+    "image": "https://opentelemetry.io/img/social/logo-wordmark-001.png",
+    "fetchedAt": "2026-12-20T02:02:18.654Z"
+  },
+  "https://opentelemetry.io/docs/specs/semconv/gen-ai/": {
+    "image": "https://opentelemetry.io/img/social/logo-wordmark-001.png",
+    "fetchedAt": "2026-12-20T02:02:17.955Z"
+  },
+  "https://owasp.org/www-project-top-ten/": {
+    "image": "https://owasp.org/media/project-media/projects/e6d528ca-f37c-4785-b7f0-2637f05469b7/hero/1774113493196-shkf8j5jv3.png",
+    "fetchedAt": "2026-12-20T02:02:11.419Z"
+  },
+  "https://playwright.dev": {
+    "image": "https://repository-images.githubusercontent.com/221981891/8c5c6942-c91f-4df1-825f-4cf474056bd7",
+    "fetchedAt": "2026-12-20T02:02:14.136Z"
+  },
+  "https://playwright.dev/docs/intro": {
+    "image": "https://repository-images.githubusercontent.com/221981891/8c5c6942-c91f-4df1-825f-4cf474056bd7",
+    "fetchedAt": "2026-12-20T02:02:14.483Z"
+  },
+  "https://react-hook-form.com": {
+    "image": "https://react-hook-form.com/images/react-hook-form-og.png",
+    "fetchedAt": "2026-12-20T02:02:11.026Z"
+  },
+  "https://react.dev": {
+    "image": "https://react.dev/images/og-home.png",
+    "fetchedAt": "2026-12-20T02:02:10.487Z"
+  },
+  "https://react.dev/learn": {
+    "image": "https://react.dev/images/og/learn.png",
+    "fetchedAt": "2026-12-20T02:02:10.484Z"
+  },
+  "https://react.dev/learn/passing-data-deeply-with-context": {
+    "image": "https://react.dev/images/og/learn-passing-data-deeply-with-context.png",
+    "fetchedAt": "2026-12-20T02:02:10.755Z"
+  },
+  "https://react.dev/reference/react/hooks": {
+    "image": "https://react.dev/images/og/reference-react-hooks.png",
+    "fetchedAt": "2026-12-20T02:02:10.476Z"
+  },
+  "https://react.dev/reference/rules": {
+    "image": "https://react.dev/images/og/reference-rules.png",
+    "fetchedAt": "2026-12-20T02:02:10.833Z"
+  },
+  "https://redis.io/docs/latest/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:12.591Z"
+  },
+  "https://redux-toolkit.js.org": {
+    "image": "https://redux.js.org/img/redux-logo-landscape.png",
+    "fetchedAt": "2026-12-20T02:02:10.915Z"
+  },
+  "https://refactoring.guru/pt-br/design-patterns": {
+    "image": "https://refactoring.guru/pt-br/images/refactoring/social/facebook-share-preview.png?id=dbf9e98269595be86eb668f365be6868",
+    "fetchedAt": "2026-12-20T02:02:19.616Z"
+  },
+  "https://refactoring.guru/pt-br/design-patterns/adapter": {
+    "image": "https://refactoring.guru/pt-br/images/refactoring/social/facebook-share-preview.png?id=dbf9e98269595be86eb668f365be6868",
+    "fetchedAt": "2026-12-20T02:02:19.646Z"
+  },
+  "https://refactoring.guru/pt-br/design-patterns/strategy": {
+    "image": "https://refactoring.guru/pt-br/images/refactoring/social/facebook-share-preview.png?id=dbf9e98269595be86eb668f365be6868",
+    "fetchedAt": "2026-12-20T02:02:19.666Z"
+  },
+  "https://roadmap.sh": {
+    "image": "https://roadmap.sh/img/og-img.png",
+    "fetchedAt": "2026-12-20T02:02:09.881Z"
+  },
+  "https://scrumguides.org": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:19.989Z"
+  },
+  "https://scrumguides.org/scrum-guide.html": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:19.996Z"
+  },
+  "https://skillbuilder.aws": {
+    "image": "https://skillbuilder.aws/images/open-graph/og-home.png",
+    "fetchedAt": "2026-12-20T02:02:15.579Z"
+  },
+  "https://spec.openapis.org/oas/latest.html": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:12.177Z"
+  },
+  "https://sre.google/sre-book/service-level-objectives/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:20.829Z"
+  },
+  "https://supabase.com/docs/guides/database/postgres/row-level-security": {
+    "image": "https://obuldanrptloktxcffvn.supabase.co/functions/v1/og-images?site=docs&type=database&title=Row%20Level%20Security&description=Secure%20your%20data%20using%20Postgres%20Row%20Level%20Security.",
+    "fetchedAt": "2026-12-20T02:02:13.892Z"
+  },
+  "https://tanstack.com/query/latest": {
+    "image": "https://tanstack.com/api/og/query.png?v=2",
+    "fetchedAt": "2026-12-20T02:02:11.846Z"
+  },
+  "https://testing-library.com": {
+    "image": "https://testing-library.com/img/octopus-128x128.png",
+    "fetchedAt": "2026-12-20T02:02:14.432Z"
+  },
+  "https://testing-library.com/docs/react-testing-library/intro/": {
+    "image": "https://testing-library.com/img/octopus-128x128.png",
+    "fetchedAt": "2026-12-20T02:02:14.559Z"
+  },
+  "https://vercel.com/docs": {
+    "image": "https://vercel.com/api/docs-og?title=Vercel%20Documentation&format=docs&sig=85df179d0b07852455720c6d82524fedc99901cd0fd93c3bff92d697681587bf",
+    "fetchedAt": "2026-12-20T02:02:16.050Z"
+  },
+  "https://vitest.dev": {
+    "image": "https://vitest.dev/og.jpg",
+    "fetchedAt": "2026-12-20T02:02:14.839Z"
+  },
+  "https://web.dev/articles/vitals": {
+    "image": "https://web.dev/static/articles/vitals/image/thumbnail.png?hl=pt-br",
+    "fetchedAt": "2026-12-20T02:02:11.780Z"
+  },
+  "https://www.alura.com.br/curso-online-api-rest-fastapi-bancodedados-python-web": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-api-rest-fastapi-bancodedados-python-web.png",
+    "fetchedAt": "2026-12-20T02:02:15.983Z"
+  },
+  "https://www.alura.com.br/curso-online-cloud-realize-deploy-aplicacoes-aws": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-cloud-realize-deploy-aplicacoes-aws.png",
+    "fetchedAt": "2026-12-20T02:02:14.977Z"
+  },
+  "https://www.alura.com.br/curso-online-javascript-nodejs-dominando-filas-pilhas-estrutura-de-dados": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-javascript-nodejs-dominando-filas-pilhas-estrutura-de-dados.png",
+    "fetchedAt": "2026-12-20T02:02:18.723Z"
+  },
+  "https://www.alura.com.br/curso-online-langchain-chatbots-rag": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-langchain-chatbots-rag.png",
+    "fetchedAt": "2026-12-20T02:02:16.570Z"
+  },
+  "https://www.alura.com.br/curso-online-nestjs-api-rest-typescript": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-nestjs-api-rest-typescript.png",
+    "fetchedAt": "2026-12-20T02:02:10.977Z"
+  },
+  "https://www.alura.com.br/curso-online-nodejs-mensageria-arquitetura-orientada-eventos": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-nodejs-mensageria-arquitetura-orientada-eventos.png",
+    "fetchedAt": "2026-12-20T02:02:18.103Z"
+  },
+  "https://www.alura.com.br/curso-online-nodejs-migracao-monolito-para-microsservico": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-nodejs-migracao-monolito-para-microsservico.png",
+    "fetchedAt": "2026-12-20T02:02:18.037Z"
+  },
+  "https://www.alura.com.br/curso-online-padroes-projeto-typescript-api-arquitetura-limpa": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-padroes-projeto-typescript-api-arquitetura-limpa.png",
+    "fetchedAt": "2026-12-20T02:02:19.445Z"
+  },
+  "https://www.alura.com.br/curso-online-protocolos-agentes-inteligentes": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-protocolos-agentes-inteligentes.png",
+    "fetchedAt": "2026-12-20T02:02:17.383Z"
+  },
+  "https://www.alura.com.br/curso-online-react-19-jsx-componentes-form-action-usestate": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-react-19-jsx-componentes-form-action-usestate.png",
+    "fetchedAt": "2026-12-20T02:02:10.769Z"
+  },
+  "https://www.alura.com.br/curso-online-react-explorando-estrategias-renderizacao-next-js": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-react-explorando-estrategias-renderizacao-next-js.png",
+    "fetchedAt": "2026-12-20T02:02:15.594Z"
+  },
+  "https://www.alura.com.br/curso-online-react-primeiros-testes-jest-testing-library": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-react-primeiros-testes-jest-testing-library.png",
+    "fetchedAt": "2026-12-20T02:02:13.820Z"
+  },
+  "https://www.alura.com.br/curso-online-scripting-crie-pipelines-github-actions-deploy-aws": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-scripting-crie-pipelines-github-actions-deploy-aws.png",
+    "fetchedAt": "2026-12-20T02:02:14.495Z"
+  },
+  "https://www.alura.com.br/curso-online-typescript-construcao-api-tipagem-segura": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-typescript-construcao-api-tipagem-segura.png",
+    "fetchedAt": "2026-12-20T02:02:10.219Z"
+  },
+  "https://www.alura.com.br/formacao-aws-certified-cloud-practitioner": {
+    "image": "https://www.alura.com.br/assets/api/formacoes/share/formacao-aws-certified-cloud-practitioner.jpg",
+    "fetchedAt": "2026-12-20T02:02:14.939Z"
+  },
+  "https://www.alura.com.br/formacao-postgresql": {
+    "image": "https://www.alura.com.br/assets/api/formacoes/share/formacao-postgresql.jpg",
+    "fetchedAt": "2026-12-20T02:02:11.948Z"
+  },
+  "https://www.conventionalcommits.org/en/v1.0.0/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:10.422Z"
+  },
+  "https://www.deeplearning.ai/short-courses/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:17.455Z"
+  },
+  "https://www.efset.org": {
+    "image": "https://a.storyblok.com/f/79503/2856x1440/42a2bda166/ef-set-certificate.jpg",
+    "fetchedAt": "2026-12-20T02:02:19.964Z"
+  },
+  "https://www.gnu.org/software/bash/manual/": {
+    "image": null,
+    "fetchedAt": "2026-12-21T00:44:08.050Z"
+  },
+  "https://www.mongodb.com/docs/": {
+    "image": "https://www.mongodb.com/pt-br/docs/assets/meta_generic.png",
+    "fetchedAt": "2026-12-20T02:02:15.155Z"
+  },
+  "https://www.npmjs.com/package/supertest": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:14.342Z"
+  },
+  "https://www.postgresql.org/docs/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:13.980Z"
+  },
+  "https://www.postgresql.org/docs/current/ddl.html": {
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "fetchedAt": "2026-12-20T02:02:13.752Z"
+  },
+  "https://www.postgresql.org/docs/current/explicit-locking.html": {
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "fetchedAt": "2026-12-20T02:02:13.751Z"
+  },
+  "https://www.postgresql.org/docs/current/high-availability.html": {
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "fetchedAt": "2026-12-20T02:02:19.423Z"
+  },
+  "https://www.postgresql.org/docs/current/indexes.html": {
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "fetchedAt": "2026-12-20T02:02:13.754Z"
+  },
+  "https://www.postgresql.org/docs/current/queries-with.html": {
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "fetchedAt": "2026-12-20T02:02:13.753Z"
+  },
+  "https://www.postgresql.org/docs/current/textsearch.html": {
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "fetchedAt": "2026-12-20T02:02:17.323Z"
+  },
+  "https://www.postgresql.org/docs/current/transaction-iso.html": {
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "fetchedAt": "2026-12-20T02:02:13.984Z"
+  },
+  "https://www.postgresql.org/docs/current/tutorial-window.html": {
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "fetchedAt": "2026-12-20T02:02:13.984Z"
+  },
+  "https://www.postgresql.org/docs/current/using-explain.html": {
+    "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
+    "fetchedAt": "2026-12-20T02:02:13.979Z"
+  },
+  "https://www.prisma.io/docs": {
+    "image": "https://www.prisma.io/docs/og/image.png",
+    "fetchedAt": "2026-12-20T02:02:12.135Z"
+  },
+  "https://www.rabbitmq.com/docs": {
+    "image": "https://www.rabbitmq.com/img/rabbitmq-social-media-card.svg",
+    "fetchedAt": "2026-12-20T02:02:18.217Z"
+  },
+  "https://www.rfc-editor.org/rfc/rfc7519": {
+    "image": "https://www.rfc-editor.org/api/v1/meta-thumbnail/rfc7519.png",
+    "fetchedAt": "2026-12-20T02:02:11.834Z"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9110": {
+    "image": "https://www.rfc-editor.org/api/v1/meta-thumbnail/rfc9110.png",
+    "fetchedAt": "2026-12-20T02:02:11.308Z"
+  },
+  "https://www.typescriptlang.org/docs/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:09.876Z"
+  },
+  "https://www.typescriptlang.org/docs/handbook/2/generics.html": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:10.002Z"
+  },
+  "https://www.typescriptlang.org/docs/handbook/2/narrowing.html": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:10.029Z"
+  },
+  "https://www.w3.org/WAI/standards-guidelines/wcag/": {
+    "image": null,
+    "fetchedAt": "2026-12-20T02:02:11.015Z"
+  },
+  "https://zod.dev": {
+    "image": "https://zod.dev/og.png?title=Intro&description=Introduction%20to%20Zod%20-%20TypeScript-first%20schema%20validation%20library%20with%20static%20type%20inference&path=zod.dev",
+    "fetchedAt": "2026-12-20T02:02:10.311Z"
+  }
+}

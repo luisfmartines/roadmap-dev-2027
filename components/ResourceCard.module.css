@@ -39,7 +39,9 @@
 }
 
 .thumb {
+  position: relative;
   display: grid;
+  overflow: hidden;
   flex: none;
   place-items: center;
   width: 80px;
@@ -49,9 +51,21 @@
   border-radius: 4px;
 }
 
-.thumb img {
+.favicon {
   width: 24px;
   height: 24px;
+}
+
+/* Prévia (og:image) por cima do favicon: entra com fade ao carregar. A
+   transição curta some sozinha com prefers-reduced-motion (globals.css). */
+.preview {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.thumb[data-loaded='true'] .preview {
+  opacity: 1;
 }
 
 .text {

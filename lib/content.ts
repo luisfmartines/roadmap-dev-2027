@@ -5,13 +5,16 @@ import {
   aluraTotalHours as rawAluraTotalHours,
 } from '@/content/alura';
 import { certifications as rawCertifications } from '@/content/certifications';
+import rawOgCache from '@/content/og-cache.json';
 import { parts as rawParts } from '@/content/parts';
 import { quarters as rawQuarters } from '@/content/quarters';
 import { site as rawSite } from '@/content/site';
 import { resourcesByUrl } from './alura';
+import { withOgImages } from './og';
 import {
   aluraCatalogSchema,
   certificationSchema,
+  ogCacheSchema,
   partsSchema,
   quarterSchema,
   siteSchema,
@@ -34,7 +37,12 @@ function load<T extends z.ZodType>(
 }
 
 export const site = load('content/site.ts', siteSchema, rawSite);
-export const parts = load('content/parts.ts', partsSchema, rawParts);
+// Imagens de prévia geradas por scripts/fetch-og.ts (roda no prebuild).
+export const ogCache = load('content/og-cache.json', ogCacheSchema, rawOgCache);
+export const parts = withOgImages(
+  load('content/parts.ts', partsSchema, rawParts),
+  ogCache,
+);
 // Carreiras, itens e total de horas validados juntos: as regras cruzadas
 // (carreira citada existe, contagem por carreira, soma das horas) dependem
 // das três coisas.

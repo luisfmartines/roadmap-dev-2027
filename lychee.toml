@@ -1,0 +1,24 @@
+# Checagem de links de content/*.ts com o lychee (npm run links).
+# Referência: https://lychee.cli.rs/guides/config/
+
+# 403 e 429: sites que bloqueiam robôs ou limitam requisições, mas existem.
+accept = ["200", "403", "429"]
+
+# Tempo máximo por site, da conexão ao fim da resposta (segundos).
+timeout = 20
+max_retries = 2
+retry_wait_time = 2
+max_redirects = 10
+max_concurrency = 8
+
+user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+
+# localhost e endereços de loopback nunca são checados.
+exclude_loopback = true
+exclude = [
+  '^https?://localhost',
+  '^https?://127\.0\.0\.1',
+]
+
+include_mail = false
+no_progress = true

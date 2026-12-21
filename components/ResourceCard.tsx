@@ -2,13 +2,23 @@ import type { Resource } from '@/lib/schema';
 import { faviconUrl } from '@/lib/resources';
 import { DocumentIcon, PlayIcon } from './icons';
 import styles from './ResourceCard.module.css';
+import { ResourceThumb } from './ResourceThumb';
 
 type Props = Resource & {
+  /** og:image juntada por lib/content.ts a partir de content/og-cache.json. */
+  image?: string | null;
   /** Avisado a leitores de tela depois do nome do link. */
   newTabLabel: string;
 };
 
-export function ResourceCard({ label, url, kind, price, newTabLabel }: Props) {
+export function ResourceCard({
+  label,
+  url,
+  kind,
+  price,
+  image = null,
+  newTabLabel,
+}: Props) {
   const KindIcon = kind === 'video' ? PlayIcon : DocumentIcon;
 
   return (
@@ -19,20 +29,7 @@ export function ResourceCard({ label, url, kind, price, newTabLabel }: Props) {
       target="_blank"
       rel="noopener noreferrer"
     >
-      <span className={styles.thumb}>
-        {/* Miniatura provisória: favicon de 64px de outro domínio, sem
-            ganho em passar pelo otimizador do next/image. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={faviconUrl(url)}
-          alt=""
-          width={24}
-          height={24}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-        />
-      </span>
+      <ResourceThumb image={image} favicon={faviconUrl(url)} />
       <span className={styles.text}>
         <span className={styles.label}>
           {label}
