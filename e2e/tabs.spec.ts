@@ -154,7 +154,7 @@ for (const start of ['/trimestres', '/']) {
     await expect(card).toBeInViewport();
     // É o primeiro tópico da parte 05 e o único aberto na página visível.
     await expect(
-      page.locator('section[aria-labelledby="parte-05"] article').first(),
+      page.locator('section[aria-labelledby="no-parte-05"] article').first(),
     ).toHaveAttribute('id', `topico-${topicId}`);
     await expect(
       page.locator('article button[aria-expanded="true"]:visible'),

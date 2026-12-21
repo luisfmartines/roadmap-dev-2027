@@ -51,30 +51,56 @@ export const siteSchema = z.strictObject({
   /** Página "Estude na Alura". */
   alura: z.strictObject({
     lead: text,
-    /** Bloco "Sua carreira", logo abaixo do lead. */
-    carreira: z.strictObject({
+    /** Topo: totais, progresso geral e o botão "Próximo curso". */
+    topo: z.strictObject({
+      /** Ex.: "92 itens · 878h". */
+      totais: template('itens', 'horas'),
+      progresso: template('feitos', 'total'),
+      /** aria-label da barra do progresso geral. */
+      barra: text,
+      proximo: text,
+      /** Linha abaixo do botão com o item da vez, ex.: "1. Linux". */
+      item: template('ordem', 'curso'),
+      /** No lugar do botão quando todos os itens estão feitos. */
+      tudoFeito: text,
+    }),
+    /** Bloco "Carreiras de origem". */
+    carreiras: z.strictObject({
       titulo: text,
       /** Rótulo acima do nome da carreira principal. */
       principal: text,
-      complementares: text,
-      /** Texto do link para a carreira principal. */
-      abrir: text,
+      progresso: template('feitos', 'total'),
+      /** aria-label da barra de uma carreira. */
+      barra: template('carreira'),
+    }),
+    /** Seções por parte. */
+    secoes: z.strictObject({
+      /** Resumo no botão da seção, ex.: "2 de 6 feitos · 56h". */
+      resumo: template('feitos', 'total', 'horas'),
+      grupos: z.strictObject({
+        jr: text,
+        pleno: text,
+        senior: text,
+        avulsos: text,
+      }),
     }),
     cursos: z.strictObject({
-      /** Cabeçalhos da tabela; no celular, rótulos dentro do cartão. */
-      curso: text,
-      carga: text,
-      status: text,
-      /** Célula de carga quando o curso não informa. */
+      /** Ex.: "12h". */
+      horas: template('horas'),
+      /** Carga quando o item não informa. */
       semCarga: text,
-      /** Parte sem curso na Alura. */
-      semCursos: text,
-      /** aria-label do seletor de status de um curso. */
+      /** Lido antes do número de ordem, para leitores de tela. */
+      rotuloOrdem: text,
+      /** aria-label do seletor de status de um item. */
       rotuloStatus: template('curso'),
-      /** Selo de carreira de origem e nível, ex.: "Back-End Node.js · N2". */
+      /** Selo de carreira e nível, ex.: "Node · N2". */
       selo: template('carreira', 'nivel'),
-      /** Nome da coluna do selo para leitores de tela, antes do texto. */
+      /** Selo dos itens avulsos. */
+      avulso: text,
+      /** Lido antes dos selos, para leitores de tela. */
       rotuloSelo: text,
+      /** Nome da carreira (como em content/alura.ts) → nome curto do selo. */
+      siglas: z.record(text, text),
       opcoes: z.strictObject({ todo: text, doing: text, done: text }),
     }),
     /** Bloco "O que a Alura não cobre", abaixo das seções por parte. */
@@ -128,6 +154,15 @@ export const siteSchema = z.strictObject({
     entregavel: text,
     /** Lido após o nome de um link externo, para leitores de tela. */
     novaAba: text,
+    /** Resumo da Alura no nó da parte, no roadmap. */
+    alura: z.strictObject({
+      /** Ex.: "6 cursos da Alura · 56h". */
+      resumo: template('cursos', 'horas'),
+      /** Link para a seção da parte em /alura. */
+      ver: text,
+      /** Completa o link para leitores de tela, ex.: "da parte 03". */
+      verParte: template('parte'),
+    }),
     niveis: z.strictObject({
       jr: levelLabel,
       pleno: levelLabel,
@@ -251,25 +286,46 @@ export const partsSchema = z.array(partSchema).superRefine((parts, ctx) => {
   });
 });
 
-/** Nível dentro da carreira da Alura; "—" para cursos avulsos. */
+/** Nível dentro da carreira da Alura; "—" para itens avulsos. */
 const careerLevel = z.enum(['Base', 'N1', 'N2', 'N3', '—']);
+
+/** Valor de `careers` dos itens que não vêm de nenhuma carreira. */
+export const AVULSO = 'Avulso';
 
 export const aluraCourseSchema = z
   .strictObject({
-    id: slug,
+    /** Posição na ordem de estudo, de 1 a N, sem buracos. */
+    order: z.int().min(1),
     partNumber,
+    /**
+     * Chave em progress.courses. Vem do endereço da Alura e mantém as
+     * maiúsculas dele (ex.: "banco-dados-aws-rds-dynamodB").
+     */
+    id: z
+      .string()
+      .regex(/^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$/, 'id de curso inválido'),
     name: text,
-    hours: text.optional(),
-    url: httpsUrl,
-    /** Carreira de origem do curso, ou "Avulso". */
-    career: text,
+    /** Carga horária; null quando a Alura não informa (trilhas). */
+    hours: z.number().positive().nullable(),
+    /** Carreira(s) de origem, pelo nome, ou ["Avulso"]. */
+    careers: z
+      .array(text)
+      .min(1)
+      .refine((names) => new Set(names).size === names.length, {
+        message: 'carreira repetida',
+      }),
     careerLevel,
+    seniority: level,
+    checkpoint: z.boolean(),
+    url: httpsUrl,
   })
   .refine(
-    ({ career, careerLevel }) =>
-      (career === 'Avulso') === (careerLevel === '—'),
+    ({ careers, careerLevel }) =>
+      careers.includes(AVULSO)
+        ? careers.length === 1 && careerLevel === '—'
+        : careerLevel !== '—',
     {
-      message: 'use nível "—" só (e sempre) em curso avulso',
+      message: 'use ["Avulso"] com nível "—", e "—" só em item avulso',
       path: ['careerLevel'],
     },
   );
@@ -279,10 +335,12 @@ export const aluraCareerSchema = z.strictObject({
   name: text,
   url: httpsUrl,
   role: z.enum(['principal', 'complementar']),
+  /** Quantos itens de aluraCourses vêm desta carreira. */
+  courses: z.int().min(1),
   note: text,
 });
 
-/** Carreiras sem slug repetido e com exatamente uma principal. */
+/** Carreiras sem slug nem nome repetido e com exatamente uma principal. */
 export const aluraCareersSchema = z
   .array(aluraCareerSchema)
   .refine(
@@ -290,11 +348,15 @@ export const aluraCareersSchema = z
     'slug de carreira repetido',
   )
   .refine(
+    (careers) => new Set(careers.map((c) => c.name)).size === careers.length,
+    'nome de carreira repetido',
+  )
+  .refine(
     (careers) => careers.filter((c) => c.role === 'principal').length === 1,
     'use exatamente uma carreira principal',
   );
 
-/** Cursos sem id nem URL repetidos. */
+/** Itens sem id nem URL repetidos, com order 1…N e as partes em sequência. */
 export const aluraCoursesSchema = z
   .array(aluraCourseSchema)
   .refine(
@@ -304,7 +366,74 @@ export const aluraCoursesSchema = z
   .refine(
     (courses) => new Set(courses.map((c) => c.url)).size === courses.length,
     'URL de curso repetida',
-  );
+  )
+  .superRefine((courses, ctx) => {
+    courses.forEach((course, index) => {
+      if (course.order !== index + 1) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `esperado order ${index + 1}`,
+          path: [index, 'order'],
+        });
+      }
+      const previous = courses[index - 1];
+      if (previous && previous.partNumber > course.partNumber) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `parte ${course.partNumber} depois da ${previous.partNumber}`,
+          path: [index, 'partNumber'],
+        });
+      }
+    });
+  });
+
+/**
+ * content/alura.ts inteiro: as carreiras citadas nos itens existem, cada
+ * carreira tem em `courses` o número de itens que vêm dela (um item de duas
+ * carreiras conta para as duas) e o total de horas bate com a soma.
+ */
+export const aluraCatalogSchema = z
+  .strictObject({
+    careers: aluraCareersSchema,
+    courses: aluraCoursesSchema,
+    totalHours: z.number().min(0),
+  })
+  .superRefine(({ careers, courses, totalHours }, ctx) => {
+    const names = new Set(careers.map((career) => career.name));
+    courses.forEach((course, index) => {
+      course.careers.forEach((name, position) => {
+        if (name !== AVULSO && !names.has(name)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `carreira inexistente: ${name}`,
+            path: ['courses', index, 'careers', position],
+          });
+        }
+      });
+    });
+
+    careers.forEach((career, index) => {
+      const count = courses.filter((c) =>
+        c.careers.includes(career.name),
+      ).length;
+      if (count !== career.courses) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `${career.name}: courses = ${career.courses}, mas há ${count} itens`,
+          path: ['careers', index, 'courses'],
+        });
+      }
+    });
+
+    const sum = courses.reduce((total, c) => total + (c.hours ?? 0), 0);
+    if (sum !== totalHours) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `total de horas ${totalHours}, mas a soma dá ${sum}`,
+        path: ['totalHours'],
+      });
+    }
+  });
 
 export const certificationSchema = z.strictObject({
   name: text,
@@ -341,5 +470,6 @@ export type Project = z.infer<typeof projectSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type AluraCourse = z.infer<typeof aluraCourseSchema>;
 export type AluraCareer = z.infer<typeof aluraCareerSchema>;
+export type AluraCatalog = z.infer<typeof aluraCatalogSchema>;
 export type Certification = z.infer<typeof certificationSchema>;
 export type Quarter = z.infer<typeof quarterSchema>;

@@ -1,0 +1,86 @@
+import { expect, test, type Page } from '@playwright/test';
+
+test.use({ viewport: { width: 1280, height: 900 } });
+
+const nextButton = (page: Page) => page.getByTestId('next-course');
+const careerBar = (page: Page, slug: string) =>
+  page.getByTestId(`career-${slug}`).getByRole('progressbar');
+const sectionToggle = (page: Page, part: string) =>
+  page.locator(`#parte-${part}-titulo`);
+
+test('marcar um curso como Feito atualiza a barra da carreira e o "Próximo curso"', async ({
+  page,
+}) => {
+  await page.goto('/alura');
+  await expect(page.getByText('92 itens · 878h')).toBeVisible();
+
+  // Só a seção do próximo item (parte 00) abre sozinha.
+  await expect(sectionToggle(page, '00')).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await expect(sectionToggle(page, '01')).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+
+  const first = page.getByRole('group', {
+    name: 'Status de Sistema Operacional Linux: fundamentos e administração prática',
+  });
+  await expect(nextButton(page)).toContainText('1. Sistema Operacional Linux');
+  await expect(careerBar(page, 'devops-engineering')).toHaveAttribute(
+    'aria-valuenow',
+    '0',
+  );
+
+  await first.getByRole('button', { name: 'Feito' }).click();
+
+  await expect(careerBar(page, 'devops-engineering')).toHaveAttribute(
+    'aria-valuenow',
+    '1',
+  );
+  await expect(page.getByTestId('career-devops-engineering')).toContainText(
+    '1 de 9 cursos',
+  );
+  await expect(page.getByTestId('alura-progress')).toHaveText('1 de 92 feitos');
+  await expect(nextButton(page)).toContainText('2. Engenharia de software');
+  await expect(sectionToggle(page, '00')).toContainText('1 de 6 feitos · 56h');
+
+  // O botão leva ao item seguinte e o foca.
+  await nextButton(page).click();
+  const row = page.locator(
+    '#curso-engenharia-software-ia-no-fluxo-real-de-desenvolvimento',
+  );
+  await expect(row).toHaveAttribute('data-next');
+  await expect(row.getByRole('link')).toBeFocused();
+  await expect(row).toBeInViewport();
+
+  // Persiste após recarregar.
+  await page.reload();
+  await expect(careerBar(page, 'devops-engineering')).toHaveAttribute(
+    'aria-valuenow',
+    '1',
+  );
+  await expect(nextButton(page)).toContainText('2. Engenharia de software');
+});
+
+test('"Ver cursos" no nó da parte abre a seção da parte em /alura', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('#no-parte-03').click();
+  const alura = page
+    .locator('section[aria-labelledby="no-parte-03"]')
+    .getByTestId('part-alura');
+  await expect(alura).toContainText('7 cursos da Alura · 42h');
+
+  await alura.getByRole('link', { name: 'Ver cursos da parte 03' }).click();
+  await expect(page).toHaveURL(/\/alura#parte-03$/);
+  await expect(sectionToggle(page, '03')).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  // O id é único mesmo com a rota anterior guardada (escondida) no DOM.
+  await expect(page.locator('#parte-03')).toHaveCount(1);
+  await expect(page.locator('#parte-03')).toBeInViewport();
+});

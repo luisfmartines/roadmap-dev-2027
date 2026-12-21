@@ -8,6 +8,7 @@ import {
   useProgress,
   type Progress,
 } from '@/lib/progress';
+import { aluraPartId, type PartAluraSummary } from '@/lib/alura';
 import type { Labels, Part, Topic } from '@/lib/schema';
 import { ConnectorsContext, useConnectors } from '@/lib/useConnectors';
 import { useRevealOnce } from '@/lib/useRevealOnce';
@@ -22,6 +23,8 @@ type Props = {
   /** Tópico aberto nesta parte: sua curva ganha a cor da parte. */
   openTopicId?: string;
   onToggleTopic?: (topicId: string) => void;
+  /** Cursos da Alura desta parte; sem eles, o nó não mostra o link. */
+  alura?: PartAluraSummary;
 };
 
 type TopicRef = ReturnType<typeof useConnectors>['topicRef'];
@@ -84,6 +87,7 @@ export function PartSection({
   labels,
   openTopicId,
   onToggleTopic,
+  alura,
 }: Props) {
   const { paths, containerRef, nodeRef, projectRef, topicRef, animateFor } =
     useConnectors<HTMLElement, HTMLButtonElement, HTMLDivElement>();
@@ -114,7 +118,7 @@ export function PartSection({
       <section
         ref={sectionRef}
         className={styles.section}
-        aria-labelledby={`parte-${part.number}`}
+        aria-labelledby={`no-parte-${part.number}`}
         data-revealed={revealed || undefined}
         onAnimationEnd={onAnimationEnd}
       >
@@ -143,7 +147,9 @@ export function PartSection({
           <div className={`${styles.node} ${styles.reveal}`} style={stagger(0)}>
             <PartNode
               ref={nodeRef}
-              id={`parte-${part.number}`}
+              // "no-": o id "parte-NN" é das seções de /alura, e o Next mantém
+              // a rota anterior no DOM (escondida) ao navegar entre abas.
+              id={`no-parte-${part.number}`}
               number={part.number}
               title={part.title}
               tone={part.tone}
@@ -151,6 +157,21 @@ export function PartSection({
               count={partCount(part, progress)}
               ready={ready}
               completeLabel={labels.progresso.parteConcluida}
+              alura={
+                alura
+                  ? {
+                      summary: fillTemplate(labels.alura.resumo, {
+                        cursos: alura.courses,
+                        horas: alura.hours,
+                      }),
+                      href: `/alura#${aluraPartId(part.number)}`,
+                      linkLabel: labels.alura.ver,
+                      linkDetail: fillTemplate(labels.alura.verParte, {
+                        parte: part.number,
+                      }),
+                    }
+                  : undefined
+              }
             />
           </div>
           <TopicColumn
