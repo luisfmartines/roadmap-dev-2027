@@ -2,25 +2,74 @@
 
 [![CI](https://github.com/luisfmartines/roadmap-dev-2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/luisfmartines/roadmap-dev-2027/actions/workflows/ci.yml)
 
-Roadmap de estudos fullstack com TypeScript, do júnior ao pleno, em uma página interativa. São 14 partes, cada uma com tópicos por nível, recursos e um projeto prático.
+Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site interativo. São 14 partes, 106 tópicos e 14 projetos práticos, com o progresso salvo no navegador.
+
+**[Abrir o site](https://roadmap-dev-2027.vercel.app)** · [Funcionalidades](#funcionalidades) · [Decisões técnicas](#decisões-técnicas) · [Qualidade](#qualidade) · [Como rodar](#como-rodar)
 
 ![Abrindo e fechando tópicos no roadmap: os cartões expandem e as curvas acompanham](docs/screens/etapa-4.gif)
 
-O site tem três páginas:
+## Em resumo
 
-- **Roadmap** (`/`): as partes ligadas por curvas, com 106 tópicos que abrem no lugar. Dá para marcar o que já foi feito e destacar um nível.
-- **Estude na Alura** (`/alura`): os cursos da Alura na ordem de estudo, com carga horária, status e certificações.
-- **Trimestres 2027** (`/trimestres`): o plano do ano, com foco, entregável e progresso de cada trimestre.
+- **O que é:** um site em Next.js 16 e React 19, com TypeScript estrito, publicado na Vercel. Não tem login nem banco de dados.
+- **Interface feita à mão:** animações, curvas SVG, painel arrastável e ícones são próprios. As únicas dependências de produção são Next.js, React e Zod.
+- **Acessibilidade testada:** as três páginas passam pelo axe (WCAG 2.2 AA) nos temas claro e escuro, e a navegação por teclado tem testes.
+- **Testes:** 210 de unidade e componente e 62 cenários no navegador, todos rodando no CI a cada pull request.
 
-O progresso e o tema ficam salvos no navegador. Não há login nem banco de dados.
+## Funcionalidades
+
+### Roadmap
+
+[Abrir a página](https://roadmap-dev-2027.vercel.app/)
+
+- As 14 partes vão da base de engenharia a agentes de IA e arquitetura distribuída. Curvas ligam cada parte aos seus tópicos e ao projeto.
+- Cada tópico abre no lugar, com resumo, tags e links de estudo com imagem de prévia.
+- Cada projeto prático traz requisitos, stack e entregável.
+- Tópicos e projetos podem ser marcados como feitos. O topo mostra o total e o progresso por nível.
+- O filtro destaca os tópicos de nível júnior, pleno ou sênior sem mudar nada de lugar.
+- O tópico aberto vai para a URL, então dá para compartilhar o link direto: [`/?topic=02-nestjs`](https://roadmap-dev-2027.vercel.app/?topic=02-nestjs).
+
+### Estude na Alura
+
+[Abrir a página](https://roadmap-dev-2027.vercel.app/alura)
+
+![Página Estude na Alura, com o progresso geral, o botão Próximo curso e as carreiras de origem](docs/screens/etapa-6-alura.png)
+
+- São 92 itens da Alura em ordem de estudo, somando 878 horas, separados por parte e nível.
+- Cada item pode estar a fazer, em andamento ou feito.
+- O botão "Próximo curso" leva ao primeiro item ainda não concluído.
+- Há barras de progresso por carreira, complementos gratuitos e uma tabela de certificações com preço e prioridade.
+
+### Trimestres 2027
+
+[Abrir a página](https://roadmap-dev-2027.vercel.app/trimestres)
+
+- Uma linha do tempo mostra foco, cursos, entregável e marcos de cada trimestre, com o atual em destaque.
+- O progresso de cada trimestre é calculado a partir do que foi marcado no roadmap.
+- Os atalhos das partes levam ao ponto certo do roadmap.
+
+### No celular e no tema escuro
+
+<p>
+  <img src="docs/screens/etapa-9-mobile-claro.png" alt="Roadmap no celular, tema claro" width="280">
+  <img src="docs/screens/etapa-9-mobile-escuro.png" alt="Roadmap no celular, tema escuro" width="280">
+</p>
+
+- Em telas pequenas, o tópico abre em um painel que sobe da parte de baixo e fecha ao ser arrastado. No desktop, "Ver detalhes" abre um painel lateral.
+- O tema segue o sistema na primeira visita e depois respeita a escolha salva.
+- O site funciona pelo teclado e reduz as animações para quem pede isso no sistema.
 
 ## Stack
 
-- [Next.js](https://nextjs.org) 16 (App Router) e React 19
-- TypeScript estrito
-- CSS Modules e variáveis CSS
-- [Zod](https://zod.dev) para validar o conteúdo
-- Vitest e Testing Library nos testes de unidade; Playwright e axe nos e2e
+| Área      | Tecnologia                                               |
+| --------- | -------------------------------------------------------- |
+| Framework | [Next.js](https://nextjs.org) 16 (App Router) e React 19 |
+| Linguagem | TypeScript estrito                                       |
+| Estilos   | CSS Modules e variáveis CSS                              |
+| Dados     | Arquivos TypeScript validados com [Zod](https://zod.dev) |
+| Testes    | Vitest, Testing Library, Playwright e axe                |
+| Entrega   | GitHub Actions no CI e Vercel na publicação              |
+
+## Decisões técnicas
 
 ### Por que CSS puro, sem biblioteca de animação
 
@@ -29,8 +78,6 @@ As animações daqui são transições entre dois estados: aberto e fechado, cla
 Durações e curvas de movimento são variáveis em [`app/globals.css`](app/globals.css) (`--dur-*`, `--ease-out`, `--ease-spring`). Isso mantém o ritmo igual em todo o site e permite atender `prefers-reduced-motion` em um só lugar.
 
 O JavaScript entra só onde o CSS não alcança, como nas curvas do roadmap e no gesto de arrastar o painel no celular.
-
-## Decisões técnicas
 
 ### Acordeão com `grid-template-rows`
 
@@ -58,6 +105,26 @@ Os dados salvos passam pelo Zod: um campo corrompido volta ao padrão sem apagar
 Os recursos mostram a imagem de prévia (`og:image`) do site de destino. Buscá-la no navegador esbarraria em CORS e deixaria a página lenta. Por isso [`scripts/fetch-og.ts`](scripts/fetch-og.ts) roda antes do build e grava as URLs em `content/og-cache.json`, que vai para o repositório.
 
 Só são buscadas as entradas novas ou com mais de 30 dias. Uma falha de rede vira aviso e não derruba o build; sem imagem, o cartão mostra o favicon.
+
+### Tema sem flash
+
+Se o tema fosse aplicado só depois de o React carregar, quem usa o escuro veria a página clara por um instante. Um script curto no `<head>`, em [`lib/theme.ts`](lib/theme.ts), define o tema antes da primeira pintura. Um teste e2e bloqueia o JavaScript do Next.js e confere que a página já nasce escura.
+
+### Painel com `<dialog>` nativo
+
+O [`SidePanel`](components/SidePanel.tsx) usa `showModal()`, que deixa o resto da página inerte sem biblioteca de modal. O foco fica preso no painel e volta ao cartão de origem quando ele fecha. A regra que decide se o arraste fecha o painel é uma função pura, em [`lib/sheetDrag.ts`](lib/sheetDrag.ts).
+
+## Qualidade
+
+O CI roda lint, tipos, testes, build e e2e em cada push e pull request na `main`. Além dos fluxos principais, os testes verificam:
+
+- **Acessibilidade:** nenhuma violação do axe nas três páginas, nos dois temas, e contraste das cores conferido a partir dos tokens do CSS.
+- **Estabilidade do layout:** deslocamento acumulado (CLS) abaixo de 0,05 no celular, com a página rolada até o fim.
+- **Situações difíceis:** `localStorage` bloqueado ou corrompido, JavaScript desligado e movimento reduzido.
+- **SEO:** metadados, sitemap, robots e imagem de compartilhamento.
+- **Conteúdo:** o Zod valida todos os dados, e um erro de preenchimento derruba o build.
+
+Outro workflow procura links quebrados toda segunda-feira e nos PRs que mexem em `content/`; nos PRs, ele só avisa.
 
 ## Como rodar
 
@@ -97,8 +164,6 @@ Fora da Vercel, defina `NEXT_PUBLIC_SITE_URL` no build com o endereço público 
 | `npm run og`        | Atualiza só as imagens de prévia (`-- --force` refaz todas)                                                |
 | `npm run links`     | Procura links quebrados no conteúdo; precisa do [lychee](https://lychee.cli.rs/installation/) ou do Docker |
 | `npm run format`    | Prettier                                                                                                   |
-
-O CI roda lint, tipos, testes, build e e2e em cada push e pull request na `main`. Outro workflow checa os links toda segunda-feira e nos PRs que mexem em `content/`; nos PRs, ele só avisa.
 
 ## Estrutura de pastas
 
