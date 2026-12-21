@@ -168,6 +168,18 @@ export const resourceSchema = z.strictObject({
   price: text.optional(),
 });
 
+/**
+ * content/og-cache.json, gerado por scripts/fetch-og.ts: URL do recurso →
+ * imagem de prévia (null quando a página não tem ou a busca falhou).
+ */
+export const ogCacheSchema = z.record(
+  httpsUrl,
+  z.strictObject({
+    image: httpsUrl.nullable(),
+    fetchedAt: z.iso.datetime(),
+  }),
+);
+
 export const topicSchema = z.strictObject({
   id: z.string().regex(/^\d{2}(-[a-z0-9]+)+$/, 'use o formato "02-nestjs"'),
   code: z.string().regex(/^\d{2}\.[1-8]$/, 'use o formato "02.3"'),
@@ -336,6 +348,7 @@ export type AluraLabels = Site['alura'];
 export type QuarterLabels = Site['trimestres'];
 export type Tone = z.infer<typeof tone>;
 export type Resource = z.infer<typeof resourceSchema>;
+export type OgCache = z.infer<typeof ogCacheSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Part = z.infer<typeof partSchema>;
