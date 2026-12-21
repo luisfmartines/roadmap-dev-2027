@@ -333,6 +333,7 @@ function PartCourses({
                     course={course}
                     status={statuses[course.id] ?? 'todo'}
                     isNext={course.id === nextId}
+                    visible={open}
                     labels={labels.cursos}
                     newTabLabel={newTabLabel}
                   />
@@ -350,12 +351,14 @@ function CourseRow({
   course,
   status,
   isNext,
+  visible,
   labels,
   newTabLabel,
 }: {
   course: AluraCourse;
   status: CourseStatuses[string];
   isNext: boolean;
+  visible: boolean;
   labels: Labels['cursos'];
   newTabLabel: string;
 }) {
@@ -414,6 +417,7 @@ function CourseRow({
           onChange={(value) => progressStore.setCourse(course.id, value)}
           label={fillTemplate(labels.rotuloStatus, { curso: course.name })}
           options={labels.opcoes}
+          visible={visible}
         />
       </div>
     </li>

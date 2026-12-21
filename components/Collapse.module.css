@@ -19,3 +19,12 @@
   min-height: 0;
   overflow: hidden;
 }
+
+/* Fechado, o navegador não calcula nem pinta o conteúdo: são centenas de
+   linhas escondidas no roadmap e na Alura. A transição existe só na ida para
+   fechado, para o conteúdo ficar até a animação acabar; ao abrir, ele precisa
+   estar pronto na hora para receber o foco. */
+.collapse:not([data-open]) > .inner {
+  content-visibility: hidden;
+  transition: content-visibility var(--dur-expand) allow-discrete;
+}

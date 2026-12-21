@@ -19,10 +19,14 @@ type Pill = { x: number; width: number };
  * ele muda. Devolve o ref do container (position: relative), o estilo da
  * pílula (null antes de medir) e `ready`, que liga a transição só depois da
  * primeira posição.
+ *
+ * Com `enabled` false (item fora de vista, ex.: acordeão fechado) nada é
+ * medido: ler o layout de dezenas de listas escondidas trava a hidratação.
  */
 export function useSlidingPill<T extends HTMLElement>(
   selector: string,
   activeKey: unknown,
+  enabled = true,
 ) {
   const listRef = useRef<T>(null);
   const [pill, setPill] = useState<Pill | null>(null);
@@ -43,9 +47,12 @@ export function useSlidingPill<T extends HTMLElement>(
   }, [selector]);
 
   // Antes da pintura, para a pílula não aparecer no item antigo.
-  useLayoutEffect(measure, [measure, activeKey]);
+  useLayoutEffect(() => {
+    if (enabled) measure();
+  }, [measure, activeKey, enabled]);
 
   useEffect(() => {
+    if (!enabled) return;
     let mounted = true;
     const frame = requestAnimationFrame(() => setReady(true));
     window.addEventListener('resize', measure);
@@ -57,7 +64,7 @@ export function useSlidingPill<T extends HTMLElement>(
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', measure);
     };
-  }, [measure]);
+  }, [measure, enabled]);
 
   const style = pill
     ? ({
