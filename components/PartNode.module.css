@@ -152,3 +152,33 @@
   line-height: 1.5;
   text-align: center;
 }
+
+/* Cursos da Alura da parte, abaixo do resumo, separados por um fio. */
+.alura {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.aluraLink {
+  color: var(--tone);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--tone) 40%, transparent);
+  text-underline-offset: 3px;
+  border-radius: 2px;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .aluraLink:hover {
+    text-decoration-color: currentColor;
+  }
+}

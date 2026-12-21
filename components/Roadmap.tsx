@@ -8,17 +8,23 @@ import {
   openTopicOfPart,
   type OpenTopics,
 } from '@/lib/openTopics';
+import type { PartAluraSummary } from '@/lib/alura';
 import type { Labels, Part } from '@/lib/schema';
 import { topicDomId, useUrlTopic } from '@/lib/useUrlTopic';
 import { PartSection } from './PartSection';
 
-type Props = { parts: Part[]; labels: Labels };
+type Props = {
+  parts: Part[];
+  labels: Labels;
+  /** Número da parte → cursos e horas da Alura, para o resumo do nó. */
+  aluraByPart?: Record<string, PartAluraSummary>;
+};
 
 /**
  * Estado dos tópicos abertos de todas as partes: um por parte, o mais recente
  * espelhado em ?topic= e fechado pelo Esc.
  */
-export function Roadmap({ parts, labels }: Props) {
+export function Roadmap({ parts, labels, aluraByPart = {} }: Props) {
   const [open, setOpen] = useState<OpenTopics>([]);
   const topicIds = useMemo(
     () => new Set(parts.flatMap((part) => part.topics.map((t) => t.id))),
@@ -71,6 +77,7 @@ export function Roadmap({ parts, labels }: Props) {
       labels={labels}
       openTopicId={openTopicOfPart(open, part.number)}
       onToggleTopic={toggle}
+      alura={aluraByPart[part.number]}
     />
   ));
 }
