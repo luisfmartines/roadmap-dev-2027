@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import type { Level, Part, Topic } from './schema';
+import { STORAGE_KEY } from './storageKey';
+import { THEMES, type Theme } from './theme';
 
-/** Chave versionada: um formato novo ganha chave nova e o antigo é ignorado. */
-export const STORAGE_KEY = 'roadmap:v1';
+export { STORAGE_KEY };
 
 export const LEVEL_FILTERS = ['todos', 'jr', 'pleno', 'senior'] as const;
 export type LevelFilter = (typeof LEVEL_FILTERS)[number];
@@ -17,6 +18,8 @@ export type Progress = {
   courses: Record<string, CourseStatus>;
   /** Nível em destaque no roadmap. */
   filter: LevelFilter;
+  /** Tema escolhido; sem escolha, vale o do sistema. */
+  theme?: Theme;
 };
 
 // Cada campo inválido cai no padrão sozinho: um curso corrompido não apaga
@@ -26,6 +29,7 @@ const progressSchema = z.object({
   projects: z.record(z.string(), z.boolean()).catch({}),
   courses: z.record(z.string(), z.enum(['todo', 'doing', 'done'])).catch({}),
   filter: z.enum(LEVEL_FILTERS).catch('todos'),
+  theme: z.enum(THEMES).optional().catch(undefined),
 });
 
 export function emptyProgress(): Progress {
@@ -134,9 +138,12 @@ export function createProgressStore(getStorage: () => Storage | null) {
     setFilter(filter: LevelFilter) {
       update((s) => ({ ...s, filter }));
     },
-    /** Zera tópicos, projetos e cursos. O filtro é preferência: fica. */
+    setTheme(theme: Theme) {
+      update((s) => ({ ...s, theme }));
+    },
+    /** Zera tópicos, projetos e cursos. Filtro e tema são preferências: ficam. */
     reset() {
-      update((s) => ({ ...emptyProgress(), filter: s.filter }));
+      update((s) => ({ ...emptyProgress(), filter: s.filter, theme: s.theme }));
     },
   };
 }

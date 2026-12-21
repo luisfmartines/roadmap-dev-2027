@@ -41,7 +41,7 @@
 }
 
 .panel::backdrop {
-  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  background: var(--overlay);
   opacity: 0;
   transition:
     opacity var(--dur-base) var(--ease-out),

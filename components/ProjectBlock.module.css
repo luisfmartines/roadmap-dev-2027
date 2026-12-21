@@ -16,7 +16,8 @@
 @media (hover: hover) {
   .block:has(.trigger:hover) {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--ink) 25%, transparent);
+    box-shadow: 0 4px 12px -6px
+      color-mix(in srgb, var(--shadow) 25%, transparent);
   }
 }
 

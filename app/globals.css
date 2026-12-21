@@ -49,6 +49,9 @@ ol {
   --project-bg: #fff7ec;
   --project-border: #f0dec4;
   --focus: #14181f;
+  /* Escurecem nos dois temas (--ink clareia no escuro). */
+  --shadow: #14181f;
+  --overlay: rgba(20, 24, 31, 0.35);
 
   --navy-100: #e5eaf6;
   --navy-600: #2a3f75;
@@ -92,6 +95,8 @@ ol {
   --project-bg: #231b10;
   --project-border: #46361e;
   --focus: #eef1f5;
+  --shadow: #000000;
+  --overlay: rgba(0, 0, 0, 0.6);
 
   --navy-100: #1b2440;
   --navy-600: #a9bcf0;

@@ -31,7 +31,8 @@
 @media (hover: hover) {
   .next:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ink) 60%, transparent);
+    box-shadow: 0 6px 16px -8px
+      color-mix(in srgb, var(--shadow) 60%, transparent);
   }
 }
 

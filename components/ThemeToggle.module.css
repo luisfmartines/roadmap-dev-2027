@@ -1,0 +1,50 @@
+.toggle {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+@media (min-width: 768px) {
+  .toggle {
+    top: 16px;
+    right: 16px;
+  }
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    color: var(--ink);
+  }
+}
+
+/* Os dois ícones ocupam o mesmo lugar: um gira para dentro, o outro para
+   fora. */
+.sun,
+.moon {
+  grid-area: 1 / 1;
+  transition:
+    transform var(--dur-slow) var(--ease-spring),
+    opacity var(--dur-base) var(--ease-out);
+}
+
+.moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+:global([data-theme='dark']) .moon {
+  opacity: 1;
+  transform: none;
+}
+
+:global([data-theme='dark']) .sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}

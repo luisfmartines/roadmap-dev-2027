@@ -6,7 +6,10 @@ import styles from './page.module.css';
 
 const tab = site.abas.find((aba) => aba.id === 'trimestres')!;
 
-export const metadata: Metadata = { title: `${tab.label} · ${site.titulo}` };
+export const metadata: Metadata = {
+  title: tab.label,
+  description: site.trimestres.descricao,
+};
 
 export default function Page() {
   const labels = site.trimestres;

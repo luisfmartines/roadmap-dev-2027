@@ -23,7 +23,8 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--ink);
-  box-shadow: 0 16px 40px -16px color-mix(in srgb, var(--ink) 40%, transparent);
+  box-shadow: 0 16px 40px -16px
+    color-mix(in srgb, var(--shadow) 40%, transparent);
 }
 
 .dialog[open] {
@@ -31,7 +32,7 @@
 }
 
 .dialog::backdrop {
-  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  background: var(--overlay);
   animation: fade-in var(--dur-base) var(--ease-out);
 }
 
