@@ -112,6 +112,11 @@ export const site = siteSchema.parse({
       ver: 'Ver cursos',
       verParte: 'da parte {parte}',
     },
+    painel: {
+      verDetalhes: 'Ver detalhes',
+      verDetalhesDe: 'Ver detalhes de {titulo}',
+      fechar: 'Fechar',
+    },
     niveis: {
       jr: { sigla: 'JR', ariaLabel: 'Nível: Júnior' },
       pleno: { sigla: 'PLENO', ariaLabel: 'Nível: Pleno' },

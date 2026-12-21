@@ -107,3 +107,19 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* No cartão estreito das três colunas (ver TopicCard), a prévia sai para o
+   texto caber. No SidePanel, fora da seção, ela continua. */
+@container (min-width: 480px) and (max-width: 860px) {
+  .thumb {
+    display: none;
+  }
+
+  .card {
+    padding-left: 10px;
+  }
+
+  .label {
+    overflow-wrap: anywhere;
+  }
+}

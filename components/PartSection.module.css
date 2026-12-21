@@ -3,6 +3,8 @@
   display: flex;
   flex-direction: column;
   gap: 32px;
+  /* Os cartões se ajustam à largura da seção, que muda com o drawer. */
+  container-type: inline-size;
 }
 
 /* Curvas nó → tópicos e nó → projeto. Coordenadas relativas à seção.
@@ -38,7 +40,7 @@
    verticalmente em relação à coluna de tópicos mais alta. */
 .grid {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: 64px;
 }
@@ -79,18 +81,46 @@
   }
 }
 
-@media (max-width: 720px) {
+/* Tablet, ou desktop com o drawer aberto. */
+@container (max-width: 760px) {
   .grid {
-    grid-template-columns: 1fr;
-    row-gap: 16px;
+    column-gap: 24px;
+  }
+}
+
+/* Coluna única: nó, tópicos da esquerda, tópicos da direita. No lugar das
+   curvas, uma linha-guia à esquerda dos cartões. */
+@media (max-width: 767.98px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px; /* = gap da coluna: os dois lados viram uma lista só */
   }
 
   .node {
     order: -1;
+    margin-bottom: 6px;
   }
 
-  /* Em uma coluna só, o nó fica acima dos cartões e as curvas não fazem
-     sentido. */
+  .column {
+    position: relative;
+    padding-left: 14px;
+  }
+
+  .column::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background: var(--guide);
+  }
+
+  /* Cobre o vão entre as duas colunas. */
+  .column[data-side='right']::before {
+    top: -10px;
+  }
+
   .connectors {
     display: none;
   }

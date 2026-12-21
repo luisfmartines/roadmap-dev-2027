@@ -19,3 +19,27 @@
   background: var(--line);
   transform: translateX(-50%);
 }
+
+/* Em coluna única a linha-guia de cada parte substitui o eixo. */
+@media (max-width: 767.98px) {
+  .canvas {
+    padding-inline: 16px;
+  }
+
+  .canvas::before {
+    display: none;
+  }
+}
+
+/* Com o drawer aberto, a margem cede lugar às colunas. */
+@media (min-width: 1024px) {
+  .canvas {
+    transition: padding-inline var(--dur-panel) var(--ease-out);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .canvas:has([data-side-panel][open]) {
+    padding-inline: 16px;
+  }
+}

@@ -163,6 +163,14 @@ export const siteSchema = z.strictObject({
       /** Completa o link para leitores de tela, ex.: "da parte 03". */
       verParte: template('parte'),
     }),
+    /** Painel com o conteúdo do tópico: bottom sheet ou drawer. */
+    painel: z.strictObject({
+      verDetalhes: text,
+      /** aria-label do botão; começa com o texto visível. */
+      verDetalhesDe: template('titulo'),
+      /** aria-label do botão de fechar. */
+      fechar: text,
+    }),
     niveis: z.strictObject({
       jr: levelLabel,
       pleno: levelLabel,

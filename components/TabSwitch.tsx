@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 import type { Tab } from '@/lib/schema';
 import { useSlidingPill } from '@/lib/useSlidingPill';
 import styles from './TabSwitch.module.css';
@@ -31,8 +32,17 @@ export function TabSwitch({ tabs, label }: Props) {
     active?.id,
   );
 
+  // Se as abas rolam (tela estreita), a ativa vai para o centro.
+  const activeId = active?.id;
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!activeId || !list || !tab) return;
+    list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+  }, [activeId, listRef]);
+
   return (
-    <nav aria-label={label}>
+    <nav className={styles.nav} aria-label={label}>
       <div
         ref={listRef}
         className={styles.tabs}

@@ -1,3 +1,15 @@
+/* Com o drawer aberto (SidePanel, a partir de 1024px), o roadmap se ajusta ao
+   espaço que sobra. */
+@media (min-width: 1024px) {
+  .main {
+    transition: padding-right var(--dur-panel) var(--ease-out);
+  }
+
+  .main:has([data-side-panel][open]) {
+    padding-right: 420px;
+  }
+}
+
 /* O canvas termina com 160px de folga embaixo: o rodapé sobe para dentro
    dela, sem empurrar a página. position: relative põe o rodapé acima do
    canvas (também posicionado), senão ele recebe os cliques. */

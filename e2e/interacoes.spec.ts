@@ -6,7 +6,7 @@ test('abre e fecha tópicos sincronizando ?topic= e o Esc', async ({ page }) => 
   await page.goto('/');
 
   const first = page.locator('article').first();
-  const trigger = first.getByRole('button');
+  const trigger = first.locator('h3 button');
   const id = (await first.getAttribute('id'))!.replace(/^topico-/, '');
 
   await trigger.click();

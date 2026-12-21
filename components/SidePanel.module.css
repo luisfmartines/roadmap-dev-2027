@@ -1,0 +1,180 @@
+/* Bottom sheet; a partir de 1024px, drawer à direita (fim do arquivo).
+
+   display e overlay com allow-discrete mantêm o painel na tela até a
+   transição de saída acabar; @starting-style dá o ponto de partida da
+   entrada. Navegador sem suporte abre e fecha sem animação. */
+.panel {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  background: var(--bg);
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  color: var(--ink);
+  transform: translateY(100%);
+  transition:
+    transform var(--dur-panel) var(--ease-out),
+    display var(--dur-panel) allow-discrete,
+    overlay var(--dur-panel) allow-discrete;
+}
+
+.panel[open] {
+  transform: translateY(0);
+}
+
+@starting-style {
+  .panel[open] {
+    transform: translateY(100%);
+  }
+}
+
+/* Saindo, já não recebe toque. */
+.panel:not([open]) {
+  pointer-events: none;
+}
+
+.panel[data-dragging] {
+  transition: none;
+}
+
+.panel::backdrop {
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  opacity: 0;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    display var(--dur-base) allow-discrete,
+    overlay var(--dur-base) allow-discrete;
+}
+
+.panel[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .panel[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* A regra global de movimento reduzido não alcança o ::backdrop. */
+@media (prefers-reduced-motion: reduce) {
+  .panel::backdrop {
+    transition: none;
+  }
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+/* Alça do arraste: touch-action impede o navegador de tomar o gesto. */
+.header {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 12px 12px 20px;
+  border-bottom: 1px solid var(--line);
+  touch-action: none;
+  user-select: none;
+}
+
+.grip {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  background: var(--line-strong);
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .close:hover {
+    color: var(--ink);
+  }
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 6px max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* No bottom sheet, a página atrás não rola. Em CSS, e não num efeito, a trava
+   acompanha sozinha a mudança de largura. */
+@media (max-width: 1023.98px) {
+  body:has(.panel[open]) {
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    inset: 0 0 0 auto;
+    width: 420px;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    transform: translateX(100%);
+  }
+
+  .panel[open] {
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    .panel[open] {
+      transform: translateX(100%);
+    }
+  }
+
+  /* O <main> abre espaço ao lado: nada a escurecer. O overlay continua lá,
+     transparente, e o clique nele fecha. */
+  .panel::backdrop {
+    background: transparent;
+  }
+
+  .inner {
+    height: 100%;
+    border-left: 1px solid var(--line);
+  }
+
+  .header {
+    padding-top: 12px;
+    touch-action: auto;
+    user-select: auto;
+  }
+
+  .grip {
+    display: none;
+  }
+}

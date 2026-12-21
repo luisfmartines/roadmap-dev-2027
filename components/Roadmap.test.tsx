@@ -99,4 +99,48 @@ describe('Roadmap', () => {
     });
     expect(button(a!.title)).toHaveAttribute('aria-expanded', 'false');
   });
+
+  describe('abaixo de 768px', () => {
+    // O jsdom não tem matchMedia nem o modal do <dialog>.
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query.includes('max-width'),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+      HTMLDialogElement.prototype.showModal = function () {
+        this.open = true;
+      };
+      HTMLDialogElement.prototype.close = function () {
+        this.open = false;
+      };
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('abre o tópico no painel, não no cartão, e o fecha com Esc', () => {
+      render(<Roadmap parts={parts} labels={site.rotulos} />);
+      const trigger = button(a!.title);
+      fireEvent.click(trigger);
+
+      const panel = screen.getByRole('dialog', { name: a!.title });
+      expect(panel).toHaveTextContent(a!.summary);
+      expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+      expect(trigger).toHaveAttribute('aria-controls', panel.id);
+      expect(trigger.closest('article')).not.toHaveTextContent(a!.summary);
+
+      fireEvent.keyDown(panel, { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(trigger).toHaveFocus();
+    });
+
+    it('fechar o painel não faz surgir outro tópico aberto antes', () => {
+      render(<Roadmap parts={parts} labels={site.rotulos} />);
+      fireEvent.click(button(a!.title));
+      // Outra parte, como se aberta no desktop antes de estreitar a janela.
+      fireEvent.click(button(other.title));
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(button(a!.title)).toHaveAttribute('aria-expanded', 'false');
+    });
+  });
 });
