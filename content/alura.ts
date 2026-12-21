@@ -837,20 +837,28 @@ export const aluraCourses: AluraCourse[] = [
     'N3',
     'curso-online-forward-deployed-engineer-da-descoberta-a-entrega-de-valor',
   ),
-  course(
-    '13',
-    'Trilha Inglês para Devs (plano Pro)',
-    '—',
-    avulso,
-    '—',
-    'formacao-ingles-para-devs',
-  ),
-  course(
-    '13',
-    'Trilha Inglês C1 Avançado (plano Pro)',
-    '—',
-    avulso,
-    '—',
-    'formacao-ingles-avancado',
-  ),
+  // A trilha saiu do site público (404): a URL aponta para os planos; o id
+  // continua o mesmo para não perder o status salvo.
+  {
+    ...course(
+      '13',
+      'Trilha Inglês para Devs (plano Pro)',
+      '—',
+      avulso,
+      '—',
+      'formacao-ingles-para-devs',
+    ),
+    url: `${base}planos-cursos-online#ingles-para-devs`,
+  },
+  {
+    ...course(
+      '13',
+      'Trilha Inglês C1 Avançado (plano Pro)',
+      '—',
+      avulso,
+      '—',
+      'formacao-ingles-avancado',
+    ),
+    url: `${base}planos-cursos-online#ingles-avancado`,
+  },
 ];
