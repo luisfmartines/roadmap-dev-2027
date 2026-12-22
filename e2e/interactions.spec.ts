@@ -95,9 +95,9 @@ test('abre e fecha tópico com mouse e teclado', async ({ page }) => {
   await video?.saveAs(VIDEO_PATH);
 });
 
-test('/?topic=02-nestjs abre o tópico certo', async ({ page }) => {
-  await page.goto('/?topic=02-nestjs');
-  const card = page.locator('#topico-02-nestjs');
+test('/?topic=02-express-nestjs abre o tópico certo', async ({ page }) => {
+  await page.goto('/?topic=02-express-nestjs');
+  const card = page.locator('#topico-02-express-nestjs');
   const trigger = card.locator('h3 button');
 
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
@@ -223,19 +223,25 @@ test.describe('com movimento reduzido', () => {
           getComputedStyle(el).animationName,
         ]),
       );
-    expect(states.length).toBe(14);
+    // 14 partes + o aviso da trilha contínua de algoritmos.
+    expect(states.length).toBe(15);
     for (const state of states) expect(state).toEqual(['1', 'none']);
   });
 
   // Com o movimento reduzido nada fica no meio de uma animação: o axe vê o
   // estado final de cada elemento.
-  for (const path of ['/', '/?topic=02-nestjs', '/alura', '/trimestres']) {
+  for (const path of [
+    '/',
+    '/?topic=02-express-nestjs',
+    '/alura',
+    '/trimestres',
+  ]) {
     test(`nenhuma violação do axe em ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       if (path.includes('topic')) {
         await expect(
-          page.locator('#topico-02-nestjs h3 button'),
+          page.locator('#topico-02-express-nestjs h3 button'),
         ).toHaveAttribute('aria-expanded', 'true');
       }
       const { violations } = await new AxeBuilder({ page })
@@ -261,7 +267,8 @@ test.describe('sem JavaScript', () => {
       .evaluateAll((sections) =>
         sections.map((el) => getComputedStyle(el).opacity),
       );
-    expect(opacities).toEqual(Array(14).fill('1'));
+    // 14 partes + o aviso da trilha contínua de algoritmos.
+    expect(opacities).toEqual(Array(15).fill('1'));
     // A aba ativa pinta o próprio fundo, já que não há pílula.
     await expect(page.getByRole('link', { name: 'Roadmap' })).toHaveAttribute(
       'aria-current',

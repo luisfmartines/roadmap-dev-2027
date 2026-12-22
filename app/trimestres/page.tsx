@@ -20,7 +20,10 @@ export default function Page() {
 
   return (
     <main className={styles.main}>
-      <p className={styles.band}>{labels.faixa}</p>
+      <div className={styles.intro}>
+        <p className={styles.pace}>{labels.ritmo}</p>
+        <p className={styles.band}>{labels.faixa}</p>
+      </div>
       <QuarterTimeline items={items} labels={labels} />
     </main>
   );

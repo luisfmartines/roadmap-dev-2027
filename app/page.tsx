@@ -3,7 +3,7 @@ import { ResetProgress } from '@/components/ResetProgress';
 import { Roadmap } from '@/components/Roadmap';
 import { RoadmapCanvas } from '@/components/RoadmapCanvas';
 import { aluraSummaryByPart } from '@/lib/alura';
-import { aluraCourses, parts, site } from '@/lib/content';
+import { aluraCourses, continuousTrack, parts, site } from '@/lib/content';
 import styles from './page.module.css';
 
 export default function Home() {
@@ -16,6 +16,7 @@ export default function Home() {
             parts={parts}
             labels={site.rotulos}
             aluraByPart={aluraSummaryByPart(aluraCourses)}
+            track={continuousTrack}
           />
         </RoadmapCanvas>
       </main>

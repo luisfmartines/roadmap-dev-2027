@@ -12,7 +12,7 @@ test('marcar um curso como Feito atualiza a barra da carreira e o "Próximo curs
   page,
 }) => {
   await page.goto('/alura');
-  await expect(page.getByText('92 itens · 878h')).toBeVisible();
+  await expect(page.getByText('106 itens · 1038h')).toBeVisible();
 
   // Só a seção do próximo item (parte 00) abre sozinha.
   await expect(sectionToggle(page, '00')).toHaveAttribute(
@@ -40,9 +40,11 @@ test('marcar um curso como Feito atualiza a barra da carreira e o "Próximo curs
     '1',
   );
   await expect(page.getByTestId('career-devops-engineering')).toContainText(
-    '1 de 9 cursos',
+    '1 de 10 cursos',
   );
-  await expect(page.getByTestId('alura-progress')).toHaveText('1 de 92 feitos');
+  await expect(page.getByTestId('alura-progress')).toHaveText(
+    '1 de 106 feitos',
+  );
   await expect(nextButton(page)).toContainText('2. Engenharia de software');
   await expect(sectionToggle(page, '00')).toContainText('1 de 6 feitos · 56h');
 
@@ -72,7 +74,7 @@ test('"Ver cursos" no nó da parte abre a seção da parte em /alura', async ({
   const alura = page
     .locator('section[aria-labelledby="no-parte-03"]')
     .getByTestId('part-alura');
-  await expect(alura).toContainText('7 cursos da Alura · 42h');
+  await expect(alura).toContainText('7 cursos da Alura · 52h');
 
   await alura.getByRole('link', { name: 'Ver cursos da parte 03' }).click();
   await expect(page).toHaveURL(/\/alura#parte-03$/);
@@ -95,7 +97,7 @@ test('seção fechada não é desenhada; ao fechar, some só depois da animaçã
 
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(await rendered()).toBe(false);
-  // Nem a pílula do status é medida: são 92 leituras de layout na hidratação.
+  // Nem a pílula do status é medida: são 106 leituras de layout na hidratação.
   const measured = page.locator('#parte-02 [data-measured]');
   await expect(sectionToggle(page, '00')).toHaveAttribute(
     'aria-expanded',

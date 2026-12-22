@@ -34,6 +34,14 @@ export const certifications: Certification[] = [
     note: 'Para mirar pleno',
   },
   {
+    name: 'Microsoft Azure Fundamentals (AZ-900)',
+    price: 'só com voucher grátis',
+    priority: 'Média',
+    when: 'Q4 2027 ou depois',
+    level: 'jr',
+    note: 'Azure aparece em cerca de 20% das vagas; faça só com voucher grátis',
+  },
+  {
     name: 'AWS Certified Solutions Architect – Associate',
     price: 'US$ 150',
     priority: 'Média',
@@ -48,14 +56,6 @@ export const certifications: Certification[] = [
     when: '2028',
     level: 'senior',
     note: 'Só se mirar plataforma ou DevOps',
-  },
-  {
-    name: 'Microsoft Azure Fundamentals (AZ-900)',
-    price: 'só com voucher grátis',
-    priority: 'Baixa',
-    when: '—',
-    level: 'jr',
-    note: 'Azure pesa menos que AWS nas vagas',
   },
   {
     name: 'Google Associate Cloud Engineer',

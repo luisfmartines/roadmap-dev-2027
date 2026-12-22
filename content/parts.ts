@@ -1,4 +1,4 @@
-import type { Part, Resource } from '@/lib/schema';
+import type { ContinuousTrack, Part, Resource } from '@/lib/schema';
 
 /** Documentação oficial e gratuita. */
 function doc(label: string, url: string): Resource {
@@ -203,26 +203,16 @@ export const parts: Part[] = [
     ],
     topics: [
       {
-        id: '01-componentes-props-estado',
+        id: '01-componentes-hooks-estado',
         code: '01.1',
-        title: 'Componentes, props e estado',
+        title: 'Componentes, hooks e estado',
         side: 'left',
         level: 'jr',
         summary:
-          'Dividir a interface em componentes, passar dados por props e guardar estado local. É a base de qualquer tela em React e o primeiro assunto do teste técnico de front-end.',
-        tags: ['react', 'componentes', 'estado'],
-        resources: [doc('React: aprenda React', 'https://react.dev/learn')],
-      },
-      {
-        id: '01-hooks-regras',
-        code: '01.2',
-        title: 'Hooks e regras do React',
-        side: 'left',
-        level: 'jr',
-        summary:
-          'useState, useEffect, useMemo, hooks customizados e as regras que o React impõe (componentes puros, hooks só no topo). Vagas cobram porque efeitos mal escritos geram bugs de renderização e loops difíceis de achar.',
-        tags: ['react', 'hooks'],
+          'Dividir a interface em componentes, passar dados por props, guardar estado local e usar hooks como useState, useEffect e hooks customizados dentro das regras do React (componentes puros, hooks só no topo). É a base de qualquer tela em React e o primeiro assunto do teste técnico de front-end, e efeitos mal escritos geram bugs de renderização e loops difíceis de achar.',
+        tags: ['react', 'componentes', 'hooks', 'estado'],
         resources: [
+          doc('React: aprenda React', 'https://react.dev/learn'),
           doc(
             'React: referência de hooks',
             'https://react.dev/reference/react/hooks',
@@ -232,7 +222,7 @@ export const parts: Part[] = [
       },
       {
         id: '01-estado-global',
-        code: '01.3',
+        code: '01.2',
         title: 'Estado global (Context, Zustand, Redux Toolkit)',
         side: 'left',
         level: 'jr',
@@ -252,7 +242,7 @@ export const parts: Part[] = [
       },
       {
         id: '01-react-query',
-        code: '01.4',
+        code: '01.3',
         title: 'Dados do servidor com React Query',
         side: 'left',
         level: 'jr',
@@ -264,6 +254,19 @@ export const parts: Part[] = [
             'TanStack Query: documentação oficial',
             'https://tanstack.com/query/latest',
           ),
+        ],
+      },
+      {
+        id: '01-nextjs-app-router',
+        code: '01.4',
+        title: 'Next.js: App Router, Server Components e deploy na Vercel',
+        side: 'left',
+        level: 'pleno',
+        summary:
+          'O essencial de Next.js que as vagas de React pedem: rotas e layouts com App Router, Server Components, busca de dados no servidor e deploy na Vercel com preview por Pull Request. Aparece em menos de 10% das vagas, por isso é um tópico dentro de React e não uma parte própria. O júnior segue a estrutura que o projeto já tem; do pleno se espera decidir o que roda no servidor e o que vai para o cliente.',
+        tags: ['next.js', 'app router', 'server components', 'vercel'],
+        resources: [
+          doc('Next.js: documentação oficial', 'https://nextjs.org/docs'),
         ],
       },
       {
@@ -330,24 +333,33 @@ export const parts: Part[] = [
     project: {
       title: 'Dashboard de finanças pessoais',
       summary:
-        'App de controle de gastos com categorias, filtros e gráficos, consumindo uma API mock em json-server com React Query. A interface usa um design system próprio e acessível.',
+        'App de controle de gastos em Next.js (App Router) com categorias, filtros e gráficos, consumindo uma API mock em json-server com React Query e publicado na Vercel. A interface usa um design system próprio e acessível.',
       requirements: [
+        'Feito em Next.js com App Router e deploy na Vercel',
         'CRUD de gastos com categorias e filtros por período',
         'Dados da API mock (json-server) carregados e invalidados com React Query',
         'Componentes do design system documentados e reutilizados em todas as telas',
         'Nenhum erro do axe nas telas principais',
         'Lighthouse ≥ 90 em performance e acessibilidade',
       ],
-      stack: ['React', 'TypeScript', 'TanStack Query', 'json-server', 'Vitest'],
+      stack: [
+        'Next.js',
+        'React',
+        'TypeScript',
+        'TanStack Query',
+        'json-server',
+        'Vitest',
+        'Vercel',
+      ],
       deliverable,
     },
   },
   {
     number: '02',
-    slug: 'node-nestjs',
-    title: 'NODE.JS + NESTJS',
+    slug: 'node-typescript',
+    title: 'NODE.JS + TYPESCRIPT',
     summary:
-      'Backend em TypeScript com NestJS: o framework Node mais citado nas vagas, com APIs seguras, documentadas e observáveis.',
+      'Backend em TypeScript com Node: Express, a base mais pedida nas vagas, e NestJS para organizar projetos grandes, com APIs seguras, documentadas e observáveis.',
     tone: 'green',
     quarter: 'Q1',
     priority: 'crítico',
@@ -356,6 +368,7 @@ export const parts: Part[] = [
         'Alura: API REST com NestJS e TypeScript',
         'https://www.alura.com.br/curso-online-nestjs-api-rest-typescript',
       ),
+      doc('Express: documentação oficial', 'https://expressjs.com/'),
       doc('NestJS: documentação oficial', 'https://docs.nestjs.com'),
       doc('OWASP Top 10', 'https://owasp.org/www-project-top-ten/'),
     ],
@@ -397,15 +410,16 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '02-nestjs',
+        id: '02-express-nestjs',
         code: '02.3',
-        title: 'NestJS: módulos, injeção de dependência e providers',
+        title: 'Express e NestJS: rotas, módulos e injeção de dependência',
         side: 'left',
         level: 'jr',
         summary:
-          'Organizar a aplicação em módulos e deixar o container de injeção de dependência montar os serviços. É a estrutura de qualquer projeto NestJS e o que torna o código testável com mocks.',
-        tags: ['nestjs', 'injeção de dependência', 'arquitetura'],
+          'Criar rotas e middlewares com Express e, em projetos maiores, organizar o código em módulos do NestJS, com o container de injeção de dependência montando os serviços. Express é a base mais pedida nas vagas de Node; o NestJS aparece em poucas vagas, mas organiza projetos grandes e deixa o código testável com mocks.',
+        tags: ['express', 'nestjs', 'injeção de dependência'],
         resources: [
+          doc('Express: documentação oficial', 'https://expressjs.com/'),
           doc('NestJS: módulos', 'https://docs.nestjs.com/modules'),
           doc('NestJS: providers', 'https://docs.nestjs.com/providers'),
         ],
@@ -786,15 +800,19 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '04-playwright-e2e',
+        id: '04-e2e-cypress-playwright',
         code: '04.6',
-        title: 'E2E com Playwright',
+        title: 'E2E com Cypress ou Playwright',
         side: 'right',
         level: 'jr',
         summary:
-          'Automatizar fluxos completos no navegador, como login e checkout, com esperas automáticas e relatório de falhas. Times usam para proteger os caminhos críticos antes de cada deploy.',
-        tags: ['playwright', 'e2e', 'navegador'],
+          'Automatizar jornadas completas de usuário no navegador, como login e checkout, organizando os testes com Page Object. A Alura ensina E2E com React usando Cypress; o Playwright é a alternativa mais nova e usa os mesmos conceitos. Times usam esses testes para proteger os caminhos críticos antes de cada deploy.',
+        tags: ['cypress', 'playwright', 'e2e', 'navegador'],
         resources: [
+          doc(
+            'Cypress: por que usar e primeiros passos',
+            'https://docs.cypress.io/app/get-started/why-cypress',
+          ),
           doc(
             'Playwright: primeiros passos',
             'https://playwright.dev/docs/intro',
@@ -831,7 +849,7 @@ export const parts: Part[] = [
       requirements: [
         'Cobertura de testes ≥ 70%',
         'Testes de integração com Postgres em container (Testcontainers)',
-        '3 fluxos e2e com Playwright rodando no CI',
+        '3 fluxos e2e com Cypress ou Playwright rodando no CI',
         'Teste de carga com k6 e resultado (p95 e taxa de erro) documentado no README',
         'Histórico de commits mostrando o ciclo teste → implementação',
       ],
@@ -841,7 +859,7 @@ export const parts: Part[] = [
         'PostgreSQL',
         'Vitest',
         'Testcontainers',
-        'Playwright',
+        'Cypress ou Playwright',
         'k6',
       ],
       deliverable,
@@ -921,8 +939,25 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '05-github-actions',
+        id: '05-logs-metricas-health-checks',
         code: '05.4',
+        title: 'Logs estruturados, métricas e health checks',
+        side: 'left',
+        level: 'pleno',
+        summary:
+          'Emitir logs em JSON com o contexto da requisição, expor métricas básicas como latência e taxa de erro e responder a health checks de liveness e readiness. É o básico de observabilidade que precisa existir antes do deploy, porque o orquestrador e o time dependem disso para saber se a aplicação está saudável. O júnior usa o logger que o projeto já tem; o pleno define o que medir e configura as probes, e o aprofundamento vem na parte 07.',
+        tags: ['observabilidade', 'logs', 'métricas', 'health check'],
+        resources: [
+          doc('The Twelve-Factor App: logs', 'https://12factor.net/logs'),
+          doc(
+            'Kubernetes: liveness, readiness e startup probes',
+            'https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/',
+          ),
+        ],
+      },
+      {
+        id: '05-github-actions',
+        code: '05.5',
         title: 'GitHub Actions: lint → test → build',
         side: 'right',
         level: 'jr',
@@ -933,7 +968,7 @@ export const parts: Part[] = [
       },
       {
         id: '05-deploy-estrategias',
-        code: '05.5',
+        code: '05.6',
         title: 'Deploy, rollback, blue-green e canary',
         side: 'right',
         level: 'pleno',
@@ -949,7 +984,7 @@ export const parts: Part[] = [
       },
       {
         id: '05-seguranca-pipeline',
-        code: '05.6',
+        code: '05.7',
         title: 'Segurança no pipeline (Dependabot, SAST)',
         side: 'right',
         level: 'pleno',
@@ -969,7 +1004,7 @@ export const parts: Part[] = [
       },
       {
         id: '05-kubernetes-basico',
-        code: '05.7',
+        code: '05.8',
         title: 'Kubernetes: pods, deployments e services',
         side: 'right',
         level: 'pleno',
@@ -1205,153 +1240,355 @@ export const parts: Part[] = [
   },
   {
     number: '07',
-    slug: 'nextjs',
-    title: 'NEXT.JS',
+    slug: 'arquitetura-distribuida',
+    title: 'ARQUITETURA DISTRIBUÍDA',
     summary:
-      'O framework React mais pedido nas vagas full stack, com renderização no servidor, cache e deploy integrado.',
-    tone: 'sand',
-    quarter: 'Q3',
+      'Dividir um sistema em serviços que conversam por mensagens e continuam funcionando quando uma parte falha.',
+    tone: 'teal',
+    quarter: 'Q2',
     priority: 'alto',
     resources: [
       alura(
-        'Alura: React: explorando estratégias de renderização do Next.js',
-        'https://www.alura.com.br/curso-online-react-explorando-estrategias-renderizacao-next-js',
+        'Alura: Node.js — migração de monolito para microsserviço',
+        'https://www.alura.com.br/curso-online-nodejs-migracao-monolito-para-microsservico',
       ),
-      doc('Next.js: documentação oficial', 'https://nextjs.org/docs'),
+      alura(
+        'Alura: Node.js: mensageria e arquitetura orientada a eventos',
+        'https://www.alura.com.br/curso-online-nodejs-mensageria-arquitetura-orientada-eventos',
+      ),
+      doc(
+        'Apache Kafka: documentação oficial',
+        'https://kafka.apache.org/documentation/',
+      ),
+      doc(
+        'OpenTelemetry: documentação oficial',
+        'https://opentelemetry.io/docs/',
+      ),
     ],
     topics: [
       {
-        id: '07-app-router-server-components',
+        id: '07-monolito-microsservicos',
         code: '07.1',
-        title: 'App Router e Server Components',
-        side: 'left',
-        level: 'jr',
-        summary:
-          'Organizar rotas com pastas, layouts e páginas e decidir o que roda no servidor e o que vai para o cliente com "use client". É a base de qualquer projeto Next.js novo, e a vaga espera que você não mande para o navegador código que só precisava rodar no servidor.',
-        tags: ['next.js', 'app router', 'server components'],
-        resources: [
-          doc(
-            'Next.js: layouts e páginas',
-            'https://nextjs.org/docs/app/getting-started/layouts-and-pages',
-          ),
-          doc(
-            'Next.js: Server e Client Components',
-            'https://nextjs.org/docs/app/getting-started/server-and-client-components',
-          ),
-        ],
-      },
-      {
-        id: '07-data-fetching-cache',
-        code: '07.2',
-        title: 'Data fetching e cache',
+        title: 'Monólito modular vs microsserviços',
         side: 'left',
         level: 'pleno',
         summary:
-          'Buscar dados direto em Server Components, guardar resultados em cache e revalidar por tempo ou por tag. O júnior consome dados com o padrão que o projeto já usa; o pleno decide o que é estático, o que é dinâmico e como invalidar o cache sem servir dado velho.',
-        tags: ['next.js', 'cache', 'data fetching'],
-        resources: [
-          doc(
-            'Next.js: buscando dados',
-            'https://nextjs.org/docs/app/getting-started/fetching-data',
-          ),
-          doc(
-            'Next.js: cache',
-            'https://nextjs.org/docs/app/getting-started/caching',
-          ),
-          doc(
-            'Next.js: revalidação',
-            'https://nextjs.org/docs/app/getting-started/revalidating',
-          ),
-        ],
+          'Separar o sistema em módulos com fronteiras claras e só extrair serviços quando houver motivo concreto. O júnior trabalha dentro de um serviço existente; o pleno pesa os custos de rede, deploy e consistência antes de propor uma divisão.',
+        tags: ['arquitetura', 'monólito', 'microsserviços'],
+        resources: [],
       },
       {
-        id: '07-route-handlers-server-actions',
-        code: '07.3',
-        title: 'Route Handlers e Server Actions',
+        id: '07-filas-sqs-rabbitmq',
+        code: '07.2',
+        title: 'Filas: SQS e RabbitMQ',
         side: 'left',
-        level: 'jr',
+        level: 'pleno',
         summary:
-          'Criar endpoints HTTP com Route Handlers e alterar dados a partir de formulários com Server Actions. Substituem boa parte de um backend separado em projetos pequenos, e as vagas full stack esperam que você valide a entrada e trate erros nos dois.',
-        tags: ['next.js', 'route handlers', 'server actions'],
+          'Usar filas para processar trabalho de forma assíncrona, com confirmação, reentrega e dead-letter queue. O júnior publica e consome mensagens; o pleno decide entre fila e chamada síncrona e garante que nenhuma mensagem se perca.',
+        tags: ['filas', 'sqs', 'rabbitmq', 'mensageria'],
         resources: [
           doc(
-            'Next.js: Route Handlers',
-            'https://nextjs.org/docs/app/getting-started/route-handlers',
+            'RabbitMQ: documentação oficial',
+            'https://www.rabbitmq.com/docs',
           ),
           doc(
-            'Next.js: alterando dados',
-            'https://nextjs.org/docs/app/getting-started/mutating-data',
+            'Amazon SQS: documentação oficial',
+            'https://docs.aws.amazon.com/sqs/',
           ),
         ],
       },
       {
-        id: '07-autenticacao',
+        id: '07-kafka',
+        code: '07.3',
+        title: 'Kafka: tópicos, partições e consumer groups',
+        side: 'left',
+        level: 'pleno',
+        summary:
+          'Publicar eventos em tópicos particionados e escalar o consumo com consumer groups, preservando a ordem por chave. O júnior consome um tópico já configurado; o pleno escolhe a chave de partição, controla offsets e lida com rebalanceamento sem processar eventos duas vezes.',
+        tags: ['kafka', 'eventos', 'streaming'],
+        resources: [
+          doc('Apache Kafka: introdução', 'https://kafka.apache.org/intro'),
+        ],
+      },
+      {
+        id: '07-event-driven-outbox',
         code: '07.4',
-        title: 'Autenticação',
-        side: 'right',
-        level: 'jr',
+        title: 'Event-driven, idempotência e outbox',
+        side: 'left',
+        level: 'senior',
         summary:
-          'Implementar login, sessão e proteção de rotas no servidor, com uma biblioteca pronta ou com cookies assinados. Toda aplicação com área logada precisa disso, e checar a sessão só no cliente é uma falha de segurança que revisores apontam na hora.',
-        tags: ['next.js', 'auth', 'sessão'],
-        resources: [
-          doc(
-            'Next.js: guia de autenticação',
-            'https://nextjs.org/docs/app/guides/authentication',
-          ),
-        ],
+          'Publicar eventos de forma confiável com o padrão outbox e tornar consumidores idempotentes para aguentar mensagens duplicadas. O pleno implementa o padrão quando alguém o define; o sênior desenha o fluxo de eventos entre serviços e garante consistência eventual sem perder dados.',
+        tags: ['event-driven', 'outbox', 'idempotência'],
+        resources: [],
       },
       {
-        id: '07-seo-metadata',
+        id: '07-resiliencia',
         code: '07.5',
-        title: 'SEO e metadata',
+        title: 'Resiliência: retry, timeout e circuit breaker',
         side: 'right',
-        level: 'jr',
+        level: 'pleno',
         summary:
-          'Gerar título, descrição, imagens Open Graph, sitemap e robots a partir da API de metadata. Blogs, e-commerces e páginas de produto dependem de busca orgânica, por isso a vaga cobra que cada página saia indexável.',
-        tags: ['seo', 'metadata', 'open graph'],
+          'Definir timeouts, repetir chamadas com backoff e abrir o circuito quando um serviço dependente está fora. O júnior trata o erro da chamada; o pleno evita que a falha de um serviço derrube todos os outros em cascata.',
+        tags: ['resiliência', 'retry', 'circuit breaker'],
+        resources: [],
+      },
+      {
+        id: '07-api-gateway-bff',
+        code: '07.6',
+        title: 'API Gateway e BFF',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Centralizar autenticação, roteamento e limites num gateway e criar um backend específico para cada tipo de cliente. O júnior adiciona rotas a um gateway existente; o pleno decide o que fica no gateway e o que fica nos serviços, sem transformá-lo num novo monólito.',
+        tags: ['api gateway', 'bff', 'arquitetura'],
         resources: [
           doc(
-            'Next.js: metadata e imagens OG',
-            'https://nextjs.org/docs/app/getting-started/metadata-and-og-images',
+            'Amazon API Gateway: documentação oficial',
+            'https://docs.aws.amazon.com/apigateway/',
           ),
         ],
       },
       {
-        id: '07-deploy-vercel',
-        code: '07.6',
-        title: 'Deploy na Vercel',
+        id: '07-observabilidade-opentelemetry',
+        code: '07.7',
+        title: 'Observabilidade: OpenTelemetry, métricas e SLOs',
         side: 'right',
-        level: 'jr',
+        level: 'pleno',
         summary:
-          'Publicar o projeto na Vercel com deploy a cada push, preview por Pull Request e variáveis separadas por ambiente. É o caminho mais curto do código ao ar, e um portfólio com link funcionando pesa na triagem de currículo.',
-        tags: ['vercel', 'deploy', 'preview'],
+          'Instrumentar serviços com traces, métricas e logs correlacionados e definir objetivos de nível de serviço. O júnior lê dashboards prontos; o pleno instrumenta o código, segue uma requisição entre serviços e cria alertas a partir dos SLOs.',
+        tags: ['observabilidade', 'opentelemetry', 'slo'],
         resources: [
           doc(
-            'Next.js: deploy',
-            'https://nextjs.org/docs/app/getting-started/deploying',
+            'OpenTelemetry: conceitos',
+            'https://opentelemetry.io/docs/concepts/',
           ),
-          doc('Vercel: documentação oficial', 'https://vercel.com/docs'),
+          doc(
+            'Google SRE Book: objetivos de nível de serviço',
+            'https://sre.google/sre-book/service-level-objectives/',
+          ),
         ],
+      },
+      {
+        id: '07-rate-limiting-backpressure',
+        code: '07.8',
+        title: 'Rate limiting e backpressure',
+        side: 'right',
+        level: 'senior',
+        summary:
+          'Limitar requisições por cliente e fazer o sistema desacelerar a produção quando o consumo não acompanha. O pleno aplica limites já definidos; o sênior dimensiona a capacidade e desenha o comportamento sob pico para o sistema degradar sem cair.',
+        tags: ['rate limiting', 'backpressure', 'escala'],
+        resources: [],
       },
     ],
     project: {
-      title: 'Blog técnico com Next.js',
+      title: 'Sistema de pedidos',
       summary:
-        'Blog com posts em MDX, busca, SEO completo e painel administrativo com login, publicado na Vercel. Vira o lugar dos seus posts técnicos e o link principal do portfólio.',
+        'Serviços de pedidos, pagamento simulado e notificações conversando por Kafka, com outbox, idempotência e circuit breaker. Cada requisição pode ser seguida por traces OpenTelemetry, e 2 SLOs ficam documentados.',
       requirements: [
-        'Posts escritos em MDX e renderizados como Server Components',
-        'Busca por título e tag sem recarregar a página',
-        'Metadata, Open Graph, sitemap e robots gerados para todas as páginas',
-        'Painel admin protegido por login, com a sessão checada no servidor',
-        'Lighthouse ≥ 90 em SEO e performance',
-        'Deploy na Vercel com preview a cada Pull Request',
+        '3 serviços (pedidos, pagamento simulado e notificações) comunicando por Kafka',
+        'Padrão outbox na publicação e consumidores idempotentes',
+        'Circuit breaker e retry com backoff nas chamadas síncronas',
+        'Dead-letter para mensagens que falham repetidamente',
+        'Traces OpenTelemetry ponta a ponta entre os serviços',
+        '2 SLOs documentados no README, com métrica e alerta',
       ],
-      stack: ['Next.js', 'TypeScript', 'MDX', 'Vercel'],
+      stack: [
+        'Node.js',
+        'NestJS',
+        'Kafka',
+        'PostgreSQL',
+        'OpenTelemetry',
+        'Docker Compose',
+      ],
       deliverable,
     },
   },
   {
     number: '08',
+    slug: 'java-spring-boot',
+    title: 'JAVA + SPRING BOOT',
+    summary:
+      'Java aparece em cerca de 1 em cada 3 vagas no Brasil, em todos os níveis; é o segundo backend do roadmap, com Spring Boot do primeiro endpoint aos microsserviços.',
+    tone: 'sand',
+    quarter: 'Q3',
+    priority: 'alto',
+    resources: [
+      alura(
+        'Alura: Java: criando a sua primeira aplicação',
+        'https://www.alura.com.br/curso-online-java-criando-primeira-aplicacao',
+      ),
+      alura(
+        'Alura: Spring Boot 3: desenvolva uma API Rest em Java',
+        'https://www.alura.com.br/curso-online-spring-boot-3-desenvolva-api-rest-java',
+      ),
+      doc(
+        'Spring Boot: documentação oficial',
+        'https://docs.spring.io/spring-boot/index.html',
+      ),
+      doc('dev.java: aprenda Java', 'https://dev.java/learn/'),
+    ],
+    topics: [
+      {
+        id: '08-java-moderno',
+        code: '08.1',
+        title: 'Java moderno: orientação a objetos, coleções e records',
+        side: 'left',
+        level: 'jr',
+        summary:
+          'Escrever Java com classes, interfaces, coleções como List, Map e Set e records para dados imutáveis, usando os recursos das versões LTS recentes. A entrevista júnior de Java cobra orientação a objetos e a escolha da coleção certa para cada problema.',
+        tags: ['java', 'orientação a objetos', 'coleções'],
+        resources: [doc('dev.java: aprenda Java', 'https://dev.java/learn/')],
+      },
+      {
+        id: '08-streams-lambdas',
+        code: '08.2',
+        title: 'Streams e lambdas',
+        side: 'left',
+        level: 'jr',
+        summary:
+          'Filtrar, transformar e agrupar coleções com a API de Streams e expressões lambda, no lugar de laços manuais. É o estilo das bases de código Java atuais e aparece com frequência em testes técnicos e revisões de código.',
+        tags: ['java', 'streams', 'lambdas'],
+        resources: [
+          doc(
+            'Java SE 21: pacote java.util.stream',
+            'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html',
+          ),
+        ],
+      },
+      {
+        id: '08-spring-boot-rest',
+        code: '08.3',
+        title: 'Spring Boot: APIs REST e injeção de dependência',
+        side: 'left',
+        level: 'jr',
+        summary:
+          'Criar controllers REST, organizar a regra de negócio em beans e deixar o container do Spring injetar as dependências. Spring Boot está em quase toda vaga Java de backend, e do júnior se espera entregar endpoints seguindo a estrutura do projeto.',
+        tags: ['spring boot', 'rest', 'injeção de dependência'],
+        resources: [
+          doc(
+            'Spring Boot: documentação oficial',
+            'https://docs.spring.io/spring-boot/index.html',
+          ),
+          doc(
+            'Spring: guia de serviço REST',
+            'https://spring.io/guides/gs/rest-service',
+          ),
+        ],
+      },
+      {
+        id: '08-spring-data-jpa-flyway',
+        code: '08.4',
+        title: 'Spring Data JPA, Hibernate e Flyway',
+        side: 'left',
+        level: 'pleno',
+        summary:
+          'Mapear entidades com JPA e Hibernate, consultar com repositórios do Spring Data e versionar o schema com migrations do Flyway. O júnior faz CRUD com repositórios prontos; o pleno evita o problema N+1, controla transações e lazy loading e escreve migrations seguras para produção.',
+        tags: ['spring data', 'jpa', 'hibernate', 'flyway'],
+        resources: [
+          doc(
+            'Spring Data JPA: documentação oficial',
+            'https://docs.spring.io/spring-data/jpa/reference/',
+          ),
+        ],
+      },
+      {
+        id: '08-bean-validation-erros',
+        code: '08.5',
+        title: 'Bean Validation e tratamento de erros',
+        side: 'right',
+        level: 'jr',
+        summary:
+          'Validar a entrada com anotações como @NotNull e @Size e padronizar as respostas de erro com @RestControllerAdvice. Vagas cobram porque é a primeira barreira contra dados inválidos, e um erro bem formatado poupa tempo de quem integra com a API.',
+        tags: ['bean validation', 'erros', 'spring boot'],
+        resources: [
+          doc(
+            'Jakarta Bean Validation: site oficial',
+            'https://beanvalidation.org/',
+          ),
+        ],
+      },
+      {
+        id: '08-junit-mockito-testcontainers',
+        code: '08.6',
+        title: 'Testes com JUnit 5, Mockito e Testcontainers',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Escrever testes unitários com JUnit 5 e Mockito e testes de integração contra um Postgres real com Testcontainers. O júnior testa classes isoladas com mocks; o pleno cobre repositórios, migrations e endpoints de ponta a ponta e mantém a suíte rápida no CI.',
+        tags: ['junit', 'mockito', 'testcontainers'],
+        resources: [
+          doc(
+            'JUnit 5: guia do usuário',
+            'https://junit.org/junit5/docs/current/user-guide/',
+          ),
+          doc('Mockito: site oficial', 'https://site.mockito.org/'),
+          doc('Testcontainers para Java', 'https://java.testcontainers.org/'),
+        ],
+      },
+      {
+        id: '08-spring-security-jwt',
+        code: '08.7',
+        title: 'Spring Security e JWT',
+        side: 'right',
+        level: 'pleno',
+        summary:
+          'Proteger a API com a cadeia de filtros do Spring Security, autenticação stateless com JWT e regras de acesso por papel. Do júnior se espera usar a configuração que já existe; do pleno, montar o fluxo de autenticação, tratar expiração e revogação de tokens e evitar brechas de configuração.',
+        tags: ['spring security', 'jwt', 'auth'],
+        resources: [
+          doc(
+            'Spring Security: documentação oficial',
+            'https://docs.spring.io/spring-security/reference/index.html',
+          ),
+        ],
+      },
+      {
+        id: '08-spring-mensageria-microsservicos',
+        code: '08.8',
+        title: 'Spring com mensageria (RabbitMQ e Kafka) e microsserviços',
+        side: 'right',
+        level: 'senior',
+        summary:
+          'Integrar serviços Spring por filas e eventos com Spring AMQP e Spring for Apache Kafka e dividir o sistema em microsserviços. O pleno publica e consome mensagens; o sênior desenha a comunicação entre os serviços, garante idempotência e consistência e decide quando a divisão compensa o custo.',
+        tags: ['spring', 'rabbitmq', 'kafka', 'microsserviços'],
+        resources: [
+          doc(
+            'Spring AMQP: documentação oficial',
+            'https://docs.spring.io/spring-amqp/reference/',
+          ),
+          doc(
+            'Spring for Apache Kafka: documentação oficial',
+            'https://docs.spring.io/spring-kafka/reference/',
+          ),
+        ],
+      },
+    ],
+    project: {
+      title: 'API de pagamentos',
+      summary:
+        'API REST em Spring Boot 3 que registra pagamentos no PostgreSQL, com um endpoint idempotente para que a mesma requisição repetida nunca cobre duas vezes. Tem autenticação JWT, documentação OpenAPI e testes de integração com Testcontainers.',
+      requirements: [
+        'Spring Boot 3 com PostgreSQL e migrations versionadas no Flyway',
+        'Autenticação JWT com Spring Security',
+        'Endpoint de pagamento idempotente pelo header Idempotency-Key',
+        'Documentação OpenAPI cobrindo todas as rotas',
+        'Testes com JUnit 5 e Testcontainers, com cobertura ≥ 70%',
+        'Dockerfile para rodar a API em container',
+      ],
+      stack: [
+        'Java',
+        'Spring Boot',
+        'Spring Security',
+        'PostgreSQL',
+        'Flyway',
+        'JUnit 5',
+        'Testcontainers',
+        'Docker',
+      ],
+      deliverable,
+    },
+  },
+  {
+    number: '09',
     slug: 'python-backend',
     title: 'PYTHON BACKEND',
     summary:
@@ -1369,8 +1606,8 @@ export const parts: Part[] = [
     ],
     topics: [
       {
-        id: '08-python-moderno',
-        code: '08.1',
+        id: '09-python-moderno',
+        code: '09.1',
         title: 'Python moderno: tipagem e async',
         side: 'left',
         level: 'jr',
@@ -1389,8 +1626,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '08-fastapi',
-        code: '08.2',
+        id: '09-fastapi',
+        code: '09.2',
         title: 'FastAPI',
         side: 'left',
         level: 'jr',
@@ -1402,8 +1639,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '08-pydantic',
-        code: '08.3',
+        id: '09-pydantic',
+        code: '09.3',
         title: 'Pydantic',
         side: 'left',
         level: 'jr',
@@ -1418,8 +1655,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '08-sqlalchemy-alembic',
-        code: '08.4',
+        id: '09-sqlalchemy-alembic',
+        code: '09.4',
         title: 'SQLAlchemy e Alembic',
         side: 'right',
         level: 'pleno',
@@ -1438,8 +1675,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '08-pytest',
-        code: '08.5',
+        id: '09-pytest',
+        code: '09.5',
         title: 'pytest',
         side: 'right',
         level: 'jr',
@@ -1454,8 +1691,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '08-uv-empacotamento-docker',
-        code: '08.6',
+        id: '09-uv-empacotamento-docker',
+        code: '09.6',
         title: 'uv, empacotamento e Docker',
         side: 'right',
         level: 'jr',
@@ -1497,7 +1734,7 @@ export const parts: Part[] = [
     },
   },
   {
-    number: '09',
+    number: '10',
     slug: 'ia-aplicada-llms-rag',
     title: 'IA APLICADA: LLMS E RAG',
     summary:
@@ -1523,8 +1760,8 @@ export const parts: Part[] = [
     ],
     topics: [
       {
-        id: '09-tokens-contexto-custo',
-        code: '09.1',
+        id: '10-tokens-contexto-custo',
+        code: '10.1',
         title: 'Tokens, contexto e custo',
         side: 'left',
         level: 'jr',
@@ -1539,8 +1776,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '09-prompting-structured-output',
-        code: '09.2',
+        id: '10-prompting-structured-output',
+        code: '10.2',
         title: 'Prompting e structured output (Zod/Pydantic)',
         side: 'left',
         level: 'jr',
@@ -1559,8 +1796,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '09-embeddings',
-        code: '09.3',
+        id: '10-embeddings',
+        code: '10.3',
         title: 'Embeddings',
         side: 'left',
         level: 'jr',
@@ -1575,8 +1812,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '09-vector-databases-pgvector',
-        code: '09.4',
+        id: '10-vector-databases-pgvector',
+        code: '10.4',
         title: 'Vector databases e pgvector',
         side: 'left',
         level: 'pleno',
@@ -1591,8 +1828,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '09-chunking-busca-hibrida',
-        code: '09.5',
+        id: '10-chunking-busca-hibrida',
+        code: '10.5',
         title: 'Chunking e busca híbrida',
         side: 'right',
         level: 'pleno',
@@ -1607,8 +1844,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '09-reranking-citacoes',
-        code: '09.6',
+        id: '10-reranking-citacoes',
+        code: '10.6',
         title: 'Reranking e citações',
         side: 'right',
         level: 'pleno',
@@ -1618,8 +1855,8 @@ export const parts: Part[] = [
         resources: [],
       },
       {
-        id: '09-evals-golden-set',
-        code: '09.7',
+        id: '10-evals-golden-set',
+        code: '10.7',
         title: 'Evals: golden set e LLM-as-judge',
         side: 'right',
         level: 'pleno',
@@ -1629,8 +1866,8 @@ export const parts: Part[] = [
         resources: [],
       },
       {
-        id: '09-evals-ci',
-        code: '09.8',
+        id: '10-evals-ci',
+        code: '10.8',
         title: 'Evals no CI',
         side: 'right',
         level: 'pleno',
@@ -1670,7 +1907,7 @@ export const parts: Part[] = [
     },
   },
   {
-    number: '10',
+    number: '11',
     slug: 'agentes-de-ia',
     title: 'AGENTES DE IA',
     summary:
@@ -1694,8 +1931,8 @@ export const parts: Part[] = [
     ],
     topics: [
       {
-        id: '10-tool-calling',
-        code: '10.1',
+        id: '11-tool-calling',
+        code: '11.1',
         title: 'Tool calling',
         side: 'left',
         level: 'pleno',
@@ -1710,8 +1947,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '10-agentes-multiagente',
-        code: '10.2',
+        id: '11-agentes-multiagente',
+        code: '11.2',
         title: 'Agentes e multiagente',
         side: 'left',
         level: 'pleno',
@@ -1721,8 +1958,8 @@ export const parts: Part[] = [
         resources: [],
       },
       {
-        id: '10-langgraph',
-        code: '10.3',
+        id: '11-langgraph',
+        code: '11.3',
         title: 'LangGraph: estado, checkpoint e human-in-the-loop',
         side: 'left',
         level: 'pleno',
@@ -1737,8 +1974,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '10-mcp',
-        code: '10.4',
+        id: '11-mcp',
+        code: '11.4',
         title: 'MCP: servidor e cliente',
         side: 'left',
         level: 'pleno',
@@ -1753,8 +1990,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '10-guardrails-prompt-injection',
-        code: '10.5',
+        id: '11-guardrails-prompt-injection',
+        code: '11.5',
         title: 'Guardrails e prompt injection',
         side: 'right',
         level: 'pleno',
@@ -1769,8 +2006,8 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '10-observabilidade-llm',
-        code: '10.6',
+        id: '11-observabilidade-llm',
+        code: '11.6',
         title: 'Observabilidade de LLM: traces e custo de tokens',
         side: 'right',
         level: 'pleno',
@@ -1785,24 +2022,19 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '10-amazon-bedrock',
-        code: '10.7',
-        title: 'Amazon Bedrock',
+        id: '11-agentes-producao',
+        code: '11.7',
+        title: 'Agentes em produção: limites, custo e fallback',
         side: 'right',
         level: 'senior',
         summary:
-          'Usar modelos de vários fornecedores pela AWS, com bases de conhecimento, agentes gerenciados e guardrails dentro da conta da empresa. Júnior e pleno chamam a API de um modelo; o sênior decide entre serviço gerenciado e solução própria pensando em custo, segurança dos dados e governança.',
-        tags: ['aws', 'bedrock', 'llm'],
-        resources: [
-          doc(
-            'Amazon Bedrock: documentação oficial',
-            'https://docs.aws.amazon.com/bedrock/',
-          ),
-        ],
+          'Rodar agentes em produção com limite de passos, tempo e gasto por execução e com fallback para um modelo mais barato ou para um fluxo fixo quando algo falha. Júnior e pleno fazem o agente funcionar; o sênior garante custo previsível, faz o produto degradar sem quebrar quando o modelo falha e mantém um jeito seguro de desligar o agente.',
+        tags: ['agentes', 'produção', 'custo', 'fallback'],
+        resources: [],
       },
       {
-        id: '10-avaliacao-agentes',
-        code: '10.8',
+        id: '11-avaliacao-agentes',
+        code: '11.8',
         title: 'Avaliação sistemática de agentes',
         side: 'right',
         level: 'senior',
@@ -1836,176 +2068,11 @@ export const parts: Part[] = [
     },
   },
   {
-    number: '11',
-    slug: 'arquitetura-distribuida',
-    title: 'ARQUITETURA DISTRIBUÍDA',
-    summary:
-      'Dividir um sistema em serviços que conversam por mensagens e continuam funcionando quando uma parte falha.',
-    tone: 'teal',
-    quarter: 'Q4',
-    priority: 'alto',
-    resources: [
-      alura(
-        'Alura: Node.js — migração de monolito para microsserviço',
-        'https://www.alura.com.br/curso-online-nodejs-migracao-monolito-para-microsservico',
-      ),
-      alura(
-        'Alura: Node.js: mensageria e arquitetura orientada a eventos',
-        'https://www.alura.com.br/curso-online-nodejs-mensageria-arquitetura-orientada-eventos',
-      ),
-      doc(
-        'Apache Kafka: documentação oficial',
-        'https://kafka.apache.org/documentation/',
-      ),
-      doc(
-        'OpenTelemetry: documentação oficial',
-        'https://opentelemetry.io/docs/',
-      ),
-    ],
-    topics: [
-      {
-        id: '11-monolito-microsservicos',
-        code: '11.1',
-        title: 'Monólito modular vs microsserviços',
-        side: 'left',
-        level: 'pleno',
-        summary:
-          'Separar o sistema em módulos com fronteiras claras e só extrair serviços quando houver motivo concreto. O júnior trabalha dentro de um serviço existente; o pleno pesa os custos de rede, deploy e consistência antes de propor uma divisão.',
-        tags: ['arquitetura', 'monólito', 'microsserviços'],
-        resources: [],
-      },
-      {
-        id: '11-filas-sqs-rabbitmq',
-        code: '11.2',
-        title: 'Filas: SQS e RabbitMQ',
-        side: 'left',
-        level: 'pleno',
-        summary:
-          'Usar filas para processar trabalho de forma assíncrona, com confirmação, reentrega e dead-letter queue. O júnior publica e consome mensagens; o pleno decide entre fila e chamada síncrona e garante que nenhuma mensagem se perca.',
-        tags: ['filas', 'sqs', 'rabbitmq', 'mensageria'],
-        resources: [
-          doc(
-            'RabbitMQ: documentação oficial',
-            'https://www.rabbitmq.com/docs',
-          ),
-          doc(
-            'Amazon SQS: documentação oficial',
-            'https://docs.aws.amazon.com/sqs/',
-          ),
-        ],
-      },
-      {
-        id: '11-kafka',
-        code: '11.3',
-        title: 'Kafka: tópicos, partições e consumer groups',
-        side: 'left',
-        level: 'pleno',
-        summary:
-          'Publicar eventos em tópicos particionados e escalar o consumo com consumer groups, preservando a ordem por chave. O júnior consome um tópico já configurado; o pleno escolhe a chave de partição, controla offsets e lida com rebalanceamento sem processar eventos duas vezes.',
-        tags: ['kafka', 'eventos', 'streaming'],
-        resources: [
-          doc('Apache Kafka: introdução', 'https://kafka.apache.org/intro'),
-        ],
-      },
-      {
-        id: '11-event-driven-outbox',
-        code: '11.4',
-        title: 'Event-driven, idempotência e outbox',
-        side: 'left',
-        level: 'senior',
-        summary:
-          'Publicar eventos de forma confiável com o padrão outbox e tornar consumidores idempotentes para aguentar mensagens duplicadas. O pleno implementa o padrão quando alguém o define; o sênior desenha o fluxo de eventos entre serviços e garante consistência eventual sem perder dados.',
-        tags: ['event-driven', 'outbox', 'idempotência'],
-        resources: [],
-      },
-      {
-        id: '11-resiliencia',
-        code: '11.5',
-        title: 'Resiliência: retry, timeout e circuit breaker',
-        side: 'right',
-        level: 'pleno',
-        summary:
-          'Definir timeouts, repetir chamadas com backoff e abrir o circuito quando um serviço dependente está fora. O júnior trata o erro da chamada; o pleno evita que a falha de um serviço derrube todos os outros em cascata.',
-        tags: ['resiliência', 'retry', 'circuit breaker'],
-        resources: [],
-      },
-      {
-        id: '11-api-gateway-bff',
-        code: '11.6',
-        title: 'API Gateway e BFF',
-        side: 'right',
-        level: 'pleno',
-        summary:
-          'Centralizar autenticação, roteamento e limites num gateway e criar um backend específico para cada tipo de cliente. O júnior adiciona rotas a um gateway existente; o pleno decide o que fica no gateway e o que fica nos serviços, sem transformá-lo num novo monólito.',
-        tags: ['api gateway', 'bff', 'arquitetura'],
-        resources: [
-          doc(
-            'Amazon API Gateway: documentação oficial',
-            'https://docs.aws.amazon.com/apigateway/',
-          ),
-        ],
-      },
-      {
-        id: '11-observabilidade-opentelemetry',
-        code: '11.7',
-        title: 'Observabilidade: OpenTelemetry, métricas e SLOs',
-        side: 'right',
-        level: 'pleno',
-        summary:
-          'Instrumentar serviços com traces, métricas e logs correlacionados e definir objetivos de nível de serviço. O júnior lê dashboards prontos; o pleno instrumenta o código, segue uma requisição entre serviços e cria alertas a partir dos SLOs.',
-        tags: ['observabilidade', 'opentelemetry', 'slo'],
-        resources: [
-          doc(
-            'OpenTelemetry: conceitos',
-            'https://opentelemetry.io/docs/concepts/',
-          ),
-          doc(
-            'Google SRE Book: objetivos de nível de serviço',
-            'https://sre.google/sre-book/service-level-objectives/',
-          ),
-        ],
-      },
-      {
-        id: '11-rate-limiting-backpressure',
-        code: '11.8',
-        title: 'Rate limiting e backpressure',
-        side: 'right',
-        level: 'senior',
-        summary:
-          'Limitar requisições por cliente e fazer o sistema desacelerar a produção quando o consumo não acompanha. O pleno aplica limites já definidos; o sênior dimensiona a capacidade e desenha o comportamento sob pico para o sistema degradar sem cair.',
-        tags: ['rate limiting', 'backpressure', 'escala'],
-        resources: [],
-      },
-    ],
-    project: {
-      title: 'Sistema de pedidos',
-      summary:
-        'Serviços de pedidos, pagamento simulado e notificações conversando por Kafka, com outbox, idempotência e circuit breaker. Cada requisição pode ser seguida por traces OpenTelemetry, e 2 SLOs ficam documentados.',
-      requirements: [
-        '3 serviços (pedidos, pagamento simulado e notificações) comunicando por Kafka',
-        'Padrão outbox na publicação e consumidores idempotentes',
-        'Circuit breaker e retry com backoff nas chamadas síncronas',
-        'Dead-letter para mensagens que falham repetidamente',
-        'Traces OpenTelemetry ponta a ponta entre os serviços',
-        '2 SLOs documentados no README, com métrica e alerta',
-      ],
-      stack: [
-        'Node.js',
-        'NestJS',
-        'Kafka',
-        'PostgreSQL',
-        'OpenTelemetry',
-        'Docker Compose',
-      ],
-      deliverable,
-    },
-  },
-  {
     number: '12',
     slug: 'algoritmos-system-design',
     title: 'ALGORITMOS E SYSTEM DESIGN',
     summary:
-      'Prática contínua ao longo do ano para entrevistas técnicas: estruturas de dados, algoritmos e desenho de sistemas que escalam.',
+      'Os tópicos de algoritmos são praticados desde a parte 02, na trilha contínua de 2 a 3 problemas por semana; system design fica para o fim, quando você já construiu sistemas de verdade.',
     tone: 'blue',
     quarter: 'Q1',
     priority: 'alto',
@@ -2109,14 +2176,25 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '12-comunicar-raciocinio',
+        id: '12-entrevistas-simuladas-ingles',
         code: '12.7',
-        title: 'Entrevista técnica: comunicar o raciocínio',
+        title: 'Entrevistas técnicas e simuladas em inglês',
         side: 'right',
         level: 'jr',
         summary:
-          'Pensar em voz alta, fazer perguntas sobre o problema, propor uma solução simples e só depois otimizar. Entrevistadores avaliam o processo tanto quanto a resposta, e muita gente reprova por resolver o problema calada.',
-        tags: ['entrevista', 'comunicação'],
+          'Pensar em voz alta, fazer perguntas sobre o problema e propor uma solução simples antes de otimizar, treinando com entrevistas simuladas, também em inglês. Entrevistadores avaliam o processo tanto quanto a resposta, e vagas remotas e internacionais fazem a etapa técnica inteira em inglês.',
+        tags: ['entrevista', 'comunicação', 'inglês'],
+        resources: [],
+      },
+      {
+        id: '12-system-design-casos-classicos',
+        code: '12.8',
+        title: 'System design: casos clássicos (encurtador, feed e chat)',
+        side: 'right',
+        level: 'senior',
+        summary:
+          'Desenhar de ponta a ponta os casos que mais caem em entrevista: encurtador de URLs, feed de rede social e chat em tempo real, com estimativa de carga e trade-offs. O pleno chega a um desenho que funciona; o sênior conduz a conversa, aponta os gargalos antes do entrevistador e justifica cada escolha de dados, cache e mensageria.',
+        tags: ['system design', 'entrevista', 'arquitetura'],
         resources: [],
       },
     ],
@@ -2218,14 +2296,14 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '13-agil-code-review-mentoria',
+        id: '13-agil-code-review',
         code: '13.5',
-        title: 'Ágil, code review e mentoria',
+        title: 'Ágil e code review',
         side: 'right',
         level: 'pleno',
         summary:
-          'Participar dos rituais ágeis, revisar código com comentários úteis e ajudar colegas menos experientes. O júnior recebe revisão; do pleno se espera revisar com critério, destravar o time e acompanhar quem está chegando.',
-        tags: ['ágil', 'code review', 'mentoria'],
+          'Participar dos rituais ágeis e revisar código com comentários úteis e objetivos. O júnior recebe revisão; do pleno se espera revisar com critério, destravar o time e manter a entrega previsível.',
+        tags: ['ágil', 'code review'],
         resources: [
           doc('Scrum Guide', 'https://scrumguides.org/scrum-guide.html'),
           doc(
@@ -2235,14 +2313,14 @@ export const parts: Part[] = [
         ],
       },
       {
-        id: '13-produto-discovery',
+        id: '13-lideranca-mentoria-produto',
         code: '13.6',
-        title: 'Produto e discovery com o cliente',
+        title: 'Liderança técnica, mentoria e produto',
         side: 'right',
         level: 'senior',
         summary:
-          'Entender o problema do cliente antes de escrever código, validar hipóteses e negociar escopo com produto. Júnior e pleno executam o que foi definido; o sênior participa da definição e corta o que não gera valor.',
-        tags: ['produto', 'discovery', 'negócio'],
+          'Conduzir as decisões técnicas do time, mentorar quem está chegando e entender o problema do cliente antes de escrever código, negociando escopo com produto. Júnior e pleno executam o que foi definido; o sênior participa da definição, forma outras pessoas e corta o que não gera valor.',
+        tags: ['liderança', 'mentoria', 'produto'],
         resources: [],
       },
       {
@@ -2263,7 +2341,7 @@ export const parts: Part[] = [
         side: 'right',
         level: 'jr',
         summary:
-          'Manter currículo e LinkedIn em português e inglês e um GitHub com projetos bem documentados fixados no perfil. É o que o recrutador vê antes de qualquer conversa, e um portfólio com deploy e README claro passa na triagem.',
+          'Manter currículo e LinkedIn em português e inglês e um GitHub com projetos bem documentados fixados no perfil. É o que o recrutador vê antes de qualquer conversa, e um portfólio com deploy e README claro passa na triagem. Comece depois da parte 04, para se candidatar a vagas júnior cedo.',
         tags: ['carreira', 'currículo', 'portfólio'],
         resources: [],
       },
@@ -2285,3 +2363,13 @@ export const parts: Part[] = [
     },
   },
 ];
+
+/** Prática de algoritmos que corre em paralelo às partes, da 02 à 12. */
+export const continuousTrack: ContinuousTrack = {
+  title: 'Trilha contínua de algoritmos',
+  summary:
+    '2 a 3 problemas por semana, da parte 02 à 12: começa com arrays e hash maps e termina em grafos e programação dinâmica.',
+  fromPart: '02',
+  toPart: '12',
+  url: 'https://neetcode.io/practice',
+};

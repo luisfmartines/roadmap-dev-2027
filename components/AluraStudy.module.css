@@ -46,6 +46,7 @@
 }
 
 .nextItem {
+  align-self: stretch; /* não passa da largura do botão: corta com "…" */
   max-width: 52ch;
   overflow: hidden;
   font-size: 12px;

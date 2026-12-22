@@ -6,10 +6,12 @@ import {
   aluraCourses,
   aluraTotalHours,
   certifications,
+  continuousTrack,
   parts,
   quarters,
   site,
 } from '@/lib/content';
+import { continuousTrackSchema } from '@/lib/schema';
 
 const numbers = parts.map((part) => part.number);
 const topics = parts.flatMap((part) => part.topics);
@@ -34,6 +36,26 @@ describe('conteúdo do roadmap', () => {
     expect(numbers).toEqual(
       Array.from({ length: 14 }, (_, i) => String(i).padStart(2, '0')),
     );
+  });
+
+  it('tem a 07 como arquitetura distribuída e a 08 como Java + Spring Boot', () => {
+    const title = (n: string) => parts.find((p) => p.number === n)?.title;
+    expect(title('07')).toBe('ARQUITETURA DISTRIBUÍDA');
+    expect(title('08')).toBe('JAVA + SPRING BOOT');
+  });
+
+  it('não menciona Bedrock em nenhum tópico ou recurso', () => {
+    const texts = [
+      ...topics.flatMap((t) => [t.id, t.title, t.summary, ...t.tags]),
+      ...resources.flatMap((r) => [r.label, r.url]),
+    ];
+    expect(texts.filter((text) => /bedrock/i.test(text))).toEqual([]);
+  });
+
+  it('tem trilha contínua válida, entre partes que existem', () => {
+    expect(continuousTrackSchema.safeParse(continuousTrack).success).toBe(true);
+    expect(numbers).toContain(continuousTrack.fromPart);
+    expect(numbers).toContain(continuousTrack.toPart);
   });
 
   it.each(parts)('parte $number tem projeto e de 2 a 4 recursos', (part) => {
@@ -139,6 +161,25 @@ describe('conteúdo do roadmap', () => {
     expect(numbers.filter((n) => !planned.has(n))).toEqual([]);
   });
 
+  it('põe cada parte de 00 a 11 em exatamente um trimestre', () => {
+    const times = (n: string) =>
+      quarters.filter((q) => q.partNumbers.includes(n)).length;
+    const wrong = numbers
+      .filter((n) => n !== '12' && n !== '13')
+      .filter((n) => times(n) !== 1);
+    expect(wrong).toEqual([]);
+  });
+
+  it('deriva os cursos do trimestre das partes dele, na ordem de estudo', () => {
+    for (const quarter of quarters) {
+      expect(quarter.courses, quarter.id).toEqual(
+        aluraCourses
+          .filter((c) => quarter.partNumbers.includes(c.partNumber))
+          .map((c) => c.name),
+      );
+    }
+  });
+
   it('só referencia partes que existem em alura e quarters', () => {
     const existing = new Set(numbers);
     const referenced = [
@@ -157,6 +198,7 @@ describe('conteúdo do roadmap', () => {
       ...resources.map((r) => r.url),
       ...aluraCourses.map((course) => course.url),
       ...aluraCareers.map((career) => career.url),
+      continuousTrack.url,
     ];
     expect(urls.length).toBeGreaterThan(0);
     expect(urls.filter((url) => !url.startsWith('https://'))).toEqual([]);
@@ -166,19 +208,19 @@ describe('conteúdo do roadmap', () => {
 describe('conteúdo da Alura', () => {
   const avulsos = aluraCourses.filter((c) => c.careers.includes('Avulso'));
 
-  it('tem 92 itens: 82 de carreira e 10 avulsos', () => {
-    expect(aluraCourses).toHaveLength(92);
-    expect(avulsos).toHaveLength(10);
+  it('tem 106 itens: 95 de carreira e 11 avulsos', () => {
+    expect(aluraCourses).toHaveLength(106);
+    expect(avulsos).toHaveLength(11);
   });
 
   it('não repete id nem URL', () => {
-    expect(new Set(aluraCourses.map((c) => c.id)).size).toBe(92);
-    expect(new Set(aluraCourses.map((c) => c.url)).size).toBe(92);
+    expect(new Set(aluraCourses.map((c) => c.id)).size).toBe(106);
+    expect(new Set(aluraCourses.map((c) => c.url)).size).toBe(106);
   });
 
-  it('numera order de 1 a 92, sem buracos, na ordem do arquivo', () => {
+  it('numera order de 1 a 106, sem buracos, na ordem do arquivo', () => {
     expect(aluraCourses.map((c) => c.order)).toEqual(
-      Array.from({ length: 92 }, (_, i) => i + 1),
+      Array.from({ length: 106 }, (_, i) => i + 1),
     );
   });
 
@@ -191,8 +233,8 @@ describe('conteúdo da Alura', () => {
     ).toEqual([]);
   });
 
-  it('tem 8 carreiras e exatamente 1 principal', () => {
-    expect(aluraCareers).toHaveLength(8);
+  it('tem 9 carreiras e exatamente 1 principal', () => {
+    expect(aluraCareers).toHaveLength(9);
     expect(aluraCareers.filter((c) => c.role === 'principal')).toHaveLength(1);
   });
 

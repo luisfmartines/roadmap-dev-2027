@@ -6,6 +6,8 @@ import {
   emptyProgress,
   fillTemplate,
   levelCounts,
+  loadProgress,
+  migrateProgressV1,
   parseProgress,
   partCount,
   projectCount,
@@ -13,6 +15,7 @@ import {
   topicCount,
   useProgress,
 } from '@/lib/progress';
+import { V1_TOPIC_IDS } from './fixtures/v1TopicIds';
 
 /** Storage em memória, como o localStorage. */
 function memoryStorage(initial: Record<string, string> = {}): Storage {
@@ -168,6 +171,114 @@ describe('progresso', () => {
 
     act(() => store.setTopic(topic.id, true));
     expect(result.current.progress.topics[topic.id]).toBe(true);
+  });
+});
+
+describe('migração do progresso salvo (v1 → v2)', () => {
+  /** Progresso gravado pela versão com a numeração antiga das partes. */
+  const v1 = {
+    topics: {
+      '00-git-pull-requests': true,
+      // Viraram um tópico só (01-componentes-hooks-estado).
+      '01-hooks-regras': true,
+      '02-nestjs': true,
+      // Antiga parte 07, de Next.js: não existe mais.
+      '07-app-router-server-components': true,
+      '07-deploy-vercel': true,
+      '08-fastapi': true,
+      '09-embeddings': true,
+      '10-mcp': true,
+      '10-amazon-bedrock': true,
+      '11-kafka': true,
+    },
+    projects: { '00': true, '07': true, '08': true, '10': true, '11': true },
+    courses: { 'nodejs-event-loop': 'doing' },
+    filter: 'pleno',
+    theme: 'dark',
+  };
+
+  const v2 = {
+    topics: {
+      '00-git-pull-requests': true,
+      '01-componentes-hooks-estado': true,
+      '02-express-nestjs': true,
+      '09-fastapi': true,
+      '10-embeddings': true,
+      '11-mcp': true,
+      '07-kafka': true,
+    },
+    projects: { '00': true, '09': true, '11': true, '07': true },
+    courses: { 'nodejs-event-loop': 'doing' },
+    filter: 'pleno',
+    theme: 'dark',
+  };
+
+  it('troca os prefixos de uma vez, sem encadear, e descarta o que saiu', () => {
+    expect(parseProgress(JSON.stringify(v1))).toEqual(v2);
+  });
+
+  it('no tópico que juntou dois, vale o mais avançado dos antigos', () => {
+    const merged = '01-componentes-hooks-estado';
+    const from = (topics: Record<string, boolean>) =>
+      migrateProgressV1({ ...emptyProgress(), topics }).topics;
+
+    expect(from({ '01-componentes-props-estado': true })).toEqual({
+      [merged]: true,
+    });
+    expect(
+      from({ '01-componentes-props-estado': false, '01-hooks-regras': true }),
+    ).toEqual({ [merged]: true });
+    expect(from({ '01-hooks-regras': false })).toEqual({});
+  });
+
+  it('leva todo tópico da v1 a um tópico que existe, menos os removidos', () => {
+    const current = new Set(parts.flatMap((p) => p.topics.map((t) => t.id)));
+    const topics = Object.fromEntries(V1_TOPIC_IDS.map((id) => [id, true]));
+    const migrated = Object.keys(
+      migrateProgressV1({ ...emptyProgress(), topics }).topics,
+    );
+
+    expect(migrated.filter((id) => !current.has(id))).toEqual([]);
+    // 106 antigos − 6 de Next.js − Bedrock − 1 da fusão na parte 01.
+    expect(migrated).toHaveLength(98);
+  });
+
+  it('grava com schemaVersion 2 e não migra de novo', () => {
+    const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify(v1) });
+
+    expect(createProgressStore(() => storage).getSnapshot()).toEqual(v2);
+    const saved = JSON.parse(storage.getItem(STORAGE_KEY)!);
+    expect(saved).toEqual({ schemaVersion: 2, ...v2 });
+
+    // Relido, o 09-fastapi da v2 continua 09-, e não vira 10-.
+    expect(loadProgress(storage.getItem(STORAGE_KEY))).toEqual({
+      progress: v2,
+      migrated: false,
+    });
+    expect(createProgressStore(() => storage).getSnapshot()).toEqual(v2);
+  });
+
+  it('toda gravação já sai com schemaVersion 2', () => {
+    const storage = memoryStorage();
+    createProgressStore(() => storage).setTopic('08-java-moderno', true);
+    expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toMatchObject({
+      schemaVersion: 2,
+      topics: { '08-java-moderno': true },
+    });
+  });
+
+  it('migra em memória mesmo se não conseguir gravar', () => {
+    const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify(v1) });
+    storage.setItem = () => {
+      throw new DOMException('cheio', 'QuotaExceededError');
+    };
+    expect(createProgressStore(() => storage).getSnapshot()).toEqual(v2);
+  });
+
+  it('não grava nada quando não há o que migrar', () => {
+    const storage = memoryStorage();
+    createProgressStore(() => storage).getSnapshot();
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
   });
 });
 

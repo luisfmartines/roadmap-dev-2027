@@ -156,6 +156,20 @@ test.describe('celular (375x812)', () => {
     });
   }
 
+  // Em 320px o nome do curso não cabe em nenhuma fonte, então o teste não
+  // depende da que o sistema usa.
+  test('o "Próximo curso" corta o nome longo sem alargar a página', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/alura');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByTestId('next-course')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
+  });
+
   test('as abas rolam na horizontal se não couberem', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto('/');

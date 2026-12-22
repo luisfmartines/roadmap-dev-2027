@@ -66,13 +66,13 @@ test.describe('sistema no escuro', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const path of ['/?topic=02-nestjs', '/alura', '/trimestres']) {
+  for (const path of ['/?topic=02-express-nestjs', '/alura', '/trimestres']) {
     test(`nenhuma violação do axe no escuro em ${path}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       // Abre o que estiver fechado, para o axe ver todo o conteúdo.
-      if (path !== '/?topic=02-nestjs') {
+      if (path !== '/?topic=02-express-nestjs') {
         await page
           .locator('main [aria-expanded="false"]')
           .evaluateAll((triggers: HTMLElement[]) =>
