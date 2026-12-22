@@ -1,10 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
+import { aluraCourses } from '@/content/alura';
 import type { Level, Part, Topic } from './schema';
 import { STORAGE_KEY } from './storageKey';
 import { THEMES, type Theme } from './theme';
 
 export { STORAGE_KEY };
+// Reexportado: os componentes de cliente já importam daqui.
+export { fillTemplate } from './template';
 
 export const LEVEL_FILTERS = ['todos', 'jr', 'pleno', 'senior'] as const;
 export type LevelFilter = (typeof LEVEL_FILTERS)[number];
@@ -120,6 +123,21 @@ export function migrateProgressV1(progress: Progress): Progress {
   return { ...progress, topics, projects };
 }
 
+/**
+ * Descarta de `courses` os ids que não estão em `courseIds` (itens que saíram
+ * de content/alura.ts); os que continuam mantêm o status. Devolve o mesmo
+ * objeto quando não há nada a descartar.
+ */
+export function pruneCourses(
+  progress: Progress,
+  courseIds: ReadonlySet<string>,
+): Progress {
+  const entries = Object.entries(progress.courses);
+  const kept = entries.filter(([id]) => courseIds.has(id));
+  if (kept.length === entries.length) return progress;
+  return { ...progress, courses: Object.fromEntries(kept) };
+}
+
 /** Estado → JSON do storage, já marcado com a versão atual do formato. */
 export function serializeProgress(progress: Progress): string {
   return JSON.stringify({
@@ -129,11 +147,15 @@ export function serializeProgress(progress: Progress): string {
 }
 
 /**
- * JSON do storage → estado, migrando dados antigos. `migrated` diz se o
- * resultado precisa ser gravado de volta. Qualquer coisa inválida vira estado
- * vazio, sem migração.
+ * JSON do storage → estado, migrando dados antigos e, com `courseIds`,
+ * descartando cursos que não existem mais. `migrated` diz se o resultado
+ * precisa ser gravado de volta. Qualquer coisa inválida vira estado vazio,
+ * sem migração.
  */
-export function loadProgress(raw: string | null): {
+export function loadProgress(
+  raw: string | null,
+  courseIds?: ReadonlySet<string>,
+): {
   progress: Progress;
   migrated: boolean;
 } {
@@ -146,10 +168,10 @@ export function loadProgress(raw: string | null): {
       typeof data === 'object' && data !== null && 'schemaVersion' in data
         ? data.schemaVersion
         : undefined;
-    if (version === PROGRESS_SCHEMA_VERSION) {
-      return { progress: result.data, migrated: false };
-    }
-    return { progress: migrateProgressV1(result.data), migrated: true };
+    const current = version === PROGRESS_SCHEMA_VERSION;
+    const progress = current ? result.data : migrateProgressV1(result.data);
+    const pruned = courseIds ? pruneCourses(progress, courseIds) : progress;
+    return { progress: pruned, migrated: !current || pruned !== progress };
   } catch {
     return { progress: emptyProgress(), migrated: false };
   }
@@ -177,9 +199,13 @@ export type ProgressStore = ReturnType<typeof createProgressStore>;
 /**
  * Estado do progresso lido e gravado em `storage`. Toda leitura e escrita
  * fica em try/catch: se o storage não existir, estiver cheio ou bloqueado, o
- * estado continua funcionando só em memória.
+ * estado continua funcionando só em memória. Com `courseIds`, cursos salvos
+ * que não estão na lista são descartados na leitura.
  */
-export function createProgressStore(getStorage: () => Storage | null) {
+export function createProgressStore(
+  getStorage: () => Storage | null,
+  courseIds?: ReadonlySet<string>,
+) {
   let state: Progress | null = null;
   const listeners = new Set<() => void>();
 
@@ -195,8 +221,9 @@ export function createProgressStore(getStorage: () => Storage | null) {
     try {
       const { progress, migrated } = loadProgress(
         getStorage()?.getItem(STORAGE_KEY) ?? null,
+        courseIds,
       );
-      // Grava já no formato novo: a migração não roda de novo.
+      // Grava já no formato novo (e sem cursos removidos): não roda de novo.
       if (migrated) save(progress);
       return progress;
     } catch {
@@ -278,7 +305,16 @@ function browserStorage(): Storage | null {
   }
 }
 
-export const progressStore = createProgressStore(browserStorage);
+// Ids dos itens atuais da Alura. Lidos do arquivo de conteúdo (validado em
+// lib/content.ts no build) para não levar o resto do conteúdo ao cliente.
+const ALURA_COURSE_IDS: ReadonlySet<string> = new Set(
+  aluraCourses.map((course) => course.id),
+);
+
+export const progressStore = createProgressStore(
+  browserStorage,
+  ALURA_COURSE_IDS,
+);
 
 // Constante: no servidor e na hidratação o estado é sempre este, igual nos
 // dois lados. O salvo entra logo depois, num segundo render.
@@ -357,14 +393,4 @@ export function levelCounts(
     if (progress.topics[topic.id]) counts[topic.level].done += 1;
   }
   return counts;
-}
-
-/** Troca cada {nome} do texto pelo valor correspondente. */
-export function fillTemplate(
-  template: string,
-  values: Record<string, string | number>,
-): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
 }
