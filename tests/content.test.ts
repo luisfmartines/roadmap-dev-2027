@@ -285,9 +285,17 @@ describe('conteúdo da Alura', () => {
     ).toEqual([]);
   });
 
-  it('não aponta recurso de parte para página de categoria da Alura', () => {
+  it('tem pelo menos 1 item em cada parte, de 00 a 13', () => {
+    const empty = numbers.filter(
+      (n) => !aluraCourses.some((course) => course.partNumber === n),
+    );
+    expect(numbers).toHaveLength(14);
+    expect(empty).toEqual([]);
+  });
+
+  it('não aponta recurso de parte para categoria, formação ou artigo da Alura', () => {
     const category = resources.filter((r) =>
-      /alura\.com\.br\/(cursos-online-|artigos\/)/.test(r.url),
+      /alura\.com\.br\/(cursos-online-|formacao-|artigos\/)/.test(r.url),
     );
     expect(category.map((r) => r.url)).toEqual([]);
   });

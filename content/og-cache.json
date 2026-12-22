@@ -519,6 +519,10 @@
     "image": "https://www.alura.com.br/assets/api/share/curso-padroes-projeto-typescript-api-arquitetura-limpa.png",
     "fetchedAt": "2026-12-20T02:02:19.445Z"
   },
+  "https://www.alura.com.br/curso-online-pgsql-comandos-dml-ddl": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-pgsql-comandos-dml-ddl.png",
+    "fetchedAt": "2026-12-22T04:16:07.564Z"
+  },
   "https://www.alura.com.br/curso-online-protocolos-agentes-inteligentes": {
     "image": "https://www.alura.com.br/assets/api/share/curso-protocolos-agentes-inteligentes.png",
     "fetchedAt": "2026-12-20T02:02:17.383Z"
@@ -542,14 +546,6 @@
   "https://www.alura.com.br/curso-online-typescript-construcao-api-tipagem-segura": {
     "image": "https://www.alura.com.br/assets/api/share/curso-typescript-construcao-api-tipagem-segura.png",
     "fetchedAt": "2026-12-20T02:02:10.219Z"
-  },
-  "https://www.alura.com.br/formacao-aws-certified-cloud-practitioner": {
-    "image": "https://www.alura.com.br/assets/api/formacoes/share/formacao-aws-certified-cloud-practitioner.jpg",
-    "fetchedAt": "2026-12-20T02:02:14.939Z"
-  },
-  "https://www.alura.com.br/formacao-postgresql": {
-    "image": "https://www.alura.com.br/assets/api/formacoes/share/formacao-postgresql.jpg",
-    "fetchedAt": "2026-12-20T02:02:11.948Z"
   },
   "https://www.conventionalcommits.org/en/v1.0.0/": {
     "image": null,

@@ -58,16 +58,64 @@ export const site = siteSchema.parse({
       },
       opcoes: { todo: 'A fazer', doing: 'Em andamento', done: 'Feito' },
     },
+    trilha: {
+      praticar: 'Lista de problemas no NeetCode',
+    },
     naoCobre: {
       titulo: 'O que a Alura não cobre',
       itens: [
-        'Playwright (só há curso para Angular)',
-        'Testcontainers',
-        'k6',
-        'pgvector',
-        'Zustand',
-        'React Query',
+        {
+          nome: 'Prática de algoritmos para entrevistas',
+          links: [{ label: 'NeetCode', url: 'https://neetcode.io/practice' }],
+        },
+        {
+          nome: 'System design clássico',
+          links: [
+            {
+              label: 'System Design Primer',
+              url: 'https://github.com/donnemartin/system-design-primer',
+            },
+            {
+              label: 'Designing Data-Intensive Applications (livro)',
+              url: 'https://dataintensive.net/',
+            },
+          ],
+        },
+        {
+          nome: 'Kafka com Node.js',
+          links: [{ label: 'KafkaJS', url: 'https://kafka.js.org/' }],
+        },
+        {
+          nome: 'Busca vetorial no PostgreSQL',
+          links: [
+            { label: 'pgvector', url: 'https://github.com/pgvector/pgvector' },
+          ],
+        },
+        {
+          nome: 'Testcontainers com Node.js',
+          links: [
+            {
+              label: 'Testcontainers for Node.js',
+              url: 'https://node.testcontainers.org/',
+            },
+          ],
+        },
       ],
+      parcial: {
+        titulo: 'Cobre só em parte',
+        itens: [
+          {
+            nome: 'Testes de carga com k6',
+            detalhe: 'só dentro do curso de Prometheus e Grafana',
+            links: [
+              {
+                label: 'k6: documentação oficial',
+                url: 'https://grafana.com/docs/k6/latest/',
+              },
+            ],
+          },
+        ],
+      },
       nota: 'Inglês e desafios de system design só existem no plano Pro.',
     },
     complementos: {

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { parts } from '@/lib/content';
+import { aluraCourses, parts } from '@/lib/content';
 import {
   createProgressStore,
   emptyProgress,
@@ -10,10 +10,12 @@ import {
   migrateProgressV1,
   parseProgress,
   partCount,
+  pruneCourses,
   projectCount,
   STORAGE_KEY,
   topicCount,
   useProgress,
+  type Progress,
 } from '@/lib/progress';
 import { V1_TOPIC_IDS } from './fixtures/v1TopicIds';
 
@@ -279,6 +281,65 @@ describe('migração do progresso salvo (v1 → v2)', () => {
     const storage = memoryStorage();
     createProgressStore(() => storage).getSnapshot();
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('cursos que saíram de content/alura.ts', () => {
+  const ids = new Set(aluraCourses.map((course) => course.id));
+  const [first, second] = aluraCourses;
+  const saved: { schemaVersion: number } & Progress = {
+    schemaVersion: 2,
+    ...emptyProgress(),
+    topics: { [topic.id]: true },
+    courses: {
+      [first!.id]: 'done',
+      [second!.id]: 'doing',
+      'curso-que-saiu': 'done',
+      'outro-que-saiu': 'doing',
+    },
+  };
+
+  it('descarta só os ids que não existem mais e mantém o status dos outros', () => {
+    const progress: Progress = { ...emptyProgress(), courses: saved.courses };
+    expect(pruneCourses(progress, ids).courses).toEqual({
+      [first!.id]: 'done',
+      [second!.id]: 'doing',
+    });
+  });
+
+  it('devolve o mesmo objeto quando não há o que descartar', () => {
+    const progress: Progress = {
+      ...emptyProgress(),
+      courses: { [first!.id]: 'done' },
+    };
+    expect(pruneCourses(progress, ids)).toBe(progress);
+  });
+
+  it('descarta na leitura, grava o resultado e não mexe nos tópicos', () => {
+    const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify(saved) });
+    const snapshot = createProgressStore(() => storage, ids).getSnapshot();
+    expect(snapshot.courses).toEqual({
+      [first!.id]: 'done',
+      [second!.id]: 'doing',
+    });
+    expect(snapshot.topics).toEqual({ [topic.id]: true });
+    expect(JSON.parse(storage.getItem(STORAGE_KEY)!).courses).toEqual(
+      snapshot.courses,
+    );
+  });
+
+  it('não regrava quando todos os cursos salvos existem', () => {
+    const raw = JSON.stringify({
+      ...saved,
+      courses: { [first!.id]: 'done' },
+    });
+    expect(loadProgress(raw, ids).migrated).toBe(false);
+  });
+
+  it('sem lista de ids, não descarta nada', () => {
+    expect(loadProgress(JSON.stringify(saved)).progress.courses).toEqual(
+      saved.courses,
+    );
   });
 });
 

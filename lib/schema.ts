@@ -27,6 +27,14 @@ const template = (...keys: string[]) =>
     `use os marcadores ${keys.map((key) => `{${key}}`).join(', ')}`,
   );
 
+/** Assunto fora da Alura, com onde estudar. */
+const gapItem = z.strictObject({
+  nome: text,
+  /** Ressalva curta, ex.: "só dentro do curso de Prometheus e Grafana". */
+  detalhe: text.optional(),
+  links: z.array(z.strictObject({ label: text, url: httpsUrl })).min(1),
+});
+
 export const siteSchema = z.strictObject({
   titulo: text,
   subtitulo: text,
@@ -106,10 +114,20 @@ export const siteSchema = z.strictObject({
       siglas: z.record(text, text),
       opcoes: z.strictObject({ todo: text, doing: text, done: text }),
     }),
+    /** Bloco "Trilha contínua de algoritmos"; título e resumo vêm de continuousTrack. */
+    trilha: z.strictObject({
+      /** Link externo para a lista de problemas. */
+      praticar: text,
+    }),
     /** Bloco "O que a Alura não cobre", abaixo das seções por parte. */
     naoCobre: z.strictObject({
       titulo: text,
-      itens: z.array(text).min(1),
+      itens: z.array(gapItem).min(1),
+      /** O que a Alura cobre só em parte. */
+      parcial: z.strictObject({
+        titulo: text,
+        itens: z.array(gapItem).min(1),
+      }),
       nota: text,
     }),
     complementos: z.strictObject({

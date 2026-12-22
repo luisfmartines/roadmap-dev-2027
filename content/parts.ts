@@ -549,8 +549,8 @@ export const parts: Part[] = [
     priority: 'crítico',
     resources: [
       alura(
-        'Alura: Trilha SQL com PostgreSQL',
-        'https://www.alura.com.br/formacao-postgresql',
+        'Alura: PostgreSQL: comandos DML e DDL',
+        'https://www.alura.com.br/curso-online-pgsql-comandos-dml-ddl',
       ),
       doc(
         'PostgreSQL: documentação oficial',
@@ -1057,10 +1057,6 @@ export const parts: Part[] = [
     quarter: 'Q2',
     priority: 'crítico',
     resources: [
-      alura(
-        'Alura: formação AWS Certified Cloud Practitioner',
-        'https://www.alura.com.br/formacao-aws-certified-cloud-practitioner',
-      ),
       alura(
         'Alura: Cloud: realize o deploy de aplicações na AWS',
         'https://www.alura.com.br/curso-online-cloud-realize-deploy-aplicacoes-aws',

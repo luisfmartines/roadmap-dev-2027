@@ -119,3 +119,34 @@ test('seção fechada não é desenhada; ao fechar, some só depois da animaçã
   expect(during).toBe(true);
   await expect.poll(rendered).toBe(false);
 });
+
+test('mostra a trilha contínua e o que a Alura não cobre, com os links', async ({
+  page,
+}) => {
+  await page.goto('/alura');
+  const track = page.locator('section[aria-labelledby="alura-trilha"]');
+  await expect(track).toContainText('Trilha contínua de algoritmos');
+  await expect(
+    track.getByRole('link', { name: /Lista de problemas no NeetCode/ }),
+  ).toHaveAttribute('href', 'https://neetcode.io/practice');
+  await expect(
+    track.getByRole('link', { name: 'Ver tópicos da parte 12' }),
+  ).toHaveAttribute('href', /^\/\?topic=12-/);
+
+  const gaps = page.locator('section[aria-labelledby="alura-nao-cobre"]');
+  for (const name of [
+    /^NeetCode/,
+    /^System Design Primer/,
+    /^Designing Data-Intensive Applications/,
+    /^KafkaJS/,
+    /^pgvector/,
+    /^Testcontainers for Node\.js/,
+    /^k6/,
+  ]) {
+    await expect(gaps.getByRole('link', { name })).toBeVisible();
+  }
+  await expect(gaps).toContainText('Cobre só em parte');
+  await expect(gaps).toContainText(
+    'só dentro do curso de Prometheus e Grafana',
+  );
+});
