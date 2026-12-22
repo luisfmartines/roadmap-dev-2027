@@ -68,7 +68,7 @@ describe('contagens', () => {
       ...done(aluraCourses[0]!.id),
       [aluraCourses[1]!.id]: 'doing',
     };
-    expect(doneCount(aluraCourses, statuses)).toEqual({ done: 1, total: 92 });
+    expect(doneCount(aluraCourses, statuses)).toEqual({ done: 1, total: 106 });
   });
 
   it('conta um item de duas carreiras para as duas', () => {
@@ -84,9 +84,9 @@ describe('contagens', () => {
     });
     expect(counts['desenvolvimento-backend-python']).toEqual({
       done: 1,
-      total: 7,
+      total: 6,
     });
-    expect(counts['devops-engineering']).toEqual({ done: 0, total: 9 });
+    expect(counts['devops-engineering']).toEqual({ done: 0, total: 10 });
   });
 
   it('fecha 100% de cada carreira quando tudo está Feito', () => {
@@ -127,7 +127,7 @@ describe('aluraSummaryByPart', () => {
     expect(Object.keys(summary).sort()).toEqual(parts.map((p) => p.number));
     expect(summary['00']).toEqual({ courses: 6, hours: 56 });
     const total = Object.values(summary).reduce((t, s) => t + s.courses, 0);
-    expect(total).toBe(92);
+    expect(total).toBe(106);
   });
 });
 

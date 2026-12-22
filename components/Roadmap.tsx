@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useEffectEvent, useId, useMemo, useState } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useMemo,
+  useState,
+} from 'react';
 import {
   closeTopic,
   currentTopic,
@@ -9,14 +16,16 @@ import {
   type OpenTopics,
 } from '@/lib/openTopics';
 import type { PartAluraSummary } from '@/lib/alura';
+import { EXPAND_SETTLE_MS, prefersReducedMotion } from '@/lib/motion';
 import { fillTemplate } from '@/lib/progress';
-import type { Labels, Part } from '@/lib/schema';
+import type { ContinuousTrack as Track, Labels, Part } from '@/lib/schema';
 import {
   DESKTOP_QUERY,
   MOBILE_QUERY,
   useMediaQuery,
 } from '@/lib/useMediaQuery';
 import { topicDomId, useUrlTopic } from '@/lib/useUrlTopic';
+import { ContinuousTrack } from './ContinuousTrack';
 import { PartSection } from './PartSection';
 import { SidePanel } from './SidePanel';
 import { TopicDetails } from './TopicDetails';
@@ -26,6 +35,8 @@ type Props = {
   labels: Labels;
   /** Número da parte → cursos e horas da Alura, para o resumo do nó. */
   aluraByPart?: Record<string, PartAluraSummary>;
+  /** Trilha contínua: o aviso aparece antes da parte em que ela começa. */
+  track?: Track;
 };
 
 /**
@@ -36,7 +47,7 @@ type Props = {
  * aparece no SidePanel (bottom sheet) em vez de expandir o cartão; a partir de
  * 1024px, "Ver detalhes" abre o tópico expandido também no drawer.
  */
-export function Roadmap({ parts, labels, aluraByPart = {} }: Props) {
+export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
   const [open, setOpen] = useState<OpenTopics>([]);
   const [details, setDetails] = useState<string | null>(null);
   const [shownId, setShownId] = useState<string | null>(null);
@@ -77,6 +88,25 @@ export function Roadmap({ parts, labels, aluraByPart = {} }: Props) {
         : openTopic(open, topicId),
     );
   }
+
+  /** Abre o tópico pedido pelo aviso da trilha e rola até ele já aberto. */
+  function openFromTrack(topicId: string) {
+    update(openTopic(open, topicId));
+    const reduced = prefersReducedMotion();
+    window.setTimeout(
+      () => {
+        document.getElementById(topicDomId(topicId))?.scrollIntoView({
+          behavior: reduced ? 'instant' : 'smooth',
+          block: 'center',
+        });
+      },
+      reduced ? 0 : EXPAND_SETTLE_MS,
+    );
+  }
+
+  const trackTopicId = track
+    ? parts.find((part) => part.number === track.toPart)?.topics[0]?.id
+    : undefined;
 
   function closePanel() {
     setDetails(null);
@@ -123,15 +153,24 @@ export function Roadmap({ parts, labels, aluraByPart = {} }: Props) {
   return (
     <>
       {parts.map((part) => (
-        <PartSection
-          key={part.slug}
-          part={part}
-          labels={labels}
-          openTopicId={openTopicOfPart(open, part.number)}
-          onToggleTopic={toggle}
-          panel={panel}
-          alura={aluraByPart[part.number]}
-        />
+        <Fragment key={part.slug}>
+          {track?.fromPart === part.number ? (
+            <ContinuousTrack
+              track={track}
+              labels={labels}
+              topicId={trackTopicId}
+              onOpenTopic={openFromTrack}
+            />
+          ) : null}
+          <PartSection
+            part={part}
+            labels={labels}
+            openTopicId={openTopicOfPart(open, part.number)}
+            onToggleTopic={toggle}
+            panel={panel}
+            alura={aluraByPart[part.number]}
+          />
+        </Fragment>
       ))}
       <SidePanel
         id={panelId}

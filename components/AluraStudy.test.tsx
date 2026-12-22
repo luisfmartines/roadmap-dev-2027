@@ -43,16 +43,16 @@ describe('AluraStudy', () => {
 
   it('mostra totais, progresso geral e o próximo item', () => {
     renderStudy();
-    expect(screen.getByText('92 itens · 878h')).toBeInTheDocument();
+    expect(screen.getByText('106 itens · 1038h')).toBeInTheDocument();
     expect(screen.getByTestId('alura-progress')).toHaveTextContent(
-      '0 de 92 feitos',
+      '0 de 106 feitos',
     );
     expect(screen.getByTestId('next-course')).toHaveTextContent(
       `Próximo curso1. ${first.name}`,
     );
   });
 
-  it('lista as 8 carreiras, com a principal em destaque e a nota de cada uma', () => {
+  it('lista as 9 carreiras, com a principal em destaque e a nota de cada uma', () => {
     renderStudy();
     for (const career of aluraCareers) {
       const card = screen.getByTestId(`career-${career.slug}`);
@@ -111,7 +111,7 @@ describe('AluraStudy', () => {
       '1',
     );
     expect(screen.getByTestId('alura-progress')).toHaveTextContent(
-      '1 de 92 feitos',
+      '1 de 106 feitos',
     );
     expect(screen.getByTestId('next-course')).toHaveTextContent(
       `2. ${second.name}`,

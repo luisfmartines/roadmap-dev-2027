@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/luisfmartines/roadmap-dev-2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/luisfmartines/roadmap-dev-2027/actions/workflows/ci.yml)
 
-Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site interativo. São 14 partes, 106 tópicos e 14 projetos práticos, com o progresso salvo no navegador.
+Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site interativo. São 14 partes, 110 tópicos e 14 projetos práticos, com o progresso salvo no navegador.
 
 **[Abrir o site](https://roadmap-dev-2027.vercel.app)** · [Funcionalidades](#funcionalidades) · [Decisões técnicas](#decisões-técnicas) · [Qualidade](#qualidade) · [Como rodar](#como-rodar)
 
@@ -13,7 +13,7 @@ Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site in
 - **O que é:** um site em Next.js 16 e React 19, com TypeScript estrito, publicado na Vercel. Não tem login nem banco de dados.
 - **Interface feita à mão:** animações, curvas SVG, painel arrastável e ícones são próprios. As únicas dependências de produção são Next.js, React e Zod.
 - **Acessibilidade testada:** as três páginas passam pelo axe (WCAG 2.2 AA) nos temas claro e escuro, e a navegação por teclado tem testes.
-- **Testes:** 210 de unidade e componente e 62 cenários no navegador, todos rodando no CI a cada pull request.
+- **Testes:** 222 de unidade e componente e 62 cenários no navegador, todos rodando no CI a cada pull request.
 
 ## Funcionalidades
 
@@ -21,12 +21,13 @@ Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site in
 
 [Abrir a página](https://roadmap-dev-2027.vercel.app/)
 
-- As 14 partes vão da base de engenharia a agentes de IA e arquitetura distribuída. Curvas ligam cada parte aos seus tópicos e ao projeto.
+- As 14 partes começam pela base de engenharia, React com Next.js e Node, passam por cloud, arquitetura distribuída, Java e Python e chegam a agentes de IA. Algoritmos e carreira correm em paralelo do começo ao fim. Curvas ligam cada parte aos seus tópicos e ao projeto.
+- Um aviso antes da parte 02 lembra a trilha contínua de algoritmos: de 2 a 3 problemas por semana até a parte 12.
 - Cada tópico abre no lugar, com resumo, tags e links de estudo com imagem de prévia.
 - Cada projeto prático traz requisitos, stack e entregável.
 - Tópicos e projetos podem ser marcados como feitos. O topo mostra o total e o progresso por nível.
 - O filtro destaca os tópicos de nível júnior, pleno ou sênior sem mudar nada de lugar.
-- O tópico aberto vai para a URL, então dá para compartilhar o link direto: [`/?topic=02-nestjs`](https://roadmap-dev-2027.vercel.app/?topic=02-nestjs).
+- O tópico aberto vai para a URL, então dá para compartilhar o link direto: [`/?topic=02-express-nestjs`](https://roadmap-dev-2027.vercel.app/?topic=02-express-nestjs).
 
 ### Estude na Alura
 
@@ -34,7 +35,7 @@ Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site in
 
 ![Página Estude na Alura, com o progresso geral, o botão Próximo curso e as carreiras de origem](docs/screens/etapa-6-alura.png)
 
-- São 92 itens da Alura em ordem de estudo, somando 878 horas, separados por parte e nível.
+- São 106 itens da Alura em ordem de estudo, somando 1.038 horas, separados por parte e nível.
 - Cada item pode estar a fazer, em andamento ou feito.
 - O botão "Próximo curso" leva ao primeiro item ainda não concluído.
 - Há barras de progresso por carreira, complementos gratuitos e uma tabela de certificações com preço e prioridade.
@@ -43,7 +44,8 @@ Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site in
 
 [Abrir a página](https://roadmap-dev-2027.vercel.app/trimestres)
 
-- Uma linha do tempo mostra foco, cursos, entregável e marcos de cada trimestre, com o atual em destaque.
+- Uma linha do tempo mostra foco, cursos, entregável e marcos de cada trimestre, com o atual em destaque. É o ritmo ideal: no ritmo real, cada trimestre pode levar de 4 a 6 meses.
+- Os cursos de cada trimestre saem das partes dele, direto do catálogo da Alura.
 - O progresso de cada trimestre é calculado a partir do que foi marcado no roadmap.
 - Os atalhos das partes levam ao ponto certo do roadmap.
 
@@ -99,6 +101,8 @@ Enquanto um cartão abre ou fecha, a medição se repete a cada quadro, e as cur
 O progresso vive no `localStorage`, que não existe no servidor. Com `useSyncExternalStore`, [`lib/progress.ts`](lib/progress.ts) usa um estado vazio no servidor e na hidratação e só depois lê o que está salvo, sem erro de hidratação. Todos os componentes leem o mesmo estado, e abas abertas ao mesmo tempo ficam sincronizadas.
 
 Os dados salvos passam pelo Zod: um campo corrompido volta ao padrão sem apagar o resto. Se o `localStorage` estiver bloqueado, o site funciona só em memória.
+
+O dado salvo tem um `schemaVersion`. Quando as partes foram renumeradas, o progresso antigo passou a ser migrado na primeira leitura: os ids dos tópicos e os números dos projetos mudam para a numeração nova, o que saiu do roadmap é descartado, e o resultado é gravado com `schemaVersion: 2` para a migração não rodar de novo.
 
 ### Imagens OG no build
 
@@ -195,14 +199,14 @@ Para acrescentar um tópico, inclua um item em `topics` na parte certa de [`cont
 
 ```ts
 {
-  id: '07-novo-topico', // número da parte + slug, único no site
-  code: '07.7', // parte + posição na lista (aqui, o sétimo)
+  id: '09-novo-topico', // número da parte + slug, único no site
+  code: '09.7', // parte + posição na lista (aqui, o sétimo)
   title: 'Título do tópico',
   side: 'left', // lado do cartão: 'left' ou 'right'
   level: 'jr', // 'jr', 'pleno' ou 'senior'
   summary: 'O que é e por que as vagas pedem.',
-  tags: ['next.js'],
-  resources: [doc('Next.js: documentação', 'https://nextjs.org/docs')],
+  tags: ['python'],
+  resources: [doc('FastAPI: documentação', 'https://fastapi.tiangolo.com')],
 }
 ```
 
@@ -211,6 +215,6 @@ Regras que mais pegam:
 - cada parte tem de 4 a 8 tópicos, e o `code` segue a ordem da lista;
 - um tópico tem até 3 recursos, e uma parte, de 2 a 4;
 - links precisam ser `https`;
-- o progresso salvo usa o `id` do tópico: se você mudar o `id`, quem já marcou aquele tópico perde a marcação.
+- o progresso salvo usa o `id` do tópico: se você mudar o `id`, quem já marcou aquele tópico perde a marcação, a menos que a mudança entre na migração de [`lib/progress.ts`](lib/progress.ts).
 
 As regras completas estão em [`lib/schema.ts`](lib/schema.ts). Se algo estiver errado, o build falha e a mensagem aponta o campo. Depois de editar, rode `npm test`.

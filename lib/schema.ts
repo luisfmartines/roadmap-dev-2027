@@ -134,6 +134,8 @@ export const siteSchema = z.strictObject({
     descricao: text,
     /** Ano do plano: antes dele, o Q1 fica em destaque; depois, nenhum. */
     ano: z.number().int().min(2000),
+    /** Linha abaixo do título: o plano é o ritmo ideal, não um prazo. */
+    ritmo: text,
     faixa: text,
     agora: text,
     foco: text,
@@ -168,6 +170,15 @@ export const siteSchema = z.strictObject({
       ver: text,
       /** Completa o link para leitores de tela, ex.: "da parte 03". */
       verParte: template('parte'),
+    }),
+    /** Aviso da trilha contínua, no roadmap. */
+    trilha: z.strictObject({
+      /** Link que abre o primeiro tópico da última parte da trilha. */
+      verTopicos: text,
+      /** Completa o link para leitores de tela, ex.: "da parte 12". */
+      verTopicosParte: template('parte'),
+      /** Link externo para a lista de problemas. */
+      praticar: text,
     }),
     /** Painel com o conteúdo do tópico: bottom sheet ou drawer. */
     painel: z.strictObject({
@@ -311,6 +322,23 @@ export const partsSchema = z.array(partSchema).superRefine((parts, ctx) => {
     });
   });
 });
+
+/**
+ * Prática que corre em paralelo às partes, de `fromPart` a `toPart`. Que as
+ * duas partes existem é conferido em lib/content.ts, junto com as partes.
+ */
+export const continuousTrackSchema = z
+  .strictObject({
+    title: text,
+    summary: text,
+    fromPart: partNumber,
+    toPart: partNumber,
+    url: httpsUrl,
+  })
+  .refine(({ fromPart, toPart }) => fromPart < toPart, {
+    message: 'fromPart deve vir antes de toPart',
+    path: ['toPart'],
+  });
 
 /** Nível dentro da carreira da Alura; "—" para itens avulsos. */
 const careerLevel = z.enum(['Base', 'N1', 'N2', 'N3', '—']);
@@ -476,7 +504,6 @@ export const quarterSchema = z.strictObject({
   months: text,
   focus: text,
   partNumbers: z.array(partNumber).min(1),
-  courses: z.array(text),
   deliverable: text,
   milestones: z.array(text),
 });
@@ -495,8 +522,12 @@ export type OgCache = z.infer<typeof ogCacheSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Part = z.infer<typeof partSchema>;
+export type ContinuousTrack = z.infer<typeof continuousTrackSchema>;
 export type AluraCourse = z.infer<typeof aluraCourseSchema>;
 export type AluraCareer = z.infer<typeof aluraCareerSchema>;
 export type AluraCatalog = z.infer<typeof aluraCatalogSchema>;
 export type Certification = z.infer<typeof certificationSchema>;
-export type Quarter = z.infer<typeof quarterSchema>;
+/** Trimestre como escrito em content/quarters.ts. */
+export type QuarterContent = z.infer<typeof quarterSchema>;
+/** Trimestre com os cursos da Alura das suas partes, derivados em lib/content.ts. */
+export type Quarter = QuarterContent & { courses: string[] };

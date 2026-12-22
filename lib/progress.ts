@@ -36,15 +36,128 @@ export function emptyProgress(): Progress {
   return { topics: {}, projects: {}, courses: {}, filter: 'todos' };
 }
 
+// ——— Migração do formato salvo ———
+//
+// A chave continua "roadmap:v1"; o formato do dado é marcado por
+// `schemaVersion`. Sem ele (ou com outro valor), o dado é da numeração antiga
+// das partes (v1) e é migrado ao ler. O resultado é gravado com
+// schemaVersion 2, então a migração roda uma vez só.
+
+export const PROGRESS_SCHEMA_VERSION = 2;
+
+/**
+ * Renumeração das partes da v1 para a v2. Aplicada a cada id uma vez só, sem
+ * encadear: o antigo 08- vira 09-, e não 10-.
+ */
+const PART_RENUMBERING: Readonly<Record<string, string>> = {
+  '11': '07',
+  '08': '09',
+  '09': '10',
+  '10': '11',
+};
+
+/**
+ * Tópicos da v1 que não existem mais: a antiga parte 07 (Next.js, que virou
+ * um tópico da parte 01) e o tópico de Amazon Bedrock. Ids da v1.
+ */
+const REMOVED_V1_TOPICS: ReadonlySet<string> = new Set([
+  '07-app-router-server-components',
+  '07-data-fetching-cache',
+  '07-route-handlers-server-actions',
+  '07-autenticacao',
+  '07-seo-metadata',
+  '07-deploy-vercel',
+  '10-amazon-bedrock',
+]);
+
+/** Projetos da v1 que não existem mais: o blog da antiga parte 07. */
+const REMOVED_V1_PROJECTS: ReadonlySet<string> = new Set(['07']);
+
+/**
+ * Tópicos que mudaram de id na v2 além do número da parte (ids da v1 → v2).
+ * Os dois primeiros viraram um tópico só: fica feito se qualquer um estava.
+ */
+const RENAMED_V1_TOPICS: Readonly<Record<string, string>> = {
+  '01-componentes-props-estado': '01-componentes-hooks-estado',
+  '01-hooks-regras': '01-componentes-hooks-estado',
+  '02-nestjs': '02-express-nestjs',
+  '04-playwright-e2e': '04-e2e-cypress-playwright',
+  '12-comunicar-raciocinio': '12-entrevistas-simuladas-ingles',
+  '13-agil-code-review-mentoria': '13-agil-code-review',
+  '13-produto-discovery': '13-lideranca-mentoria-produto',
+};
+
+function renumberPart(number: string): string {
+  return PART_RENUMBERING[number] ?? number;
+}
+
+/** Id de tópico da v1 → v2, ou null se o tópico não existe mais. */
+function migrateTopicId(id: string): string | null {
+  if (REMOVED_V1_TOPICS.has(id)) return null;
+  const renamed = RENAMED_V1_TOPICS[id];
+  if (renamed) return renamed;
+  const match = /^(\d{2})-(.+)$/.exec(id);
+  return match ? `${renumberPart(match[1]!)}-${match[2]}` : id;
+}
+
+/**
+ * Progresso da v1 → v2: troca os ids dos tópicos e os números dos projetos e
+ * descarta o que não existe mais. Função pura; cursos, filtro e tema não
+ * mudam.
+ */
+export function migrateProgressV1(progress: Progress): Progress {
+  const topics: Record<string, boolean> = {};
+  for (const [id, done] of Object.entries(progress.topics)) {
+    const next = migrateTopicId(id);
+    // Tópico que juntou dois: vale o status mais avançado (feito ganha).
+    if (next && done) topics[next] = true;
+  }
+  const projects: Record<string, boolean> = {};
+  for (const [number, done] of Object.entries(progress.projects)) {
+    if (REMOVED_V1_PROJECTS.has(number) || !done) continue;
+    projects[renumberPart(number)] = true;
+  }
+  return { ...progress, topics, projects };
+}
+
+/** Estado → JSON do storage, já marcado com a versão atual do formato. */
+export function serializeProgress(progress: Progress): string {
+  return JSON.stringify({
+    schemaVersion: PROGRESS_SCHEMA_VERSION,
+    ...progress,
+  });
+}
+
+/**
+ * JSON do storage → estado, migrando dados antigos. `migrated` diz se o
+ * resultado precisa ser gravado de volta. Qualquer coisa inválida vira estado
+ * vazio, sem migração.
+ */
+export function loadProgress(raw: string | null): {
+  progress: Progress;
+  migrated: boolean;
+} {
+  if (!raw) return { progress: emptyProgress(), migrated: false };
+  try {
+    const data: unknown = JSON.parse(raw);
+    const result = progressSchema.safeParse(data);
+    if (!result.success) return { progress: emptyProgress(), migrated: false };
+    const version =
+      typeof data === 'object' && data !== null && 'schemaVersion' in data
+        ? data.schemaVersion
+        : undefined;
+    if (version === PROGRESS_SCHEMA_VERSION) {
+      return { progress: result.data, migrated: false };
+    }
+    return { progress: migrateProgressV1(result.data), migrated: true };
+  } catch {
+    return { progress: emptyProgress(), migrated: false };
+  }
+}
+
 /** JSON do storage → estado. Qualquer coisa inválida vira estado vazio. */
 export function parseProgress(raw: string | null): Progress {
-  if (!raw) return emptyProgress();
-  try {
-    const result = progressSchema.safeParse(JSON.parse(raw));
-    return result.success ? result.data : emptyProgress();
-  } catch {
-    return emptyProgress();
-  }
+  return loadProgress(raw).progress;
 }
 
 /** Guarda só o que está marcado: desmarcar remove a entrada. */
@@ -70,9 +183,22 @@ export function createProgressStore(getStorage: () => Storage | null) {
   let state: Progress | null = null;
   const listeners = new Set<() => void>();
 
+  function save(progress: Progress) {
+    try {
+      getStorage()?.setItem(STORAGE_KEY, serializeProgress(progress));
+    } catch {
+      // Sem storage: segue em memória.
+    }
+  }
+
   function read(): Progress {
     try {
-      return parseProgress(getStorage()?.getItem(STORAGE_KEY) ?? null);
+      const { progress, migrated } = loadProgress(
+        getStorage()?.getItem(STORAGE_KEY) ?? null,
+      );
+      // Grava já no formato novo: a migração não roda de novo.
+      if (migrated) save(progress);
+      return progress;
     } catch {
       return emptyProgress();
     }
@@ -96,11 +222,7 @@ export function createProgressStore(getStorage: () => Storage | null) {
 
   function update(change: (current: Progress) => Progress) {
     state = change(getSnapshot());
-    try {
-      getStorage()?.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Sem storage: segue em memória.
-    }
+    save(state);
     emit();
   }
 

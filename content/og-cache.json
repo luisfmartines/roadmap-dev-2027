@@ -3,6 +3,10 @@
     "image": null,
     "fetchedAt": "2026-12-20T02:02:15.466Z"
   },
+  "https://12factor.net/logs": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:05.519Z"
+  },
   "https://adr.github.io": {
     "image": null,
     "fetchedAt": "2026-12-20T02:02:20.040Z"
@@ -35,6 +39,10 @@
     "image": null,
     "fetchedAt": "2026-12-20T02:02:16.868Z"
   },
+  "https://beanvalidation.org/": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:06.008Z"
+  },
   "https://cheatsheetseries.owasp.org": {
     "image": null,
     "fetchedAt": "2026-12-20T02:02:11.913Z"
@@ -46,6 +54,10 @@
   "https://cs50.harvard.edu": {
     "image": "https://www.edx.org/og_default.png",
     "fetchedAt": "2026-12-20T02:02:19.700Z"
+  },
+  "https://dev.java/learn/": {
+    "image": "https://dev.java/assets/images/java-logo-vert-blk.png",
+    "fetchedAt": "2026-12-22T03:45:05.641Z"
   },
   "https://developer.hashicorp.com/terraform/docs": {
     "image": "https://developer.hashicorp.com/og-image/terraform.jpg",
@@ -74,10 +86,6 @@
   "https://docs.aws.amazon.com/apigateway/": {
     "image": null,
     "fetchedAt": "2026-12-20T02:02:18.473Z"
-  },
-  "https://docs.aws.amazon.com/bedrock/": {
-    "image": null,
-    "fetchedAt": "2026-12-20T02:02:18.101Z"
   },
   "https://docs.aws.amazon.com/cdk/": {
     "image": null,
@@ -114,6 +122,10 @@
   "https://docs.aws.amazon.com/sqs/": {
     "image": null,
     "fetchedAt": "2026-12-20T02:02:15.579Z"
+  },
+  "https://docs.cypress.io/app/get-started/why-cypress": {
+    "image": "https://docs.cypress.io/img/og/app-get-started-why-cypress.png?v=7e302893",
+    "fetchedAt": "2026-12-22T03:54:58.920Z"
   },
   "https://docs.docker.com": {
     "image": "https://docs.docker.com/images/thumbnail.png",
@@ -183,6 +195,10 @@
     "image": "https://docs.nestjs.com/assets/og-image.jpg",
     "fetchedAt": "2026-12-20T02:02:11.781Z"
   },
+  "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:05.549Z"
+  },
   "https://docs.pact.io": {
     "image": "https://docs.pact.io/img/docusaurus.png",
     "fetchedAt": "2026-12-20T02:02:14.582Z"
@@ -207,9 +223,33 @@
     "image": "https://docs.python.org/3.15/_images/social_previews/summary_library_typing_cafdca99.png",
     "fetchedAt": "2026-12-20T02:02:16.373Z"
   },
+  "https://docs.spring.io/spring-amqp/reference/": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:05.860Z"
+  },
+  "https://docs.spring.io/spring-boot/index.html": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:05.520Z"
+  },
+  "https://docs.spring.io/spring-data/jpa/reference/": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:05.705Z"
+  },
+  "https://docs.spring.io/spring-kafka/reference/": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:05.907Z"
+  },
+  "https://docs.spring.io/spring-security/reference/index.html": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:05.856Z"
+  },
   "https://docs.sqlalchemy.org/en/20/": {
     "image": null,
     "fetchedAt": "2026-12-20T02:02:16.668Z"
+  },
+  "https://expressjs.com/": {
+    "image": "https://expressjs.com/og/home-en.png",
+    "fetchedAt": "2026-12-22T03:45:05.474Z"
   },
   "https://fastapi.tiangolo.com": {
     "image": null,
@@ -251,9 +291,17 @@
     "image": "https://grafana.com/meta-generator/Grafana+k6@@@k6-docs@@@3.png",
     "fetchedAt": "2026-12-20T02:02:14.404Z"
   },
+  "https://java.testcontainers.org/": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:06.183Z"
+  },
   "https://jestjs.io": {
     "image": "https://jestjs.io/img/opengraph.png",
     "fetchedAt": "2026-12-20T02:02:14.360Z"
+  },
+  "https://junit.org/junit5/docs/current/user-guide/": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:06.885Z"
   },
   "https://kafka.apache.org/documentation/": {
     "image": null,
@@ -283,6 +331,10 @@
     "image": "https://kubernetes.io/images/kubernetes-open-graph.png",
     "fetchedAt": "2026-12-20T02:02:14.841Z"
   },
+  "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/": {
+    "image": "https://kubernetes.io/images/kubernetes-open-graph.png",
+    "fetchedAt": "2026-12-22T03:45:05.643Z"
+  },
   "https://langchain-ai.github.io/langgraph/": {
     "image": null,
     "fetchedAt": "2026-12-20T02:02:17.571Z"
@@ -298,46 +350,6 @@
   "https://nextjs.org/docs": {
     "image": "https://nextjs.org/api/og?title=Next.js+Docs&sig=e663e83ea6913286",
     "fetchedAt": "2026-12-20T02:02:15.922Z"
-  },
-  "https://nextjs.org/docs/app/getting-started/caching": {
-    "image": "https://nextjs.org/api/og?title=Caching&section=Getting+Started&sig=f51eea608a53db46",
-    "fetchedAt": "2026-12-20T02:02:16.088Z"
-  },
-  "https://nextjs.org/docs/app/getting-started/deploying": {
-    "image": "https://nextjs.org/api/og?title=Deploying&section=Getting+Started&sig=f0c90b21bcca291e",
-    "fetchedAt": "2026-12-20T02:02:15.982Z"
-  },
-  "https://nextjs.org/docs/app/getting-started/fetching-data": {
-    "image": "https://nextjs.org/api/og?title=Fetching+Data&section=Getting+Started&sig=ab655977f660cec0",
-    "fetchedAt": "2026-12-20T02:02:15.889Z"
-  },
-  "https://nextjs.org/docs/app/getting-started/layouts-and-pages": {
-    "image": "https://nextjs.org/api/og?title=Layouts+and+Pages&section=Getting+Started&sig=1436c36661c04761",
-    "fetchedAt": "2026-12-20T02:02:15.901Z"
-  },
-  "https://nextjs.org/docs/app/getting-started/metadata-and-og-images": {
-    "image": "https://nextjs.org/api/og?title=Metadata+and+OG+images&section=Getting+Started&sig=9d6bd2ffd00a9aff",
-    "fetchedAt": "2026-12-20T02:02:15.952Z"
-  },
-  "https://nextjs.org/docs/app/getting-started/mutating-data": {
-    "image": "https://nextjs.org/api/og?title=Mutating+Data&section=Getting+Started&sig=73dc129100cdf76d",
-    "fetchedAt": "2026-12-20T02:02:16.806Z"
-  },
-  "https://nextjs.org/docs/app/getting-started/revalidating": {
-    "image": "https://nextjs.org/api/og?title=Revalidating&section=Getting+Started&sig=1373460b0667e0c2",
-    "fetchedAt": "2026-12-20T02:02:16.159Z"
-  },
-  "https://nextjs.org/docs/app/getting-started/route-handlers": {
-    "image": "https://nextjs.org/api/og?title=Route+Handlers&section=Getting+Started&sig=1838c55cb95deaed",
-    "fetchedAt": "2026-12-20T02:02:15.882Z"
-  },
-  "https://nextjs.org/docs/app/getting-started/server-and-client-components": {
-    "image": "https://nextjs.org/api/og?title=Server+and+Client+Components&section=Getting+Started&sig=c18b06cf9af56440",
-    "fetchedAt": "2026-12-20T02:02:15.918Z"
-  },
-  "https://nextjs.org/docs/app/guides/authentication": {
-    "image": "https://nextjs.org/api/og?title=How+to+implement+authentication+in+Next.js&section=Guides&sig=7076d1b47d62ed0f",
-    "fetchedAt": "2026-12-20T02:02:15.977Z"
   },
   "https://node.testcontainers.org": {
     "image": null,
@@ -427,6 +439,10 @@
     "image": null,
     "fetchedAt": "2026-12-20T02:02:19.996Z"
   },
+  "https://site.mockito.org/": {
+    "image": null,
+    "fetchedAt": "2026-12-22T03:45:06.246Z"
+  },
   "https://skillbuilder.aws": {
     "image": "https://skillbuilder.aws/images/open-graph/og-home.png",
     "fetchedAt": "2026-12-20T02:02:15.579Z"
@@ -434,6 +450,10 @@
   "https://spec.openapis.org/oas/latest.html": {
     "image": null,
     "fetchedAt": "2026-12-20T02:02:12.177Z"
+  },
+  "https://spring.io/guides/gs/rest-service": {
+    "image": "https://spring.io/img/og-spring.png",
+    "fetchedAt": "2026-12-22T03:45:05.734Z"
   },
   "https://sre.google/sre-book/service-level-objectives/": {
     "image": null,
@@ -455,10 +475,6 @@
     "image": "https://testing-library.com/img/octopus-128x128.png",
     "fetchedAt": "2026-12-20T02:02:14.559Z"
   },
-  "https://vercel.com/docs": {
-    "image": "https://vercel.com/api/docs-og?title=Vercel%20Documentation&format=docs&sig=85df179d0b07852455720c6d82524fedc99901cd0fd93c3bff92d697681587bf",
-    "fetchedAt": "2026-12-20T02:02:16.050Z"
-  },
   "https://vitest.dev": {
     "image": "https://vitest.dev/og.jpg",
     "fetchedAt": "2026-12-20T02:02:14.839Z"
@@ -474,6 +490,10 @@
   "https://www.alura.com.br/curso-online-cloud-realize-deploy-aplicacoes-aws": {
     "image": "https://www.alura.com.br/assets/api/share/curso-cloud-realize-deploy-aplicacoes-aws.png",
     "fetchedAt": "2026-12-20T02:02:14.977Z"
+  },
+  "https://www.alura.com.br/curso-online-java-criando-primeira-aplicacao": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-java-criando-primeira-aplicacao.png",
+    "fetchedAt": "2026-12-22T03:45:05.173Z"
   },
   "https://www.alura.com.br/curso-online-javascript-nodejs-dominando-filas-pilhas-estrutura-de-dados": {
     "image": "https://www.alura.com.br/assets/api/share/curso-javascript-nodejs-dominando-filas-pilhas-estrutura-de-dados.png",
@@ -507,10 +527,6 @@
     "image": "https://www.alura.com.br/assets/api/share/curso-react-19-jsx-componentes-form-action-usestate.png",
     "fetchedAt": "2026-12-20T02:02:10.769Z"
   },
-  "https://www.alura.com.br/curso-online-react-explorando-estrategias-renderizacao-next-js": {
-    "image": "https://www.alura.com.br/assets/api/share/curso-react-explorando-estrategias-renderizacao-next-js.png",
-    "fetchedAt": "2026-12-20T02:02:15.594Z"
-  },
   "https://www.alura.com.br/curso-online-react-primeiros-testes-jest-testing-library": {
     "image": "https://www.alura.com.br/assets/api/share/curso-react-primeiros-testes-jest-testing-library.png",
     "fetchedAt": "2026-12-20T02:02:13.820Z"
@@ -518,6 +534,10 @@
   "https://www.alura.com.br/curso-online-scripting-crie-pipelines-github-actions-deploy-aws": {
     "image": "https://www.alura.com.br/assets/api/share/curso-scripting-crie-pipelines-github-actions-deploy-aws.png",
     "fetchedAt": "2026-12-20T02:02:14.495Z"
+  },
+  "https://www.alura.com.br/curso-online-spring-boot-3-desenvolva-api-rest-java": {
+    "image": "https://www.alura.com.br/assets/api/share/curso-spring-boot-3-desenvolva-api-rest-java.png",
+    "fetchedAt": "2026-12-22T03:45:05.189Z"
   },
   "https://www.alura.com.br/curso-online-typescript-construcao-api-tipagem-segura": {
     "image": "https://www.alura.com.br/assets/api/share/curso-typescript-construcao-api-tipagem-segura.png",

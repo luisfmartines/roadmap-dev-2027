@@ -49,6 +49,7 @@ export const site = siteSchema.parse({
         'Back-End Node.js': 'Node',
         'Front-End React': 'React',
         'Engenharia DevOps': 'DevOps',
+        'Back-End Java': 'Java',
         'Back-End Python': 'Python',
         'Engenharia de Agentes de IA': 'Agentes IA',
         'Eng. de Software com IA': 'Eng. IA',
@@ -94,6 +95,8 @@ export const site = siteSchema.parse({
     descricao:
       'O plano de 2027 em quatro trimestres: foco, partes do roadmap, cursos, entregável e marcos de cada um, com o progresso atualizado.',
     ano: 2027,
+    ritmo:
+      'Ritmo ideal. No ritmo real, cada trimestre pode levar de 4 a 6 meses.',
     faixa: '~15h/semana · 70% construindo, 30% curso',
     agora: 'Agora',
     foco: 'Foco',
@@ -118,6 +121,11 @@ export const site = siteSchema.parse({
       resumo: '{cursos} cursos da Alura · {horas}h',
       ver: 'Ver cursos',
       verParte: 'da parte {parte}',
+    },
+    trilha: {
+      verTopicos: 'Ver tópicos',
+      verTopicosParte: 'da parte {parte}',
+      praticar: 'Lista de problemas',
     },
     painel: {
       verDetalhes: 'Ver detalhes',
