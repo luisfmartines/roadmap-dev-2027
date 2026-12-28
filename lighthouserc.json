@@ -6,7 +6,7 @@
       "url": [
         "http://localhost:3108/",
         "http://localhost:3108/alura",
-        "http://localhost:3108/trimestres"
+        "http://localhost:3108/etapas"
       ],
       "numberOfRuns": 3
     },

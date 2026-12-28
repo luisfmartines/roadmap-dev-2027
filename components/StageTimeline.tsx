@@ -8,31 +8,35 @@ import {
   type Ref,
 } from 'react';
 import { PROJECT_KEY } from '@/lib/connectors';
-import { partsCount, useProgress, type Count } from '@/lib/progress';
-import type { QuarterPart } from '@/lib/quarters';
-import type { Quarter, QuarterLabels } from '@/lib/schema';
+import {
+  firstPendingStage,
+  partsCount,
+  useProgress,
+  type Count,
+} from '@/lib/progress';
+import type { Stage, StageLabels } from '@/lib/schema';
+import type { StagePart } from '@/lib/stages';
 import { ConnectorsContext, useConnectors } from '@/lib/useConnectors';
-import { useCurrentQuarter } from '@/lib/useCurrentQuarter';
 import { useRevealOnce } from '@/lib/useRevealOnce';
-import { QuarterCard } from './QuarterCard';
-import styles from './QuarterTimeline.module.css';
+import { StageCard } from './StageCard';
+import styles from './StageTimeline.module.css';
 
-export type TimelineQuarter = { quarter: Quarter; parts: QuarterPart[] };
+export type TimelineStage = { stage: Stage; parts: StagePart[] };
 
-type Props = { items: TimelineQuarter[]; labels: QuarterLabels };
+type Props = { items: TimelineStage[]; labels: StageLabels };
 
-function nodeDomId(id: Quarter['id']): string {
-  return `trimestre-no-${id.toLowerCase()}`;
+function nodeDomId(number: Stage['number']): string {
+  return `etapa-no-${number}`;
 }
 
-/** Nó do trimestre no desenho do PartNode: número, meses e a barra. */
-function QuarterNode({
-  quarter,
+/** Nó da etapa no desenho do PartNode: número, título e a barra. */
+function StageNode({
+  stage,
   count,
   current,
   ref,
 }: {
-  quarter: Quarter;
+  stage: Stage;
   count: Count;
   current: boolean;
   ref: Ref<HTMLDivElement>;
@@ -41,52 +45,50 @@ function QuarterNode({
   return (
     <div
       ref={ref}
-      id={nodeDomId(quarter.id)}
+      id={nodeDomId(stage.number)}
       className={styles.node}
-      data-testid="quarter-node"
+      data-testid="stage-node"
       data-current={current || undefined}
       aria-hidden="true"
       style={{ '--progress': count.done / count.total } as CSSProperties}
     >
-      <span className={styles.chip}>{quarter.id}</span>
-      <span className={styles.title}>{quarter.months}</span>
+      <span className={styles.chip}>{stage.number}</span>
+      <span className={styles.title}>{stage.title}</span>
       <span className={styles.bar} />
     </div>
   );
 }
 
-function QuarterRow({
+function StageRow({
   item,
   index,
-  nextId,
+  next,
   labels,
   current,
   open,
   onToggle,
 }: {
-  item: TimelineQuarter;
+  item: TimelineStage;
   index: number;
-  /** Próximo trimestre: a curva desce do nó deste até o nó dele. */
-  nextId: Quarter['id'] | null;
-  labels: QuarterLabels;
+  /** Próxima etapa: a curva desce do nó desta até o nó dela. */
+  next: Stage['number'] | null;
+  labels: StageLabels;
   current: boolean;
   open: boolean;
   onToggle: () => void;
 }) {
-  const { quarter, parts } = item;
+  const { stage, parts } = item;
   const { progress } = useProgress();
   const count = partsCount(parts, progress);
   const { paths, containerRef, nodeRef, projectRef, topicRef, animateFor } =
     useConnectors<HTMLLIElement, HTMLDivElement, HTMLElement>();
 
-  // O "projeto" do hook é o nó do trimestre seguinte, que está em outra
+  // O "projeto" do hook é o nó da etapa seguinte, que está em outra
   // linha: pega o elemento depois que todas as linhas estão no DOM.
   useEffect(() => {
-    projectRef.current = nextId
-      ? document.getElementById(nodeDomId(nextId))
-      : null;
+    projectRef.current = next ? document.getElementById(nodeDomId(next)) : null;
     animateFor(0);
-  }, [nextId, projectRef, animateFor]);
+  }, [next, projectRef, animateFor]);
 
   // getBoundingClientRect inclui o transform da entrada do cartão: ao fim
   // dela, mede de novo na posição final.
@@ -104,8 +106,8 @@ function QuarterRow({
         style={
           {
             '--i': index,
-            '--tone': `var(--${quarter.tone}-600)`,
-            '--tone-soft': `var(--${quarter.tone}-100)`,
+            '--tone': `var(--${stage.tone}-600)`,
+            '--tone-soft': `var(--${stage.tone}-100)`,
           } as CSSProperties
         }
       >
@@ -128,18 +130,18 @@ function QuarterRow({
           ))}
         </svg>
         <div className={styles.nodeCell}>
-          <QuarterNode
+          <StageNode
             ref={nodeRef}
-            quarter={quarter}
+            stage={stage}
             count={count}
             current={current}
           />
         </div>
         <div className={styles.cardCell}>
-          <QuarterCard
-            ref={topicRef(quarter.id, 'right', 'card')}
-            headerRef={topicRef(quarter.id, 'right', 'header')}
-            quarter={quarter}
+          <StageCard
+            ref={topicRef(String(stage.number), 'right', 'card')}
+            headerRef={topicRef(String(stage.number), 'right', 'header')}
+            stage={stage}
             parts={parts}
             labels={labels}
             count={count}
@@ -154,17 +156,24 @@ function QuarterRow({
 }
 
 /**
- * Linha do tempo vertical: um nó por trimestre, ligado ao seguinte e ao seu
+ * Linha do tempo vertical: um nó por etapa, ligado ao seguinte e ao seu
  * cartão por curvas (useConnectors, uma instância por linha).
  */
-export function QuarterTimeline({ items, labels }: Props) {
-  const current = useCurrentQuarter(labels.ano);
-  const [open, setOpen] = useState<readonly Quarter['id'][]>([]);
+export function StageTimeline({ items, labels }: Props) {
+  const { progress, ready } = useProgress();
+  // No servidor e na hidratação ainda não se sabe o que está feito: o
+  // destaque entra no render seguinte.
+  const current = ready
+    ? firstPendingStage(items, progress)?.stage.number
+    : undefined;
+  const [open, setOpen] = useState<readonly Stage['number'][]>([]);
   const { ref, revealed } = useRevealOnce<HTMLOListElement>();
 
-  const toggle = (id: Quarter['id']) =>
-    setOpen((ids) =>
-      ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id],
+  const toggle = (number: Stage['number']) =>
+    setOpen((numbers) =>
+      numbers.includes(number)
+        ? numbers.filter((item) => item !== number)
+        : [...numbers, number],
     );
 
   return (
@@ -174,15 +183,15 @@ export function QuarterTimeline({ items, labels }: Props) {
       data-revealed={revealed || undefined}
     >
       {items.map((item, index) => (
-        <QuarterRow
-          key={item.quarter.id}
+        <StageRow
+          key={item.stage.number}
           item={item}
           index={index}
-          nextId={items[index + 1]?.quarter.id ?? null}
+          next={items[index + 1]?.stage.number ?? null}
           labels={labels}
-          current={item.quarter.id === current}
-          open={open.includes(item.quarter.id)}
-          onToggle={() => toggle(item.quarter.id)}
+          current={item.stage.number === current}
+          open={open.includes(item.stage.number)}
+          onToggle={() => toggle(item.stage.number)}
         />
       ))}
     </ol>

@@ -1,7 +1,8 @@
 'use client';
 
 import type { CSSProperties, Ref } from 'react';
-import type { LevelLabels, Part, Topic } from '@/lib/schema';
+import type { StudyItem } from '@/lib/alura';
+import type { Labels, Part, Topic } from '@/lib/schema';
 import { topicDomId } from '@/lib/useUrlTopic';
 import { Collapse } from './Collapse';
 import { DoneCheckbox } from './DoneCheckbox';
@@ -25,8 +26,9 @@ type Props = {
   tone: Part['tone'];
   open: boolean;
   onToggle: () => void;
-  levelLabels: LevelLabels;
-  newTabLabel: string;
+  labels: Labels;
+  /** Cursos e materiais de "Onde estudar". */
+  study?: StudyItem[];
   done: boolean;
   onDoneChange: (done: boolean) => void;
   /** aria-label do checkbox, já com o título. */
@@ -44,8 +46,8 @@ export function TopicCard({
   tone,
   open,
   onToggle,
-  levelLabels,
-  newTabLabel,
+  labels,
+  study,
   done,
   onDoneChange,
   doneLabel,
@@ -54,7 +56,7 @@ export function TopicCard({
   ref,
   headerRef,
 }: Props) {
-  const { sigla, ariaLabel } = levelLabels[topic.level];
+  const { sigla, ariaLabel } = labels.niveis[topic.level];
   const domId = topicDomId(topic.id);
   const contentId = `${domId}-conteudo`;
   const asSheet = panel?.sheet ?? false;
@@ -100,7 +102,7 @@ export function TopicCard({
       </header>
       {asSheet ? null : (
         <Collapse open={open} id={contentId}>
-          <TopicDetails topic={topic} newTabLabel={newTabLabel}>
+          <TopicDetails topic={topic} study={study} labels={labels}>
             {panel ? (
               <button
                 type="button"

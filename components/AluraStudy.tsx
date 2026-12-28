@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import {
   aluraCourseDomId,
   aluraPartId,
   careerCounts,
   doneCount,
-  groupCourses,
+  formatHours,
   isAvulso,
+  mainCourses,
   nextCourse,
   partFromHash,
   sumHours,
@@ -22,7 +23,12 @@ import {
   useProgress,
   type Count,
 } from '@/lib/progress';
-import type { AluraCareer, AluraCourse, AluraLabels } from '@/lib/schema';
+import type {
+  AluraCareer,
+  AluraCourse,
+  AluraLabels,
+  Labels as SiteLabels,
+} from '@/lib/schema';
 import { useHash } from '@/lib/useHash';
 import { Collapse } from './Collapse';
 import { CourseStatus } from './CourseStatus';
@@ -34,12 +40,15 @@ import styles from './AluraStudy.module.css';
 type Labels = Pick<AluraLabels, 'topo' | 'carreiras' | 'secoes' | 'cursos'>;
 
 type Props = {
-  /** Uma entrada por parte, de 00 a 13, com os itens em `order`. */
+  /** Uma entrada por parte, com os itens em `order`. */
   sections: PartCourses[];
+  /** Todos; só os principais contam nos totais. */
   courses: AluraCourse[];
   careers: AluraCareer[];
+  /** Horas dos principais. */
   totalHours: number;
   labels: Labels;
+  loadLabels: SiteLabels['carga'];
   newTabLabel: string;
 };
 
@@ -54,6 +63,7 @@ export function AluraStudy({
   careers,
   totalHours,
   labels,
+  loadLabels,
   newTabLabel,
 }: Props) {
   const { progress, ready } = useProgress();
@@ -95,7 +105,7 @@ export function AluraStudy({
     row?.querySelector('a')?.focus({ preventScroll: true });
   }
 
-  const total = doneCount(courses, statuses);
+  const total = doneCount(mainCourses(courses), statuses);
   const byCareer = careerCounts(careers, courses, statuses);
   const main = careers.find((career) => career.role === 'principal')!;
   const others = careers.filter((career) => career.role !== 'principal');
@@ -105,8 +115,8 @@ export function AluraStudy({
       <div className={styles.overview}>
         <p className={styles.totals}>
           {fillTemplate(labels.topo.totais, {
-            itens: courses.length,
-            horas: totalHours,
+            itens: total.total,
+            carga: formatHours(totalHours, loadLabels),
           })}
         </p>
         <Bar
@@ -167,11 +177,12 @@ export function AluraStudy({
       </RevealSection>
 
       <div className={styles.parts}>
-        {sections.map(({ part, courses: partCourses }) => (
+        {sections.map(({ part, courses: partCourses, support }) => (
           <PartCourses
             key={part.number}
             part={part}
             courses={partCourses}
+            support={support}
             statuses={statuses}
             nextId={next?.id}
             open={open[part.number] === true}
@@ -182,6 +193,7 @@ export function AluraStudy({
               }))
             }
             labels={labels}
+            loadLabels={loadLabels}
             newTabLabel={newTabLabel}
           />
         ))}
@@ -269,11 +281,13 @@ function CareerCard({
 function PartCourses({
   part,
   courses,
+  support,
   statuses,
   nextId,
   open,
   onToggle,
   labels,
+  loadLabels,
   newTabLabel,
 }: PartCourses & {
   statuses: CourseStatuses;
@@ -281,10 +295,29 @@ function PartCourses({
   open: boolean;
   onToggle: () => void;
   labels: Labels;
+  loadLabels: SiteLabels['carga'];
   newTabLabel: string;
 }) {
   const sectionId = aluraPartId(part.number);
+  const supportId = useId();
+  const [supportOpen, setSupportOpen] = useState(false);
   const count = doneCount(courses, statuses);
+  const rows = (items: AluraCourse[], visible: boolean) => (
+    <ul className={styles.rows}>
+      {items.map((course) => (
+        <CourseRow
+          key={course.id}
+          course={course}
+          status={statuses[course.id] ?? 'todo'}
+          isNext={course.id === nextId}
+          visible={visible}
+          labels={labels.cursos}
+          loadLabels={loadLabels}
+          newTabLabel={newTabLabel}
+        />
+      ))}
+    </ul>
+  );
 
   return (
     <RevealSection
@@ -313,7 +346,7 @@ function PartCourses({
             {fillTemplate(labels.secoes.resumo, {
               feitos: count.done,
               total: count.total,
-              horas: sumHours(courses),
+              carga: formatHours(sumHours(courses), loadLabels),
             })}
           </span>
           <ChevronIcon className={styles.chevron} size={14} />
@@ -321,26 +354,26 @@ function PartCourses({
       </h2>
       <Collapse open={open} id={`${sectionId}-cursos`} gap={8}>
         <div className={styles.groups}>
-          {groupCourses(courses).map((group) => (
-            <div key={group.key} className={styles.group}>
-              <h3 className={styles.groupTitle}>
-                {labels.secoes.grupos[group.key]}
+          {rows(courses, open)}
+          {support.length > 0 ? (
+            <div data-testid="support-courses">
+              <h3 className={styles.supportHeading}>
+                <button
+                  type="button"
+                  className={styles.supportToggle}
+                  aria-expanded={supportOpen}
+                  aria-controls={supportId}
+                  onClick={() => setSupportOpen((value) => !value)}
+                >
+                  <ChevronIcon className={styles.chevron} size={12} />
+                  {labels.secoes.apoio}
+                </button>
               </h3>
-              <ul className={styles.rows}>
-                {group.courses.map((course) => (
-                  <CourseRow
-                    key={course.id}
-                    course={course}
-                    status={statuses[course.id] ?? 'todo'}
-                    isNext={course.id === nextId}
-                    visible={open}
-                    labels={labels.cursos}
-                    newTabLabel={newTabLabel}
-                  />
-                ))}
-              </ul>
+              <Collapse open={supportOpen} id={supportId}>
+                {rows(support, open && supportOpen)}
+              </Collapse>
             </div>
-          ))}
+          ) : null}
         </div>
       </Collapse>
     </RevealSection>
@@ -353,6 +386,7 @@ function CourseRow({
   isNext,
   visible,
   labels,
+  loadLabels,
   newTabLabel,
 }: {
   course: AluraCourse;
@@ -360,6 +394,7 @@ function CourseRow({
   isNext: boolean;
   visible: boolean;
   labels: Labels['cursos'];
+  loadLabels: SiteLabels['carga'];
   newTabLabel: string;
 }) {
   const badges = isAvulso(course)
@@ -406,10 +441,11 @@ function CourseRow({
           ))}
         </span>
       </div>
-      <span className={styles.hours}>
-        {course.hours === null
-          ? labels.semCarga
-          : fillTemplate(labels.horas, { horas: course.hours })}
+      <span
+        className={styles.hours}
+        data-unknown={course.hours === null || undefined}
+      >
+        {formatHours(course.hours, loadLabels)}
       </span>
       <div className={styles.status}>
         <CourseStatus

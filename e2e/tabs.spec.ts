@@ -7,7 +7,7 @@ function tabs(page: Page) {
   return {
     roadmap: nav.getByRole('link', { name: 'Roadmap' }),
     alura: nav.getByRole('link', { name: 'Estude na Alura' }),
-    trimestres: nav.getByRole('link', { name: 'Trimestres 2027' }),
+    etapas: nav.getByRole('link', { name: 'Etapas' }),
   };
 }
 
@@ -23,9 +23,9 @@ function pillMatches(link: Locator) {
   });
 }
 
-/** Botão que abre o cartão do trimestre ("Q1 jan–mar…"). */
-function quarterTrigger(page: Page, id: string) {
-  return page.getByRole('button', { name: new RegExp(`^${id} `) });
+/** Botão que abre o cartão da etapa ("Etapa 1 Fundamentos…"). */
+function stageTrigger(page: Page, number: number) {
+  return page.getByRole('button', { name: new RegExp(`^Etapa ${number} `) });
 }
 
 async function hideDevIndicator(page: Page) {
@@ -47,15 +47,17 @@ test('navega entre as 3 abas e a pílula acompanha', async ({ page }) => {
   await expect(tab.roadmap).not.toHaveAttribute('aria-current');
   await expect.poll(() => pillMatches(tab.alura)).toBe(true);
 
-  await tab.trimestres.click();
-  await expect(page).toHaveURL(/\/trimestres$/);
-  await expect(page).toHaveTitle('Trimestres 2027 · Roadmap Dev 2027');
-  await expect(tab.trimestres).toHaveAttribute('aria-current', 'page');
-  await expect.poll(() => pillMatches(tab.trimestres)).toBe(true);
+  await tab.etapas.click();
+  await expect(page).toHaveURL(/\/etapas$/);
+  await expect(page).toHaveTitle('Etapas · Roadmap Dev 2027');
+  await expect(tab.etapas).toHaveAttribute('aria-current', 'page');
+  await expect.poll(() => pillMatches(tab.etapas)).toBe(true);
   await expect(
-    page.getByText('~15h/semana · 70% construindo, 30% curso'),
+    page.getByText(
+      'Sem datas: você avança quando o projeto da parte fica pronto.',
+    ),
   ).toBeVisible();
-  await expect(page.getByTestId('quarter-node')).toHaveCount(4);
+  await expect(page.getByTestId('stage-node')).toHaveCount(4);
 
   // E de volta, pelo teclado.
   await tab.roadmap.focus();
@@ -68,12 +70,12 @@ test('navega entre as 3 abas e a pílula acompanha', async ({ page }) => {
 test('linha do tempo: curvas ligam cada nó ao cartão e ao próximo nó', async ({
   page,
 }) => {
-  await page.goto('/trimestres');
+  await page.goto('/etapas');
   await page.evaluate(() => document.fonts.ready);
-  const rows = page.locator('li:has([data-testid="quarter-node"])');
+  const rows = page.locator('li:has([data-testid="stage-node"])');
   await expect(rows).toHaveCount(4);
 
-  // Q1 a Q3: curva até o cartão e até o próximo nó. Q4: só até o cartão.
+  // Etapas 1 a 3: curva até o cartão e até o próximo nó. Etapa 4: só até o cartão.
   for (const [index, row] of (await rows.all()).entries()) {
     await expect(row.locator('path[data-link="card"]')).toHaveCount(1);
     await expect(row.locator('path[data-link="next"]')).toHaveCount(
@@ -81,13 +83,13 @@ test('linha do tempo: curvas ligam cada nó ao cartão e ao próximo nó', async
     );
   }
 
-  // A curva do Q1 até o Q2 termina no topo do nó do Q2.
+  // A curva da etapa 1 até a 2 termina no topo do nó da 2.
   const { end, top } = await rows.first().evaluate((row) => {
     const box = row.getBoundingClientRect();
     const path = row.querySelector<SVGPathElement>('path[data-link="next"]')!;
     const point = path.getPointAtLength(path.getTotalLength());
     const next = row.nextElementSibling!.querySelector(
-      '[data-testid="quarter-node"]',
+      '[data-testid="stage-node"]',
     )!;
     const rect = next.getBoundingClientRect();
     return {
@@ -102,35 +104,65 @@ test('linha do tempo: curvas ligam cada nó ao cartão e ao próximo nó', async
   expect(end.y).toBeCloseTo(top.y, 0);
 });
 
-test('destaca o trimestre atual pela data', async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2027, 7, 10));
-  await page.goto('/trimestres');
-  await expect(page.getByTestId('quarter-now')).toHaveCount(1);
-  await expect(quarterTrigger(page, 'Q3')).toContainText('Agora');
-  await expect(page.locator('#trimestre-q3')).toHaveAttribute('data-current');
+test('destaca a primeira etapa com item pendente', async ({ page }) => {
+  await page.goto('/etapas');
+  await expect(page.getByTestId('stage-now')).toHaveCount(1);
+  await expect(stageTrigger(page, 1)).toContainText('Agora');
+  await expect(page.locator('#etapa-1')).toHaveAttribute('data-current');
+
+  // Conclui as partes 00 a 03 no Roadmap: o destaque passa para a etapa 2.
+  await tabs(page).roadmap.click();
+  for (const part of ['00', '01', '02', '03']) {
+    const section = page.locator(`section[aria-labelledby="no-parte-${part}"]`);
+    // all() não espera: garante antes que a página já apareceu.
+    await expect(section).toBeVisible();
+    for (const box of await section.getByRole('checkbox').all()) {
+      await box.click();
+      await expect(box).toHaveAttribute('aria-checked', 'true');
+    }
+  }
+  await tabs(page).etapas.click();
+  await expect(stageTrigger(page, 2)).toContainText('Agora');
+  await expect(page.getByTestId('stage-now')).toHaveCount(1);
 });
 
-test('antes de 2027, o Q1 fica em destaque', async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2026, 11, 19));
+test('faixa contínua: partes 10 e 11 com link para o Roadmap', async ({
+  page,
+}) => {
+  await page.goto('/etapas');
+  const band = page.getByRole('region', { name: 'Contínua' });
+  await expect(band).toContainText('inglês desde a 00');
+  const links = band.getByRole('link');
+  await expect(links).toHaveCount(2);
+  await expect(links.first()).toHaveAttribute('href', /^\/\?topic=10-/);
+  await expect(links.last()).toHaveAttribute('href', /^\/\?topic=11-/);
+});
+
+test('/trimestres redireciona de vez para /etapas', async ({
+  page,
+  request,
+}) => {
+  const response = await request.get('/trimestres', { maxRedirects: 0 });
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toBe('/etapas');
   await page.goto('/trimestres');
-  await expect(quarterTrigger(page, 'Q1')).toContainText('Agora');
-  await expect(page.getByTestId('quarter-now')).toHaveCount(1);
+  await expect(page).toHaveURL(/\/etapas$/);
 });
 
 // Com cacheComponents, a rota anterior fica no DOM em <Activity hidden>: os
 // asserts contam só o que está visível. Vindo do Roadmap, ele volta com o
 // estado preservado e os efeitos recriados, e precisa abrir o tópico também.
-for (const start of ['/trimestres', '/']) {
+for (const start of ['/etapas', '/']) {
   test(`chip de parte abre o tópico certo no Roadmap (início em ${start})`, async ({
     page,
   }) => {
     await page.goto(start);
     if (start === '/') {
       // Chega pela aba: o Roadmap fica escondido, montado, no DOM.
-      await tabs(page).trimestres.click();
-      await expect(page).toHaveURL(/\/trimestres$/);
+      await tabs(page).etapas.click();
+      await expect(page).toHaveURL(/\/etapas$/);
     }
-    const trigger = quarterTrigger(page, 'Q2');
+    const trigger = stageTrigger(page, 2);
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
@@ -189,6 +221,20 @@ test('o status de um curso persiste após recarregar', async ({ page }) => {
 test.describe('screenshots', () => {
   test.use({ reducedMotion: 'reduce' });
 
+  test('Roadmap', async ({ page }) => {
+    await page.goto('/?topic=03-fastapi');
+    await expect(page.locator('#topico-03-fastapi h3 button')).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await hideDevIndicator(page);
+    await page.screenshot({
+      path: 'docs/screens/v3-roadmap.png',
+      fullPage: true,
+    });
+  });
+
   test('Estude na Alura', async ({ page }) => {
     await page.goto('/alura');
     await page.evaluate(() => document.fonts.ready);
@@ -196,18 +242,17 @@ test.describe('screenshots', () => {
     await page.screenshot({ path: 'docs/screens/etapa-6-alura.png' });
   });
 
-  test('Trimestres 2027', async ({ page }) => {
-    await page.clock.setFixedTime(new Date(2026, 11, 19));
-    await page.goto('/trimestres');
+  test('Etapas', async ({ page }) => {
+    await page.goto('/etapas');
     await page.evaluate(() => document.fonts.ready);
-    await quarterTrigger(page, 'Q1').click();
-    await expect(quarterTrigger(page, 'Q1')).toHaveAttribute(
+    await stageTrigger(page, 1).click();
+    await expect(stageTrigger(page, 1)).toHaveAttribute(
       'aria-expanded',
       'true',
     );
     await hideDevIndicator(page);
     await page.screenshot({
-      path: 'docs/screens/etapa-6-trimestres.png',
+      path: 'docs/screens/etapa-6-etapas.png',
       fullPage: true,
     });
   });

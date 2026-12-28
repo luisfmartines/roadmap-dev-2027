@@ -8,7 +8,12 @@ import {
   useProgress,
   type Progress,
 } from '@/lib/progress';
-import { aluraPartId, type PartAluraSummary } from '@/lib/alura';
+import {
+  aluraPartId,
+  formatHours,
+  type PartAluraSummary,
+  type StudyItem,
+} from '@/lib/alura';
 import type { Labels, Part, Topic } from '@/lib/schema';
 import { ConnectorsContext, useConnectors } from '@/lib/useConnectors';
 import { useRevealOnce } from '@/lib/useRevealOnce';
@@ -27,6 +32,8 @@ type Props = {
   panel?: TopicPanel;
   /** Cursos da Alura desta parte; sem eles, o nó não mostra o link. */
   alura?: PartAluraSummary;
+  /** id do tópico → cursos e materiais de "Onde estudar". */
+  studyByTopic?: Record<string, StudyItem[]>;
 };
 
 type TopicRef = ReturnType<typeof useConnectors>['topicRef'];
@@ -44,6 +51,7 @@ function TopicColumn({
   openTopicId,
   onToggleTopic,
   panel,
+  studyByTopic,
   topicRef,
   progress,
 }: Omit<Props, 'part'> & {
@@ -70,8 +78,8 @@ function TopicColumn({
             tone={part.tone}
             open={topic.id === openTopicId}
             onToggle={() => onToggleTopic?.(topic.id)}
-            levelLabels={labels.niveis}
-            newTabLabel={labels.novaAba}
+            labels={labels}
+            study={studyByTopic?.[topic.id]}
             done={progress.topics[topic.id] === true}
             onDoneChange={(done) => progressStore.setTopic(topic.id, done)}
             doneLabel={fillTemplate(labels.progresso.marcarFeito, {
@@ -97,6 +105,7 @@ export function PartSection({
   onToggleTopic,
   panel,
   alura,
+  studyByTopic,
 }: Props) {
   const { paths, containerRef, nodeRef, projectRef, topicRef, animateFor } =
     useConnectors<HTMLElement, HTMLButtonElement, HTMLDivElement>();
@@ -108,6 +117,7 @@ export function PartSection({
     openTopicId,
     onToggleTopic,
     panel,
+    studyByTopic,
     topicRef,
     progress,
   };
@@ -170,10 +180,15 @@ export function PartSection({
               alura={
                 alura
                   ? {
-                      summary: fillTemplate(labels.alura.resumo, {
-                        cursos: alura.courses,
-                        horas: alura.hours,
-                      }),
+                      summary: fillTemplate(
+                        alura.courses === 1
+                          ? labels.alura.resumoUm
+                          : labels.alura.resumo,
+                        {
+                          cursos: alura.courses,
+                          carga: formatHours(alura.hours, labels.carga),
+                        },
+                      ),
                       href: `/alura#${aluraPartId(part.number)}`,
                       linkLabel: labels.alura.ver,
                       linkDetail: fillTemplate(labels.alura.verParte, {

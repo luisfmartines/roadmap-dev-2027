@@ -5,10 +5,12 @@ import {
   careerCounts,
   coursesByPart,
   doneCount,
-  groupCourses,
+  formatHours,
+  freeByPart,
+  mainCourses,
   nextCourse,
   partFromHash,
-  resourcesByUrl,
+  studyByTopic,
   sumHours,
   type CourseStatuses,
 } from '@/lib/alura';
@@ -21,18 +23,24 @@ import {
   site,
 } from '@/lib/content';
 
+const main = mainCourses(aluraCourses);
+const support = aluraCourses.filter((c) => c.track === 'apoio');
+
 const done = (...ids: string[]): CourseStatuses =>
   Object.fromEntries(ids.map((id) => [id, 'done' as const]));
 
 describe('coursesByPart', () => {
-  it('devolve as 14 partes em ordem, com os itens de cada uma em order', () => {
+  it('devolve todas as partes em ordem, com principais e apoio separados e em order', () => {
     const groups = coursesByPart(parts, aluraCourses);
     expect(groups.map((g) => g.part.number)).toEqual(
       parts.map((part) => part.number),
     );
-    expect(groups.flatMap((g) => g.courses)).toEqual(aluraCourses);
-    for (const { part, courses } of groups) {
-      expect(courses.every((c) => c.partNumber === part.number)).toBe(true);
+    expect(groups.flatMap((g) => g.courses)).toEqual(main);
+    expect(groups.flatMap((g) => g.support)).toEqual(support);
+    for (const { part, courses, support: extra } of groups) {
+      expect(
+        [...courses, ...extra].every((c) => c.partNumber === part.number),
+      ).toBe(true);
     }
   });
 
@@ -43,24 +51,18 @@ describe('coursesByPart', () => {
   });
 });
 
-describe('groupCourses', () => {
-  it('separa Jr, Pleno, Sênior e Avulsos, nessa ordem, sem grupos vazios', () => {
-    const part13 = aluraCourses.filter((c) => c.partNumber === '13');
-    const groups = groupCourses(part13);
-    expect(groups.map((g) => g.key)).toEqual(['jr', 'senior', 'avulsos']);
-    // O avulso de nível Pleno fica em Avulsos, não em Pleno.
-    expect(groups.at(-1)!.courses.map((c) => c.id)).toEqual([
-      'ingles-para-devs',
-      'ingles-avancado',
-    ]);
-    expect(groups.flatMap((g) => g.courses)).toHaveLength(part13.length);
-  });
-});
-
 describe('contagens', () => {
-  it('soma as horas, contando zero para carga null', () => {
-    expect(sumHours(aluraCourses)).toBe(aluraTotalHours);
+  it('soma as horas, sem os itens de carga null', () => {
+    expect(sumHours(main)).toBe(aluraTotalHours);
     expect(sumHours([{ hours: 4 }, { hours: null }])).toBe(4);
+    expect(sumHours([])).toBe(0);
+  });
+
+  it('quando nenhum item informa a carga, diz isso em vez de "0h"', () => {
+    const { carga } = site.rotulos;
+    expect(sumHours([{ hours: null }])).toBeNull();
+    expect(formatHours(null, carga)).toBe('carga não informada');
+    expect(formatHours(12, carga)).toBe('12h');
   });
 
   it('conta só os itens Feito', () => {
@@ -68,25 +70,28 @@ describe('contagens', () => {
       ...done(aluraCourses[0]!.id),
       [aluraCourses[1]!.id]: 'doing',
     };
-    expect(doneCount(aluraCourses, statuses)).toEqual({ done: 1, total: 106 });
+    expect(doneCount(main, statuses)).toEqual({
+      done: 1,
+      total: main.length,
+    });
   });
 
   it('conta um item de duas carreiras para as duas', () => {
-    const git = aluraCourses.find(
-      (c) => c.id === 'git-github-compartilhando-colaborando-projetos',
-    )!;
-    expect(git.careers).toEqual(['Back-End Node.js', 'Back-End Python']);
+    const [a, b] = aluraCareers;
+    const shared = { ...main[0]!, careers: [a!.name, b!.name] };
+    const counts = careerCounts([a!, b!], [shared], done(shared.id));
+    expect(counts[a!.slug]).toEqual({ done: 1, total: 1 });
+    expect(counts[b!.slug]).toEqual({ done: 1, total: 1 });
+  });
 
-    const counts = careerCounts(aluraCareers, aluraCourses, done(git.id));
-    expect(counts['desenvolvimento-backend-nodejs']).toEqual({
-      done: 1,
-      total: 32,
-    });
-    expect(counts['desenvolvimento-backend-python']).toEqual({
-      done: 1,
-      total: 6,
-    });
-    expect(counts['devops-engineering']).toEqual({ done: 0, total: 10 });
+  it('não conta curso de apoio na carreira', () => {
+    const course = support.find((c) => !c.careers.includes('Avulso'))!;
+    const career = aluraCareers.find((c) => course.careers.includes(c.name))!;
+    const count = careerCounts(aluraCareers, aluraCourses, done(course.id))[
+      career.slug
+    ]!;
+    expect(count.done).toBe(0);
+    expect(count.total).toBeLessThan(career.courses);
   });
 
   it('fecha 100% de cada carreira quando tudo está Feito', () => {
@@ -100,14 +105,20 @@ describe('contagens', () => {
 });
 
 describe('nextCourse', () => {
-  it('é o primeiro item, pela ordem, que não está Feito', () => {
+  it('é o primeiro principal, pela ordem, que não está Feito', () => {
     expect(nextCourse(aluraCourses, {})?.order).toBe(1);
     const statuses: CourseStatuses = {
-      ...done(aluraCourses[0]!.id, aluraCourses[2]!.id),
-      [aluraCourses[1]!.id]: 'doing',
+      ...done(main[0]!.id, main[2]!.id),
+      [main[1]!.id]: 'doing',
     };
     // "Em andamento" ainda não é Feito.
-    expect(nextCourse(aluraCourses, statuses)?.order).toBe(2);
+    expect(nextCourse(aluraCourses, statuses)).toEqual(main[1]);
+  });
+
+  it('pula os de apoio', () => {
+    const part00 = main.filter((c) => c.partNumber === '00');
+    const next = nextCourse(aluraCourses, done(...part00.map((c) => c.id)));
+    expect(next).toEqual(main.find((c) => c.partNumber === '01'));
   });
 
   it('segue a ordem mesmo com a lista fora de ordem', () => {
@@ -115,19 +126,21 @@ describe('nextCourse', () => {
     expect(nextCourse(reversed, done(aluraCourses[0]!.id))?.order).toBe(2);
   });
 
-  it('é null quando tudo está Feito', () => {
-    const all = done(...aluraCourses.map((c) => c.id));
+  it('é null quando todo principal está Feito', () => {
+    const all = done(...main.map((c) => c.id));
     expect(nextCourse(aluraCourses, all)).toBeNull();
   });
 });
 
 describe('aluraSummaryByPart', () => {
-  it('conta itens e horas por parte', () => {
+  it('conta só os principais e as horas deles por parte', () => {
     const summary = aluraSummaryByPart(aluraCourses);
     expect(Object.keys(summary).sort()).toEqual(parts.map((p) => p.number));
-    expect(summary['00']).toEqual({ courses: 6, hours: 56 });
+    expect(summary['00']).toEqual({ courses: 3, hours: 34 });
+    // Só a trilha de inglês, que não informa a carga.
+    expect(summary['11']).toEqual({ courses: 1, hours: null });
     const total = Object.values(summary).reduce((t, s) => t + s.courses, 0);
-    expect(total).toBe(106);
+    expect(total).toBe(main.length);
   });
 });
 
@@ -140,17 +153,39 @@ describe('partFromHash', () => {
   });
 });
 
-describe('resourcesByUrl', () => {
-  it('acha os complementos gratuitos nas partes, na ordem pedida', () => {
-    expect(freeResources.map((r) => r.url)).toEqual(
-      site.alura.complementos.urls,
-    );
-    expect(freeResources).toHaveLength(7);
+describe('studyByTopic', () => {
+  const study = studyByTopic(aluraCourses, freeResources);
+
+  it('dá a cada tópico os cursos e materiais que o citam em topics', () => {
+    for (const { id } of parts.flatMap((part) => part.topics)) {
+      const urls = [...aluraCourses, ...freeResources]
+        .filter((c) => c.topics.includes(id))
+        .map((c) => c.url);
+      expect(study[id]!.map((item) => item.url).sort(), id).toEqual(
+        urls.sort(),
+      );
+    }
   });
 
-  it('lança quando a URL não existe em parts', () => {
-    expect(() => resourcesByUrl(parts, ['https://nao-existe.dev'])).toThrow(
-      'https://nao-existe.dev',
-    );
+  it('põe principais, depois apoio e por fim os gratuitos', () => {
+    expect(
+      study['00-desenvolvimento-com-ia']!.map((item) => [
+        item.support,
+        item.provider,
+        item.language,
+      ]),
+    ).toEqual([
+      [false, null, 'pt'],
+      [true, null, 'pt'],
+      [false, 'Anthropic', 'en'],
+    ]);
+  });
+});
+
+describe('freeByPart', () => {
+  it('agrupa todos os gratuitos por parte, sem partes vazias', () => {
+    const groups = freeByPart(parts, freeResources);
+    expect(groups.flatMap((g) => g.items)).toEqual(freeResources);
+    expect(groups.every((g) => g.items.length > 0)).toBe(true);
   });
 });

@@ -5,24 +5,30 @@ import {
   aluraTotalHours as rawAluraTotalHours,
 } from '@/content/alura';
 import { certifications as rawCertifications } from '@/content/certifications';
+import { freeResources as rawFreeResources } from '@/content/gratuitos';
 import rawOgCache from '@/content/og-cache.json';
 import {
   continuousTrack as rawContinuousTrack,
   parts as rawParts,
 } from '@/content/parts';
-import { quarters as rawQuarters } from '@/content/quarters';
 import { site as rawSite } from '@/content/site';
-import { resourcesByUrl } from './alura';
+import {
+  continuousStage as rawContinuousStage,
+  stages as rawStages,
+} from '@/content/stages';
+import { mainCourses } from './alura';
 import { withOgImages } from './og';
 import {
   aluraCatalogSchema,
   certificationSchema,
+  continuousStageSchema,
   continuousTrackSchema,
+  freeResourcesSchema,
   ogCacheSchema,
   partsSchema,
-  quarterSchema,
   siteSchema,
-  type Quarter,
+  stageSchema,
+  type Stage,
 } from './schema';
 
 // Único ponto de leitura do conteúdo: se algo for inválido, o parse lança
@@ -52,9 +58,11 @@ export const parts = withOgImages(
 export const continuousTrack = load(
   'content/parts.ts (continuousTrack)',
   continuousTrackSchema.refine(
-    ({ fromPart, toPart }) =>
-      [fromPart, toPart].every((n) => parts.some((part) => part.number === n)),
-    'fromPart e toPart devem ser partes existentes',
+    ({ fromPart, toPart, topicsPart }) =>
+      [fromPart, toPart, topicsPart].every((n) =>
+        parts.some((part) => part.number === n),
+      ),
+    'fromPart, toPart e topicsPart devem ser partes existentes',
   ),
   rawContinuousTrack,
 );
@@ -66,29 +74,51 @@ const alura = load('content/alura.ts', aluraCatalogSchema, {
   courses: rawAluraCourses,
   totalHours: rawAluraTotalHours,
 });
-export const aluraCourses = alura.courses;
+// Cursos e materiais gratuitos só podem citar tópicos que existem.
+const topicIds = new Set(
+  parts.flatMap((part) => part.topics.map((topic) => topic.id)),
+);
+function checkTopics<T extends { id: string; topics: string[] }>(
+  name: string,
+  items: T[],
+): T[] {
+  for (const { id, topics } of items) {
+    const unknown = topics.filter((topic) => !topicIds.has(topic));
+    if (unknown.length > 0) {
+      throw new Error(
+        `Conteúdo inválido em ${name}: ${id} cita tópico inexistente: ${unknown.join(', ')}`,
+      );
+    }
+  }
+  return items;
+}
+export const aluraCourses = checkTopics('content/alura.ts', alura.courses);
 export const aluraCareers = alura.careers;
 export const aluraTotalHours = alura.totalHours;
+/** Cursos e guias gratuitos, fora da Alura. */
+export const freeResources = checkTopics(
+  'content/gratuitos.ts',
+  load('content/gratuitos.ts', freeResourcesSchema, rawFreeResources),
+);
 export const certifications = load(
   'content/certifications.ts',
   z.array(certificationSchema),
   rawCertifications,
 );
-// Cursos de cada trimestre: os da Alura das partes do trimestre, na ordem de
-// estudo. Sem cursos em content/alura.ts, a lista fica vazia.
-export const quarters: Quarter[] = load(
-  'content/quarters.ts',
-  z.array(quarterSchema),
-  rawQuarters,
-).map((quarter) => ({
-  ...quarter,
-  courses: aluraCourses
-    .filter((course) => quarter.partNumbers.includes(course.partNumber))
+// Cursos de cada etapa: os principais da Alura das partes da etapa, na ordem de estudo.
+// Sem cursos em content/alura.ts, a lista fica vazia.
+export const stages: Stage[] = load(
+  'content/stages.ts',
+  z.array(stageSchema),
+  rawStages,
+).map((stage) => ({
+  ...stage,
+  courses: mainCourses(aluraCourses)
+    .filter((course) => stage.partNumbers.includes(course.partNumber))
     .map((course) => course.name),
 }));
-
-/** Cartões de "Complementos gratuitos", lidos de content/parts.ts. */
-export const freeResources = resourcesByUrl(
-  parts,
-  site.alura.complementos.urls,
+export const continuousStage = load(
+  'content/stages.ts (continuousStage)',
+  continuousStageSchema,
+  rawContinuousStage,
 );

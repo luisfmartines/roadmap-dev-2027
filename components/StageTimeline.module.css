@@ -4,7 +4,7 @@
   gap: 28px;
 }
 
-/* --tone e --tone-soft vêm do style da linha (o tom do trimestre). */
+/* --tone e --tone-soft vêm do style da linha (o tom da etapa). */
 .row {
   position: relative;
   display: grid;
@@ -90,7 +90,7 @@
   text-transform: uppercase;
 }
 
-/* Progresso das partes do trimestre, como no nó da parte. */
+/* Progresso das partes da etapa, como no nó da parte. */
 .bar {
   position: absolute;
   right: 0;

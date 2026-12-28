@@ -66,13 +66,21 @@ test.describe('sistema no escuro', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const path of ['/?topic=02-express-nestjs', '/alura', '/trimestres']) {
+  for (const path of ['/?topic=03-fastapi', '/alura', '/etapas']) {
     test(`nenhuma violação do axe no escuro em ${path}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       // Abre o que estiver fechado, para o axe ver todo o conteúdo.
-      if (path !== '/?topic=02-express-nestjs') {
+      if (path !== '/?topic=03-fastapi') {
+        // Em /alura a seção do próximo curso abre sozinha depois da hidratação:
+        // clicar antes disso a fecharia.
+        if (path === '/alura') {
+          await expect(page.locator('#parte-00-titulo')).toHaveAttribute(
+            'aria-expanded',
+            'true',
+          );
+        }
         await page
           .locator('main [aria-expanded="false"]')
           .evaluateAll((triggers: HTMLElement[]) =>
@@ -81,6 +89,9 @@ test.describe('sistema no escuro', () => {
         await expect(
           page.locator('main [aria-expanded="true"]').first(),
         ).toBeVisible();
+        await expect(page.locator('main [aria-expanded="false"]')).toHaveCount(
+          0,
+        );
       }
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

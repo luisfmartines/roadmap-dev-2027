@@ -17,7 +17,7 @@ test('marca um tópico, recarrega e continua marcado; zerar remove', async ({
 
   await expect(checkbox).toHaveAttribute('aria-checked', 'false');
   await expect(summary(page)).toHaveText(
-    /^0 de \d+ tópicos · 0 de 14 projetos$/,
+    /^0 de \d+ tópicos · 0 de 12 projetos$/,
   );
 
   await checkbox.click();
@@ -81,23 +81,21 @@ test('filtro de nível esmaece sem mexer no layout e fica salvo', async ({
   const group = page.getByRole('group', { name: 'Filtrar tópicos por nível' });
   const first = page.locator('article').first();
   const before = await first.boundingBox();
-  const senior = await page
-    .locator('article:has([data-level="senior"])')
-    .count();
+  const pleno = await page.locator('article:has([data-level="pleno"])').count();
 
-  await group.getByRole('button', { name: 'Sênior' }).click();
-  await expect(group.getByRole('button', { name: 'Sênior' })).toHaveAttribute(
+  await group.getByRole('button', { name: 'Pleno' }).click();
+  await expect(group.getByRole('button', { name: 'Pleno' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
   await expect(page.locator('article[data-dimmed]').first()).toBeVisible();
-  await expect(page.locator('article:not([data-dimmed])')).toHaveCount(senior);
+  await expect(page.locator('article:not([data-dimmed])')).toHaveCount(pleno);
   expect(await first.boundingBox()).toEqual(before);
 
   await page.reload();
-  await expect(group.getByRole('button', { name: 'Sênior' })).toHaveAttribute(
+  await expect(group.getByRole('button', { name: 'Pleno' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('article:not([data-dimmed])')).toHaveCount(senior);
+  await expect(page.locator('article:not([data-dimmed])')).toHaveCount(pleno);
 });

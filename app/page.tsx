@@ -2,8 +2,14 @@ import { ProgressSummary } from '@/components/ProgressSummary';
 import { ResetProgress } from '@/components/ResetProgress';
 import { Roadmap } from '@/components/Roadmap';
 import { RoadmapCanvas } from '@/components/RoadmapCanvas';
-import { aluraSummaryByPart } from '@/lib/alura';
-import { aluraCourses, continuousTrack, parts, site } from '@/lib/content';
+import { aluraSummaryByPart, studyByTopic } from '@/lib/alura';
+import {
+  aluraCourses,
+  continuousTrack,
+  freeResources,
+  parts,
+  site,
+} from '@/lib/content';
 import styles from './page.module.css';
 
 export default function Home() {
@@ -16,6 +22,7 @@ export default function Home() {
             parts={parts}
             labels={site.rotulos}
             aluraByPart={aluraSummaryByPart(aluraCourses)}
+            studyByTopic={studyByTopic(aluraCourses, freeResources)}
             track={continuousTrack}
           />
         </RoadmapCanvas>

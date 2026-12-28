@@ -2,10 +2,10 @@ import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { aluraCourses } from '@/content/alura';
 import type { Level, Part, Topic } from './schema';
-import { STORAGE_KEY } from './storageKey';
+import { BACKUP_KEY, STORAGE_KEY } from './storageKey';
 import { THEMES, type Theme } from './theme';
 
-export { STORAGE_KEY };
+export { BACKUP_KEY, STORAGE_KEY };
 // Reexportado: os componentes de cliente já importam daqui.
 export { fillTemplate } from './template';
 
@@ -16,7 +16,7 @@ export type CourseStatus = 'todo' | 'doing' | 'done';
 export type Progress = {
   /** id do tópico → feito. */
   topics: Record<string, boolean>;
-  /** Número da parte ("00"…"13") → projeto feito. */
+  /** Número da parte ("00"…"11") → projeto feito. */
   projects: Record<string, boolean>;
   courses: Record<string, CourseStatus>;
   /** Nível em destaque no roadmap. */
@@ -42,11 +42,12 @@ export function emptyProgress(): Progress {
 // ——— Migração do formato salvo ———
 //
 // A chave continua "roadmap:v1"; o formato do dado é marcado por
-// `schemaVersion`. Sem ele (ou com outro valor), o dado é da numeração antiga
-// das partes (v1) e é migrado ao ler. O resultado é gravado com
-// schemaVersion 2, então a migração roda uma vez só.
+// `schemaVersion`. Sem ele (ou com um valor que não é número), o dado é da
+// numeração antiga das partes (v1) e passa por v1 → v2 → v3; com 2, só por
+// v2 → v3. O dado antigo é copiado para BACKUP_KEY e o resultado é gravado com
+// schemaVersion 3, então a migração roda uma vez só.
 
-export const PROGRESS_SCHEMA_VERSION = 2;
+export const PROGRESS_SCHEMA_VERSION = 3;
 
 /**
  * Renumeração das partes da v1 para a v2. Aplicada a cada id uma vez só, sem
@@ -124,6 +125,79 @@ export function migrateProgressV1(progress: Progress): Progress {
 }
 
 /**
+ * Tópicos da v2 que continuam na v3. Os que não estão aqui saíram do roadmap.
+ */
+export const V2_TO_V3_TOPICS: Readonly<Record<string, string>> = {
+  '00-desenvolvimento-com-ia': '00-desenvolvimento-com-ia',
+  '00-documentacao-ingles': '00-documentacao-ingles',
+  '00-git-pull-requests': '00-git-pull-requests',
+  '00-terminal-linux': '00-terminal-linux',
+  '00-typescript-estrito': '07-typescript-estrito',
+  '01-componentes-hooks-estado': '07-componentes-hooks-estado',
+  '01-formularios-validacao': '07-formularios-validacao',
+  '01-react-query': '07-react-query',
+  '02-autenticacao-autorizacao': '03-autenticacao-autorizacao',
+  '02-design-apis-rest': '03-design-apis-rest',
+  '02-erros-logs': '03-erros-logs',
+  '03-indices-explain': '02-indices-explain',
+  '03-modelagem-relacional': '02-modelagem-relacional',
+  '03-sql-avancado': '02-sql-avancado',
+  '03-transacoes-locks': '02-transacoes-locks',
+  '05-docker-compose': '06-docker-compose',
+  '05-dockerfile-multi-stage': '06-dockerfile-multi-stage',
+  '05-github-actions': '06-github-actions',
+  '05-logs-metricas-health-checks': '06-logs-metricas-health-checks',
+  '05-variaveis-segredos': '00-variaveis-segredos',
+  '06-ecs-fargate': '06-ecs-fargate',
+  '06-iam': '06-iam',
+  '06-s3': '06-s3',
+  '09-fastapi': '03-fastapi',
+  '09-pydantic': '03-pydantic',
+  '09-pytest': '03-pytest',
+  '09-python-moderno': '01-python-moderno',
+  '09-sqlalchemy-alembic': '03-sqlalchemy-alembic',
+  '09-uv-empacotamento-docker': '01-uv-ruff',
+  '10-chunking-busca-hibrida': '05-chunking-busca-hibrida',
+  '10-embeddings': '05-embeddings',
+  '10-evals-ci': '09-evals-ci',
+  '10-evals-golden-set': '09-evals-golden-set',
+  '10-prompting-structured-output': '04-saida-estruturada',
+  '10-reranking-citacoes': '05-reranking-citacoes',
+  '10-tokens-contexto-custo': '04-tokens-contexto-custo',
+  '10-vector-databases-pgvector': '05-vector-databases-pgvector',
+  '11-agentes-multiagente': '08-agentes-multiagente',
+  '11-agentes-producao': '08-agentes-producao',
+  '11-avaliacao-agentes': '09-avaliacao-agentes',
+  '11-guardrails-prompt-injection': '09-guardrails-prompt-injection',
+  '11-langgraph': '08-langgraph',
+  '11-mcp': '08-mcp',
+  '11-observabilidade-llm': '09-observabilidade-llm',
+  '11-tool-calling': '08-tool-calling',
+  '12-arrays-hash-two-pointers': '10-arrays-hash-two-pointers',
+  '12-entrevistas-simuladas-ingles': '10-entrevistas-simuladas',
+  '12-grafos-bfs-dfs': '10-grafos-bfs-dfs',
+  '12-pilhas-filas-arvores': '10-pilhas-filas-arvores',
+  '13-curriculo-linkedin-portfolio': '11-curriculo-linkedin-portfolio',
+  '13-ingles-c1': '11-ingles-c1',
+};
+
+/**
+ * Progresso da v2 → v3: troca os ids dos tópicos e descarta os que saíram.
+ * Os projetos são todos novos, e o número da parte passou a ser de outro
+ * assunto: nenhuma marca de projeto continua. O filtro "senior" vira "todos",
+ * porque a v3 não tem tópico Sênior e o chip some. Cursos e tema não mudam.
+ */
+export function migrateProgressV2(progress: Progress): Progress {
+  const topics: Record<string, boolean> = {};
+  for (const [id, done] of Object.entries(progress.topics)) {
+    const next = V2_TO_V3_TOPICS[id];
+    if (next && done) topics[next] = true;
+  }
+  const filter = progress.filter === 'senior' ? 'todos' : progress.filter;
+  return { ...progress, topics, projects: {}, filter };
+}
+
+/**
  * Descarta de `courses` os ids que não estão em `courseIds` (itens que saíram
  * de content/alura.ts); os que continuam mantêm o status. Devolve o mesmo
  * objeto quando não há nada a descartar.
@@ -149,7 +223,8 @@ export function serializeProgress(progress: Progress): string {
 /**
  * JSON do storage → estado, migrando dados antigos e, com `courseIds`,
  * descartando cursos que não existem mais. `migrated` diz se o resultado
- * precisa ser gravado de volta. Qualquer coisa inválida vira estado vazio,
+ * precisa ser gravado de volta; `upgraded`, se o dado era de um formato
+ * anterior e merece cópia antes disso. Qualquer coisa inválida vira estado vazio,
  * sem migração.
  */
 export function loadProgress(
@@ -158,22 +233,33 @@ export function loadProgress(
 ): {
   progress: Progress;
   migrated: boolean;
+  upgraded: boolean;
 } {
-  if (!raw) return { progress: emptyProgress(), migrated: false };
+  const empty = { progress: emptyProgress(), migrated: false, upgraded: false };
+  if (!raw) return empty;
   try {
     const data: unknown = JSON.parse(raw);
     const result = progressSchema.safeParse(data);
-    if (!result.success) return { progress: emptyProgress(), migrated: false };
-    const version =
+    if (!result.success) return empty;
+    const saved =
       typeof data === 'object' && data !== null && 'schemaVersion' in data
         ? data.schemaVersion
         : undefined;
-    const current = version === PROGRESS_SCHEMA_VERSION;
-    const progress = current ? result.data : migrateProgressV1(result.data);
+    const version = typeof saved === 'number' ? saved : 1;
+    const upgraded = version < PROGRESS_SCHEMA_VERSION;
+    let progress = result.data;
+    if (upgraded) {
+      if (version < 2) progress = migrateProgressV1(progress);
+      progress = migrateProgressV2(progress);
+    }
     const pruned = courseIds ? pruneCourses(progress, courseIds) : progress;
-    return { progress: pruned, migrated: !current || pruned !== progress };
+    return {
+      progress: pruned,
+      migrated: upgraded || pruned !== progress,
+      upgraded,
+    };
   } catch {
-    return { progress: emptyProgress(), migrated: false };
+    return empty;
   }
 }
 
@@ -217,14 +303,27 @@ export function createProgressStore(
     }
   }
 
+  /** Guarda o dado antigo como estava. Uma cópia que já existe não muda. */
+  function backup(raw: string | null): boolean {
+    try {
+      const storage = getStorage();
+      if (!storage || raw === null) return false;
+      if (storage.getItem(BACKUP_KEY) === null) {
+        storage.setItem(BACKUP_KEY, raw);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function read(): Progress {
     try {
-      const { progress, migrated } = loadProgress(
-        getStorage()?.getItem(STORAGE_KEY) ?? null,
-        courseIds,
-      );
+      const raw = getStorage()?.getItem(STORAGE_KEY) ?? null;
+      const { progress, migrated, upgraded } = loadProgress(raw, courseIds);
       // Grava já no formato novo (e sem cursos removidos): não roda de novo.
-      if (migrated) save(progress);
+      // Sem a cópia do dado antigo, não grava por cima dele.
+      if (migrated && (!upgraded || backup(raw))) save(progress);
       return progress;
     } catch {
       return emptyProgress();
@@ -350,7 +449,7 @@ export function partCount(part: CountablePart, progress: Progress): Count {
   return { done: topics + project, total: part.topics.length + 1 };
 }
 
-/** Soma de várias partes, ex.: as de um trimestre. */
+/** Soma de várias partes, ex.: as de uma etapa. */
 export function partsCount(
   parts: readonly CountablePart[],
   progress: Progress,
@@ -361,6 +460,21 @@ export function partsCount(
       return { done: sum.done + count.done, total: sum.total + count.total };
     },
     { done: 0, total: 0 },
+  );
+}
+
+/**
+ * Primeira etapa com tópico ou projeto pendente, ou null se todas estão
+ * feitas. É a que fica em destaque na aba Etapas.
+ */
+export function firstPendingStage<
+  T extends { parts: readonly CountablePart[] },
+>(items: readonly T[], progress: Progress): T | null {
+  return (
+    items.find(({ parts }) => {
+      const { done, total } = partsCount(parts, progress);
+      return done < total;
+    }) ?? null
   );
 }
 

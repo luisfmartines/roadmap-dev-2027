@@ -15,7 +15,7 @@ import {
   openTopicOfPart,
   type OpenTopics,
 } from '@/lib/openTopics';
-import type { PartAluraSummary } from '@/lib/alura';
+import type { PartAluraSummary, StudyItem } from '@/lib/alura';
 import { EXPAND_SETTLE_MS, prefersReducedMotion } from '@/lib/motion';
 import { fillTemplate } from '@/lib/progress';
 import type { ContinuousTrack as Track, Labels, Part } from '@/lib/schema';
@@ -35,6 +35,8 @@ type Props = {
   labels: Labels;
   /** Número da parte → cursos e horas da Alura, para o resumo do nó. */
   aluraByPart?: Record<string, PartAluraSummary>;
+  /** id do tópico → cursos e materiais de "Onde estudar". */
+  studyByTopic?: Record<string, StudyItem[]>;
   /** Trilha contínua: o aviso aparece antes da parte em que ela começa. */
   track?: Track;
 };
@@ -47,7 +49,13 @@ type Props = {
  * aparece no SidePanel (bottom sheet) em vez de expandir o cartão; a partir de
  * 1024px, "Ver detalhes" abre o tópico expandido também no drawer.
  */
-export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
+export function Roadmap({
+  parts,
+  labels,
+  aluraByPart = {},
+  studyByTopic = {},
+  track,
+}: Props) {
   const [open, setOpen] = useState<OpenTopics>([]);
   const [details, setDetails] = useState<string | null>(null);
   const [shownId, setShownId] = useState<string | null>(null);
@@ -105,7 +113,7 @@ export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
   }
 
   const trackTopicId = track
-    ? parts.find((part) => part.number === track.toPart)?.topics[0]?.id
+    ? parts.find((part) => part.number === track.topicsPart)?.topics[0]?.id
     : undefined;
 
   function closePanel() {
@@ -169,6 +177,7 @@ export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
             onToggleTopic={toggle}
             panel={panel}
             alura={aluraByPart[part.number]}
+            studyByTopic={studyByTopic}
           />
         </Fragment>
       ))}
@@ -182,7 +191,11 @@ export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
         returnFocus={returnFocus}
       >
         {shown ? (
-          <TopicDetails topic={shown} newTabLabel={labels.novaAba} />
+          <TopicDetails
+            topic={shown}
+            study={studyByTopic[shown.id]}
+            labels={labels}
+          />
         ) : null}
       </SidePanel>
     </>

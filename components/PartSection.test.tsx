@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parts, site } from '@/lib/content';
+import { studyByTopic } from '@/lib/alura';
+import { aluraCourses, freeResources, parts, site } from '@/lib/content';
 import { PartSection } from './PartSection';
 
 const part = parts[1]!;
@@ -73,7 +74,9 @@ describe('PartSection', () => {
 
   it('mostra o tópico aberto com recursos e avisa o clique', () => {
     const onToggle = vi.fn();
-    const topic = part.topics[0]!;
+    // Nem todo tópico tem recursos próprios: usa um que tenha.
+    const topic = part.topics.find((t) => t.resources.length > 0)!;
+    const closed = part.topics.find((t) => t.id !== topic.id)!;
     render(
       <PartSection
         part={part}
@@ -99,7 +102,7 @@ describe('PartSection', () => {
     }
 
     // Os outros tópicos ficam fechados e fora da árvore de acessibilidade.
-    const other = screen.getByRole('button', { name: part.topics[1]!.title });
+    const other = screen.getByRole('button', { name: closed.title });
     expect(other).toHaveAttribute('aria-expanded', 'false');
     expect(
       document.getElementById(other.getAttribute('aria-controls')!)!
@@ -107,7 +110,50 @@ describe('PartSection', () => {
     ).toHaveAttribute('inert');
 
     fireEvent.click(other);
-    expect(onToggle).toHaveBeenCalledWith(part.topics[1]!.id);
+    expect(onToggle).toHaveBeenCalledWith(closed.id);
+  });
+
+  it('mostra "Onde estudar" com link, origem, carga e idioma', () => {
+    const study = studyByTopic(aluraCourses, freeResources);
+    const topic = part.topics.find((t) => t.id === '01-consumo-apis-httpx')!;
+    render(
+      <PartSection
+        part={part}
+        labels={site.rotulos}
+        openTopicId={topic.id}
+        studyByTopic={study}
+      />,
+    );
+    const list = within(
+      document.getElementById(`topico-${topic.id}`)!,
+    ).getByRole('list', { name: 'Onde estudar' });
+    const items = within(list).getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent(
+      'Alura · 8h · português · só se travar no tópico',
+    );
+    expect(items[1]).toHaveTextContent(
+      'HTTPX · grátis · carga não informada · inglês',
+    );
+    study[topic.id]!.forEach((item, index) => {
+      expect(within(items[index]!).getByRole('link')).toHaveAttribute(
+        'href',
+        item.url,
+      );
+    });
+  });
+
+  it('no nó, resume um curso só no singular e a carga não informada', () => {
+    render(
+      <PartSection
+        part={part}
+        labels={site.rotulos}
+        alura={{ courses: 1, hours: null }}
+      />,
+    );
+    expect(screen.getByTestId('part-alura')).toHaveTextContent(
+      '1 curso da Alura · carga não informada',
+    );
   });
 
   describe('entrada', () => {

@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 import { AluraStudy } from '@/components/AluraStudy';
 import { CertificationTable } from '@/components/CertificationTable';
 import { ExternalLink } from '@/components/ExternalLink';
-import { ResourceCard } from '@/components/ResourceCard';
 import { RevealSection } from '@/components/RevealSection';
-import { coursesByPart } from '@/lib/alura';
+import { coursesByPart, freeByPart } from '@/lib/alura';
 import {
   aluraCareers,
   aluraCourses,
@@ -16,7 +15,6 @@ import {
   site,
 } from '@/lib/content';
 import { fillTemplate } from '@/lib/template';
-import type { AluraLabels } from '@/lib/schema';
 import styles from './page.module.css';
 
 const tab = site.abas.find((aba) => aba.id === 'alura')!;
@@ -26,44 +24,10 @@ export const metadata: Metadata = {
   description: site.alura.descricao,
 };
 
-// "Ver tópicos" da trilha abre no roadmap o primeiro tópico da última parte.
+// "Ver tópicos" da trilha abre no roadmap o primeiro tópico da parte dela.
 const trackTopicId = parts.find(
-  (part) => part.number === continuousTrack.toPart,
+  (part) => part.number === continuousTrack.topicsPart,
 )?.topics[0]?.id;
-
-type Gap = AluraLabels['naoCobre']['itens'][number];
-
-function GapList({
-  items,
-  newTabLabel,
-}: {
-  items: Gap[];
-  newTabLabel: string;
-}) {
-  return (
-    <ul className={styles.gaps}>
-      {items.map((item) => (
-        <li key={item.nome}>
-          <span className={styles.gapName}>{item.nome}</span>
-          {item.detalhe ? (
-            <span className={styles.gapDetail}> ({item.detalhe})</span>
-          ) : null}
-          <span className={styles.gapLinks}>
-            {item.links.map((link) => (
-              <ExternalLink
-                key={link.url}
-                href={link.url}
-                newTabLabel={newTabLabel}
-              >
-                {link.label}
-              </ExternalLink>
-            ))}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export default function Page() {
   const labels = site.alura;
@@ -81,6 +45,7 @@ export default function Page() {
           careers={aluraCareers}
           totalHours={aluraTotalHours}
           labels={labels}
+          loadLabels={rotulos.carga}
           newTabLabel={newTabLabel}
         />
 
@@ -108,7 +73,7 @@ export default function Page() {
                 <span className={styles.srOnly}>
                   {' '}
                   {fillTemplate(rotulos.trilha.verTopicosParte, {
-                    parte: continuousTrack.toPart,
+                    parte: continuousTrack.topicsPart,
                   })}
                 </span>
               </a>
@@ -118,36 +83,36 @@ export default function Page() {
 
         <RevealSection
           className={styles.section}
-          aria-labelledby="alura-nao-cobre"
+          aria-labelledby="alura-gratuitos"
         >
-          <h2 id="alura-nao-cobre" className={styles.heading}>
-            {labels.naoCobre.titulo}
+          <h2 id="alura-gratuitos" className={styles.heading}>
+            {labels.gratuitos.titulo}
           </h2>
-          <GapList items={labels.naoCobre.itens} newTabLabel={newTabLabel} />
-          <h3 id="alura-cobre-parte" className={styles.subheading}>
-            {labels.naoCobre.parcial.titulo}
-          </h3>
-          <GapList
-            items={labels.naoCobre.parcial.itens}
-            newTabLabel={newTabLabel}
-          />
-          <p className={styles.gapsNote}>{labels.naoCobre.nota}</p>
-        </RevealSection>
-
-        <RevealSection
-          className={styles.section}
-          aria-labelledby="alura-complementos"
-        >
-          <h2 id="alura-complementos" className={styles.heading}>
-            {labels.complementos.titulo}
-          </h2>
-          <ul className={styles.resources}>
-            {freeResources.map((resource) => (
-              <li key={resource.url}>
-                <ResourceCard {...resource} newTabLabel={newTabLabel} />
-              </li>
+          <div className={styles.free}>
+            {freeByPart(parts, freeResources).map(({ part, items }) => (
+              <div key={part.number} className={styles.freePart}>
+                <h3 className={styles.freeHeading}>
+                  <span className={styles.chip}>{part.number}</span>{' '}
+                  {part.title}
+                </h3>
+                <ul className={styles.freeList}>
+                  {items.map((item) => (
+                    <li key={item.id}>
+                      <ExternalLink href={item.url} newTabLabel={newTabLabel}>
+                        {item.name}
+                      </ExternalLink>
+                      <span className={styles.freeMeta}>
+                        {fillTemplate(labels.gratuitos.detalhe, {
+                          origem: item.provider,
+                          idioma: rotulos.idiomas[item.language],
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </RevealSection>
 
         <RevealSection

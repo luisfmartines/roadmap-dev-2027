@@ -80,62 +80,40 @@
   white-space: nowrap;
 }
 
-.subheading {
-  margin-top: 8px;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-/* "O que a Alura não cobre": assunto e, abaixo, onde estudar. */
-.gaps {
+/* "Grátis, fora da Alura": uma coluna de links por parte. */
+.free {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px 16px;
-  padding-left: 18px;
-  font-size: 14px;
-  list-style: disc;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 20px 24px;
 }
 
-.gaps > li::marker {
-  color: var(--muted);
-}
-
-.gapName {
+.freeHeading {
+  font-family: var(--font-display), sans-serif;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
 }
 
-.gapDetail {
-  color: var(--muted);
-}
-
-.gapLinks {
+.freeList {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  font-size: 13px;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.freeMeta {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 /* Alvo de toque com pelo menos 24px de altura (WCAG 2.5.8). */
-.gapLinks > a,
 .trackLinks > a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-}
-
-.gapsNote {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.resources {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px;
-}
-
-.resources > li {
-  display: grid;
 }
 
 .footer {

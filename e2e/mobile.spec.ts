@@ -142,7 +142,7 @@ test.describe('celular (375x812)', () => {
     expect(guide).toEqual({ width: '2px', matches: true });
   });
 
-  for (const path of ['/', '/alura', '/trimestres']) {
+  for (const path of ['/', '/alura', '/etapas']) {
     test(`sem rolagem horizontal da página em ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);

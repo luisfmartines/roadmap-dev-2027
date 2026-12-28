@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const pages = [
   { path: '/', title: 'Roadmap Dev 2027' },
   { path: '/alura', title: 'Estude na Alura · Roadmap Dev 2027' },
-  { path: '/trimestres', title: 'Trimestres 2027 · Roadmap Dev 2027' },
+  { path: '/etapas', title: 'Etapas · Roadmap Dev 2027' },
 ];
 
 for (const { path, title } of pages) {

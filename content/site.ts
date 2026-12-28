@@ -2,20 +2,20 @@ import { siteSchema } from '@/lib/schema';
 
 export const site = siteSchema.parse({
   titulo: 'Roadmap Dev 2027',
-  subtitulo: 'Fullstack TypeScript → Jr forte / Pleno',
+  subtitulo: 'Engenheiro de IA → Júnior',
   descricao:
-    'Roadmap de estudos fullstack com TypeScript: 14 partes, da base de engenharia ao portfólio, com tópicos por nível, recursos e um projeto prático em cada uma.',
+    'Roadmap de estudos para Engenheiro de IA Júnior: 12 partes, da base de engenharia ao portfólio, com tópicos por nível, recursos e um projeto prático em cada uma.',
   abas: [
     { id: 'roadmap', label: 'Roadmap', href: '/' },
     { id: 'alura', label: 'Estude na Alura', href: '/alura' },
-    { id: 'trimestres', label: 'Trimestres 2027', href: '/trimestres' },
+    { id: 'etapas', label: 'Etapas', href: '/etapas' },
   ],
   alura: {
     descricao:
-      'Cursos da Alura na ordem de estudo do roadmap, separados por parte e nível, com carga horária, progresso, certificações e complementos gratuitos.',
+      'Cursos da Alura na ordem de estudo do roadmap, separados por parte, com carga horária, progresso, materiais gratuitos e certificações.',
     lead: 'Tudo isto está no seu plano Alura, exceto onde indicado.',
     topo: {
-      totais: '{itens} itens · {horas}h',
+      totais: '{itens} cursos principais · {carga}',
       progresso: '{feitos} de {total} feitos',
       barra: 'Progresso geral na Alura',
       proximo: 'Próximo curso',
@@ -25,21 +25,14 @@ export const site = siteSchema.parse({
     carreiras: {
       titulo: 'Carreiras de origem',
       principal: 'Carreira principal',
-      progresso: '{feitos} de {total} cursos',
+      progresso: '{feitos} de {total} principais',
       barra: 'Progresso em {carreira}',
     },
     secoes: {
-      resumo: '{feitos} de {total} feitos · {horas}h',
-      grupos: {
-        jr: 'Jr',
-        pleno: 'Pleno',
-        senior: 'Sênior',
-        avulsos: 'Avulsos',
-      },
+      resumo: '{feitos} de {total} feitos · {carga}',
+      apoio: 'Só se travar no tópico',
     },
     cursos: {
-      horas: '{horas}h',
-      semCarga: '—',
       rotuloOrdem: 'Item',
       rotuloStatus: 'Status de {curso}',
       selo: '{carreira} · {nivel}',
@@ -49,86 +42,18 @@ export const site = siteSchema.parse({
         'Back-End Node.js': 'Node',
         'Front-End React': 'React',
         'Engenharia DevOps': 'DevOps',
-        'Back-End Java': 'Java',
         'Back-End Python': 'Python',
         'Engenharia de Agentes de IA': 'Agentes IA',
         'Eng. de Software com IA': 'Eng. IA',
-        'Arquitetura de Soluções com IA': 'Arq. IA',
-        'Tech Lead na Era da IA': 'Tech Lead',
       },
       opcoes: { todo: 'A fazer', doing: 'Em andamento', done: 'Feito' },
     },
     trilha: {
       praticar: 'Lista de problemas no NeetCode',
     },
-    naoCobre: {
-      titulo: 'O que a Alura não cobre',
-      itens: [
-        {
-          nome: 'Prática de algoritmos para entrevistas',
-          links: [{ label: 'NeetCode', url: 'https://neetcode.io/practice' }],
-        },
-        {
-          nome: 'System design clássico',
-          links: [
-            {
-              label: 'System Design Primer',
-              url: 'https://github.com/donnemartin/system-design-primer',
-            },
-            {
-              label: 'Designing Data-Intensive Applications (livro)',
-              url: 'https://dataintensive.net/',
-            },
-          ],
-        },
-        {
-          nome: 'Kafka com Node.js',
-          links: [{ label: 'KafkaJS', url: 'https://kafka.js.org/' }],
-        },
-        {
-          nome: 'Busca vetorial no PostgreSQL',
-          links: [
-            { label: 'pgvector', url: 'https://github.com/pgvector/pgvector' },
-          ],
-        },
-        {
-          nome: 'Testcontainers com Node.js',
-          links: [
-            {
-              label: 'Testcontainers for Node.js',
-              url: 'https://node.testcontainers.org/',
-            },
-          ],
-        },
-      ],
-      parcial: {
-        titulo: 'Cobre só em parte',
-        itens: [
-          {
-            nome: 'Testes de carga com k6',
-            detalhe: 'só dentro do curso de Prometheus e Grafana',
-            links: [
-              {
-                label: 'k6: documentação oficial',
-                url: 'https://grafana.com/docs/k6/latest/',
-              },
-            ],
-          },
-        ],
-      },
-      nota: 'Inglês e desafios de system design só existem no plano Pro.',
-    },
-    complementos: {
-      titulo: 'Complementos gratuitos',
-      urls: [
-        'https://skillbuilder.aws',
-        'https://fullstackopen.com/',
-        'https://roadmap.sh',
-        'https://neetcode.io',
-        'https://cs50.harvard.edu',
-        'https://www.deeplearning.ai/short-courses/',
-        'https://www.efset.org',
-      ],
+    gratuitos: {
+      titulo: 'Grátis, fora da Alura',
+      detalhe: '{origem} · {idioma}',
     },
     certificacoes: {
       titulo: 'Certificações',
@@ -139,22 +64,20 @@ export const site = siteSchema.parse({
     },
     rodape: 'Preços de dez/2026; dólar ~R$ 5,55 + IOF. Confira antes de pagar.',
   },
-  trimestres: {
+  etapas: {
     descricao:
-      'O plano de 2027 em quatro trimestres: foco, partes do roadmap, cursos, entregável e marcos de cada um, com o progresso atualizado.',
-    ano: 2027,
-    ritmo:
-      'Ritmo ideal. No ritmo real, cada trimestre pode levar de 4 a 6 meses.',
-    faixa: '~15h/semana · 70% construindo, 30% curso',
+      'O plano em quatro etapas: partes do roadmap, cursos, entregável e o critério para avançar em cada uma, com o progresso atualizado.',
+    ritmo: 'Sem datas: você avança quando o projeto da parte fica pronto.',
+    etapa: 'Etapa {numero}',
     agora: 'Agora',
-    foco: 'Foco',
+    avance: 'Avance quando',
     partes: 'Partes',
     cursos: 'Cursos Alura',
-    semCursos: 'Sem curso da Alura neste trimestre.',
+    semCursos: 'Sem curso da Alura nesta etapa.',
     entregavel: 'Entregável',
     marcos: 'Marcos',
     progresso: '{feitos} de {total} itens das partes',
-    barra: 'Progresso das partes de {trimestre}',
+    barra: 'Progresso das partes da etapa {etapa}',
   },
   rotulos: {
     navegacao: 'Seções do roadmap',
@@ -165,8 +88,20 @@ export const site = siteSchema.parse({
     stack: 'Stack',
     entregavel: 'Entregável',
     novaAba: 'abre em nova aba',
+    carga: {
+      horas: '{horas}h',
+      semCarga: 'carga não informada',
+    },
+    idiomas: { pt: 'português', en: 'inglês' },
+    estudo: {
+      titulo: 'Onde estudar',
+      alura: 'Alura',
+      gratis: '{origem} · grátis',
+      apoio: 'só se travar no tópico',
+    },
     alura: {
-      resumo: '{cursos} cursos da Alura · {horas}h',
+      resumo: '{cursos} cursos da Alura · {carga}',
+      resumoUm: '1 curso da Alura · {carga}',
       ver: 'Ver cursos',
       verParte: 'da parte {parte}',
     },

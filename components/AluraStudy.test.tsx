@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { coursesByPart } from '@/lib/alura';
+import { coursesByPart, mainCourses } from '@/lib/alura';
 import {
   aluraCareers,
   aluraCourses,
@@ -11,8 +11,10 @@ import {
 import { progressStore, STORAGE_KEY } from '@/lib/progress';
 import { AluraStudy } from './AluraStudy';
 
-const first = aluraCourses[0]!;
-const second = aluraCourses[1]!;
+const main = mainCourses(aluraCourses);
+const first = main[0]!;
+const second = main[1]!;
+const devops = 'devops-engineering';
 
 function renderStudy() {
   return render(
@@ -22,6 +24,7 @@ function renderStudy() {
       careers={aluraCareers}
       totalHours={aluraTotalHours}
       labels={site.alura}
+      loadLabels={site.rotulos.carga}
       newTabLabel={site.rotulos.novaAba}
     />,
   );
@@ -43,16 +46,16 @@ describe('AluraStudy', () => {
 
   it('mostra totais, progresso geral e o próximo item', () => {
     renderStudy();
-    expect(screen.getByText('106 itens · 1038h')).toBeInTheDocument();
+    expect(screen.getByText('43 cursos principais · 379h')).toBeInTheDocument();
     expect(screen.getByTestId('alura-progress')).toHaveTextContent(
-      '0 de 106 feitos',
+      '0 de 43 feitos',
     );
     expect(screen.getByTestId('next-course')).toHaveTextContent(
       `Próximo curso1. ${first.name}`,
     );
   });
 
-  it('lista as 9 carreiras, com a principal em destaque e a nota de cada uma', () => {
+  it('lista todas as carreiras, com a principal em destaque e a nota de cada uma', () => {
     renderStudy();
     for (const career of aluraCareers) {
       const card = screen.getByTestId(`career-${career.slug}`);
@@ -61,12 +64,13 @@ describe('AluraStudy', () => {
         within(card).getByRole('link', { name: new RegExp(career.name) }),
       ).toHaveAttribute('href', career.url);
     }
-    const main = aluraCareers.find((c) => c.role === 'principal')!;
-    expect(screen.getByTestId(`career-${main.slug}`)).toHaveAttribute(
+    const career = aluraCareers.find((c) => c.role === 'principal')!;
+    const count = main.filter((c) => c.careers.includes(career.name)).length;
+    expect(screen.getByTestId(`career-${career.slug}`)).toHaveAttribute(
       'data-principal',
     );
-    expect(screen.getByTestId(`career-${main.slug}`)).toHaveTextContent(
-      `0 de ${main.courses} cursos`,
+    expect(screen.getByTestId(`career-${career.slug}`)).toHaveTextContent(
+      `0 de ${count} principais`,
     );
   });
 
@@ -79,62 +83,104 @@ describe('AluraStudy', () => {
         part.number === first.partNumber ? 'true' : 'false',
       );
     }
-    expect(toggle('00')).toHaveTextContent('0 de 6 feitos · 56h');
+    expect(toggle('00')).toHaveTextContent('0 de 3 feitos · 34h');
   });
 
-  it('mostra subtítulos por nível e selos de carreira e nível', () => {
+  it('mostra os principais em order e o apoio num bloco recolhido', () => {
     renderStudy();
-    fireEvent.click(toggle('13'));
-    const section = within(document.getElementById('parte-13')!);
-    expect(
-      section.getAllByRole('heading', { level: 3 }).map((h) => h.textContent),
-    ).toEqual(['Jr', 'Sênior', 'Avulsos']);
-    expect(section.getAllByText('Node · N1').length).toBeGreaterThan(0);
-    expect(
-      section.getAllByText('Avulso', { selector: '[aria-hidden]' }),
-    ).toHaveLength(2);
+    const section = document.getElementById('parte-00')!;
+    const names = (root: Element) =>
+      [...root.querySelectorAll('li[id^="curso-"]')].map((li) => li.id);
+    const block = within(section).getByTestId('support-courses');
+    const of = (track: string) =>
+      aluraCourses
+        .filter((c) => c.partNumber === '00' && c.track === track)
+        .map((c) => `curso-${c.id}`);
+
+    expect(names(section)).toEqual([...of('principal'), ...of('apoio')]);
+    expect(names(block)).toEqual(of('apoio'));
+
+    const button = within(block).getByRole('button', {
+      name: 'Só se travar no tópico',
+    });
+    const content = document.getElementById(
+      button.getAttribute('aria-controls')!,
+    )!;
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(content.parentElement).toHaveAttribute('inert');
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(content.parentElement).not.toHaveAttribute('inert');
+  });
+
+  it('parte sem curso de apoio não mostra o bloco', () => {
+    renderStudy();
+    const section = document.getElementById('parte-03')!;
+    expect(within(section).queryByTestId('support-courses')).toBeNull();
+  });
+
+  it('a trilha de inglês diz "carga não informada", na linha e no resumo', () => {
+    renderStudy();
+    expect(toggle('11')).toHaveTextContent(
+      '0 de 1 feitos · carga não informada',
+    );
+    expect(document.getElementById('curso-ingles-para-devs')).toHaveTextContent(
+      'carga não informada',
+    );
   });
 
   it('marcar Feito atualiza a carreira, o geral e o próximo item, e salva', () => {
+    progressStore.setCourse(first.id, 'done');
     renderStudy();
-    expect(careerBar('devops-engineering')).toHaveAttribute(
-      'aria-valuenow',
-      '0',
-    );
+    expect(careerBar(devops)).toHaveAttribute('aria-valuenow', '0');
 
+    // O segundo principal é o curso de Linux, da carreira de DevOps.
     fireEvent.click(
-      statusOf(first.name).getByRole('button', { name: 'Feito' }),
+      statusOf(second.name).getByRole('button', { name: 'Feito' }),
     );
 
-    expect(careerBar('devops-engineering')).toHaveAttribute(
-      'aria-valuenow',
-      '1',
-    );
+    expect(careerBar(devops)).toHaveAttribute('aria-valuenow', '1');
     expect(screen.getByTestId('alura-progress')).toHaveTextContent(
-      '1 de 106 feitos',
+      '2 de 43 feitos',
     );
     expect(screen.getByTestId('next-course')).toHaveTextContent(
-      `2. ${second.name}`,
+      `3. ${main[2]!.name}`,
     );
-    expect(toggle('00')).toHaveTextContent('1 de 6 feitos');
+    expect(toggle('00')).toHaveTextContent('2 de 3 feitos');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).courses).toEqual({
       [first.id]: 'done',
+      [second.id]: 'done',
     });
   });
 
-  it('um item de duas carreiras conta para as duas', () => {
-    const git = aluraCourses.find((c) => c.careers.length === 2)!;
-    progressStore.setCourse(git.id, 'done');
+  it('marcar um curso de apoio salva, mas não muda nenhuma conta', () => {
     renderStudy();
-    const [a, b] = git.careers.map(
-      (name) => aluraCareers.find((c) => c.name === name)!.slug,
+    const course = aluraCourses.find((c) => c.track === 'apoio')!;
+    const block = within(
+      document.getElementById(`parte-${course.partNumber}`)!,
+    ).getByTestId('support-courses');
+    fireEvent.click(
+      within(block).getByRole('button', { name: 'Só se travar no tópico' }),
     );
-    expect(careerBar(a!)).toHaveAttribute('aria-valuenow', '1');
-    expect(careerBar(b!)).toHaveAttribute('aria-valuenow', '1');
+    fireEvent.click(
+      statusOf(course.name).getByRole('button', { name: 'Feito' }),
+    );
+
+    expect(document.getElementById(`curso-${course.id}`)).toHaveAttribute(
+      'data-status',
+      'done',
+    );
+    expect(progressStore.getSnapshot().courses).toEqual({
+      [course.id]: 'done',
+    });
+    expect(screen.getByTestId('alura-progress')).toHaveTextContent(
+      '0 de 43 feitos',
+    );
+    expect(toggle(course.partNumber)).toHaveTextContent('0 de 3 feitos');
   });
 
   it('"Próximo curso" abre a seção fechada, rola e foca o item', () => {
-    for (const course of aluraCourses.filter((c) => c.partNumber === '00')) {
+    for (const course of main.filter((c) => c.partNumber === '00')) {
       progressStore.setCourse(course.id, 'done');
     }
     renderStudy();
@@ -158,8 +204,8 @@ describe('AluraStudy', () => {
     expect(toggle('07')).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('troca o botão por um aviso quando tudo está Feito', () => {
-    for (const course of aluraCourses) {
+  it('troca o botão por um aviso quando todo principal está Feito', () => {
+    for (const course of main) {
       progressStore.setCourse(course.id, 'done');
     }
     renderStudy();

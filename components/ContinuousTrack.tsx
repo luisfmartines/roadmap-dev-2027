@@ -10,7 +10,7 @@ import styles from './ContinuousTrack.module.css';
 type Props = {
   track: Track;
   labels: Labels;
-  /** Primeiro tópico da última parte da trilha, aberto por "Ver tópicos". */
+  /** Primeiro tópico da parte da trilha, aberto por "Ver tópicos". */
   topicId?: string;
   onOpenTopic: (topicId: string) => void;
 };
@@ -59,7 +59,7 @@ export function ContinuousTrack({
             <span className={styles.srOnly}>
               {' '}
               {fillTemplate(labels.trilha.verTopicosParte, {
-                parte: track.toPart,
+                parte: track.topicsPart,
               })}
             </span>
           </a>

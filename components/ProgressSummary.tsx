@@ -21,6 +21,8 @@ export function ProgressSummary({ parts, labels }: Props) {
   const topics = topicCount(parts, progress);
   const projects = projectCount(parts, progress);
   const byLevel = levelCounts(parts, progress);
+  // Nível sem nenhum tópico não aparece no contador nem no filtro.
+  const levels = LEVELS.filter((level) => byLevel[level].total > 0);
   const done = topics.done + projects.done;
   const total = topics.total + projects.total;
 
@@ -51,15 +53,21 @@ export function ProgressSummary({ parts, labels }: Props) {
         />
       </div>
       <p className={styles.levels}>
-        {LEVELS.map((level) =>
-          fillTemplate(labels.porNivel, {
-            nivel: labels.filtro[level],
-            feitos: byLevel[level].done,
-            total: byLevel[level].total,
-          }),
-        ).join(' · ')}
+        {levels
+          .map((level) =>
+            fillTemplate(labels.porNivel, {
+              nivel: labels.filtro[level],
+              feitos: byLevel[level].done,
+              total: byLevel[level].total,
+            }),
+          )
+          .join(' · ')}
       </p>
-      <LevelFilter value={progress.filter} labels={labels.filtro} />
+      <LevelFilter
+        value={progress.filter}
+        filters={['todos', ...levels]}
+        labels={labels.filtro}
+      />
     </div>
   );
 }

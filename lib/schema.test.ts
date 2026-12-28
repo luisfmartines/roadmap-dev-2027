@@ -4,12 +4,14 @@ import {
   certificationSchema,
   partSchema,
   partsSchema,
-  quarterSchema,
+  stageSchema,
   resourceSchema,
   aluraCareersSchema,
   aluraCatalogSchema,
   aluraCourseSchema,
   aluraCoursesSchema,
+  freeResourceSchema,
+  freeResourcesSchema,
   type Part,
 } from './schema';
 
@@ -26,7 +28,7 @@ function makePart(number = '00', tone: Part['tone'] = 'navy'): Part {
     title: 'PARTE DE TESTE',
     summary: 'Resumo.',
     tone,
-    quarter: 'Q1',
+    stage: 1,
     priority: 'alto',
     resources: [resource, resource],
     topics: [1, 2, 3, 4].map((i) => ({
@@ -113,10 +115,20 @@ describe('partSchema', () => {
     ).toBe(false);
   });
 
-  it('exige de 4 a 6 requisitos no projeto', () => {
-    expect(accepts((p) => p.project.requirements.pop())).toBe(false);
-    expect(accepts((p) => p.project.requirements.push('e', 'f', 'g'))).toBe(
-      false,
+  it('exige de 4 a 8 requisitos no projeto', () => {
+    const withCount = (n: number) =>
+      accepts((p) => (p.project.requirements = Array(n).fill('a')));
+    expect([3, 4, 8, 9].map(withCount)).toEqual([false, true, true, false]);
+  });
+
+  it('exige etapa de 1 a 4 ou "continua"', () => {
+    const withStage = (stage: unknown) =>
+      accepts((p) => ((p as { stage: unknown }).stage = stage));
+    expect([1, 2, 3, 4, 'continua'].map(withStage)).toEqual(
+      Array(5).fill(true),
+    );
+    expect([0, 5, '1', 'Q1', undefined].map(withStage)).toEqual(
+      Array(5).fill(false),
     );
   });
 
@@ -164,7 +176,7 @@ describe('partsSchema', () => {
   });
 });
 
-describe('schemas de cursos, certificações e trimestres', () => {
+describe('schemas de cursos, certificações e etapas', () => {
   const course = {
     order: 1,
     partNumber: '00',
@@ -176,6 +188,8 @@ describe('schemas de cursos, certificações e trimestres', () => {
     seniority: 'jr',
     checkpoint: false,
     url: 'https://www.alura.com.br/curso',
+    track: 'principal',
+    topics: ['00-terminal-linux'],
   };
   const avulso = {
     ...course,
@@ -210,6 +224,40 @@ describe('schemas de cursos, certificações e trimestres', () => {
     expect(aluraCourseSchema.safeParse(nivel).success).toBe(false);
     const senioridade = { ...course, seniority: 'estagio' };
     expect(aluraCourseSchema.safeParse(senioridade).success).toBe(false);
+  });
+
+  it('valida track e topics', () => {
+    const ok = (change: object) =>
+      aluraCourseSchema.safeParse({ ...course, ...change }).success;
+    expect(ok({ track: 'apoio' })).toBe(true);
+    expect(ok({ track: 'extra' })).toBe(false);
+    expect(ok({ topics: [] })).toBe(false);
+    expect(ok({ topics: ['terminal'] })).toBe(false);
+    expect(ok({ topics: ['00-a', '00-a'] })).toBe(false);
+  });
+
+  it('valida material gratuito e recusa id ou URL repetidos', () => {
+    const free = {
+      id: 'cs50-sql',
+      partNumber: '02',
+      name: 'CS50 SQL',
+      provider: 'Harvard',
+      language: 'en',
+      url: 'https://cs50.harvard.edu/sql',
+      topics: ['02-modelagem-relacional'],
+    };
+    const ok = (change: object) =>
+      freeResourceSchema.safeParse({ ...free, ...change }).success;
+    expect(ok({})).toBe(true);
+    expect(ok({ language: 'es' })).toBe(false);
+    expect(ok({ url: 'http://cs50.harvard.edu/sql' })).toBe(false);
+    expect(ok({ topics: [] })).toBe(false);
+
+    const list = (change: object) =>
+      freeResourcesSchema.safeParse([free, { ...free, ...change }]).success;
+    expect(list({ id: 'outro', url: 'https://outro.dev' })).toBe(true);
+    expect(list({ url: 'https://outro.dev' })).toBe(false);
+    expect(list({ id: 'outro' })).toBe(false);
   });
 
   it('liga "Avulso" ao nível "—"', () => {
@@ -280,6 +328,14 @@ describe('schemas de cursos, certificações e trimestres', () => {
       ).toBe(false);
     });
 
+    it('soma só as horas dos principais', () => {
+      const apoio = { ...second, hours: 10, track: 'apoio' };
+      expect(
+        aluraCatalogSchema.safeParse({ ...catalog, courses: [course, apoio] })
+          .success,
+      ).toBe(true);
+    });
+
     it('recusa total de horas diferente da soma', () => {
       expect(
         aluraCatalogSchema.safeParse({ ...catalog, totalHours: 9 }).success,
@@ -291,7 +347,7 @@ describe('schemas de cursos, certificações e trimestres', () => {
     name: 'Certificação',
     price: 'Grátis',
     priority: 'Alta',
-    when: 'Q1',
+    when: 'No começo',
     level: 'jr',
     note: 'Nota',
   };
@@ -310,17 +366,17 @@ describe('schemas de cursos, certificações e trimestres', () => {
     expect(certificationSchema.safeParse(semNivel).success).toBe(false);
   });
 
-  it('rejeita trimestre fora de Q1 a Q4', () => {
-    const quarter = {
-      id: 'Q5',
+  it('rejeita etapa fora de 1 a 4', () => {
+    const stage = {
+      number: 1,
       tone: 'navy',
-      months: 'jan–mar',
-      focus: 'Base',
+      title: 'Fundamentos',
       partNumbers: ['00'],
-      courses: [],
       deliverable: 'Entrega',
+      advanceWhen: 'a entrega roda',
       milestones: [],
     };
-    expect(quarterSchema.safeParse(quarter).success).toBe(false);
+    expect(stageSchema.safeParse(stage).success).toBe(true);
+    expect(stageSchema.safeParse({ ...stage, number: 5 }).success).toBe(false);
   });
 });

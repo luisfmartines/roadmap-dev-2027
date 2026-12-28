@@ -12,7 +12,7 @@ describe('activeTab', () => {
   it('casa "/" só com a raiz e as outras rotas também com sub-rotas', () => {
     expect(activeTab(tabs, '/')?.id).toBe('roadmap');
     expect(activeTab(tabs, '/alura')?.id).toBe('alura');
-    expect(activeTab(tabs, '/trimestres/q1')?.id).toBe('trimestres');
+    expect(activeTab(tabs, '/etapas/1')?.id).toBe('etapas');
     expect(activeTab(tabs, '/aluraxyz')).toBeUndefined();
     expect(activeTab(tabs, '/outra')).toBeUndefined();
   });
@@ -35,7 +35,7 @@ describe('TabSwitch', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/',
       '/alura',
-      '/trimestres',
+      '/etapas',
     ]);
     expect(
       screen.getByRole('link', { name: 'Estude na Alura' }),

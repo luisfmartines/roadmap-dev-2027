@@ -3,7 +3,9 @@ import { z } from 'zod';
 const text = z.string().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
 const partNumber = z.string().regex(/^(0\d|1[0-3])$/, 'use "00" a "13"');
-const quarterId = z.enum(['Q1', 'Q2', 'Q3', 'Q4']);
+const stageNumber = z.literal([1, 2, 3, 4]);
+/** Etapa do plano em que a parte é estudada, ou "continua" (o tempo todo). */
+const stage = z.union([stageNumber, z.literal('continua')]);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug inválido');
 /** Cor de destaque, ligada às variáveis --<tom>-100/600 do globals.css. */
 const tone = z.enum([
@@ -20,20 +22,20 @@ const tone = z.enum([
 const level = z.enum(['jr', 'pleno', 'senior']);
 /** Texto do selo de nível: sigla visível e nome completo para leitores de tela. */
 const levelLabel = z.strictObject({ sigla: text, ariaLabel: text });
+const topicId = z
+  .string()
+  .regex(/^\d{2}(-[a-z0-9]+)+$/, 'use o formato "02-nestjs"');
+/** Tópicos que um curso ou material cobre. Que existem é conferido em lib/content.ts. */
+const coveredTopics = z
+  .array(topicId)
+  .min(1)
+  .refine((ids) => new Set(ids).size === ids.length, 'tópico repetido');
 /** Texto com marcadores {nome}, trocados por fillTemplate. Todos obrigatórios. */
 const template = (...keys: string[]) =>
   text.refine(
     (value) => keys.every((key) => value.includes(`{${key}}`)),
     `use os marcadores ${keys.map((key) => `{${key}}`).join(', ')}`,
   );
-
-/** Assunto fora da Alura, com onde estudar. */
-const gapItem = z.strictObject({
-  nome: text,
-  /** Ressalva curta, ex.: "só dentro do curso de Prometheus e Grafana". */
-  detalhe: text.optional(),
-  links: z.array(z.strictObject({ label: text, url: httpsUrl })).min(1),
-});
 
 export const siteSchema = z.strictObject({
   titulo: text,
@@ -64,8 +66,8 @@ export const siteSchema = z.strictObject({
     lead: text,
     /** Topo: totais, progresso geral e o botão "Próximo curso". */
     topo: z.strictObject({
-      /** Ex.: "92 itens · 878h". */
-      totais: template('itens', 'horas'),
+      /** Só os principais, ex.: "43 cursos principais · 379h". */
+      totais: template('itens', 'carga'),
       progresso: template('feitos', 'total'),
       /** aria-label da barra do progresso geral. */
       barra: text,
@@ -86,20 +88,12 @@ export const siteSchema = z.strictObject({
     }),
     /** Seções por parte. */
     secoes: z.strictObject({
-      /** Resumo no botão da seção, ex.: "2 de 6 feitos · 56h". */
-      resumo: template('feitos', 'total', 'horas'),
-      grupos: z.strictObject({
-        jr: text,
-        pleno: text,
-        senior: text,
-        avulsos: text,
-      }),
+      /** Resumo no botão da seção, só com os principais, ex.: "2 de 3 feitos · 34h". */
+      resumo: template('feitos', 'total', 'carga'),
+      /** Botão do bloco recolhido com os cursos de apoio. */
+      apoio: text,
     }),
     cursos: z.strictObject({
-      /** Ex.: "12h". */
-      horas: template('horas'),
-      /** Carga quando o item não informa. */
-      semCarga: text,
       /** Lido antes do número de ordem, para leitores de tela. */
       rotuloOrdem: text,
       /** aria-label do seletor de status de um item. */
@@ -119,24 +113,11 @@ export const siteSchema = z.strictObject({
       /** Link externo para a lista de problemas. */
       praticar: text,
     }),
-    /** Bloco "O que a Alura não cobre", abaixo das seções por parte. */
-    naoCobre: z.strictObject({
+    /** Bloco com content/gratuitos.ts, agrupado por parte. */
+    gratuitos: z.strictObject({
       titulo: text,
-      itens: z.array(gapItem).min(1),
-      /** O que a Alura cobre só em parte. */
-      parcial: z.strictObject({
-        titulo: text,
-        itens: z.array(gapItem).min(1),
-      }),
-      nota: text,
-    }),
-    complementos: z.strictObject({
-      titulo: text,
-      /** URLs de recursos que já existem em content/parts.ts. */
-      urls: z
-        .array(httpsUrl)
-        .min(1)
-        .refine((urls) => new Set(urls).size === urls.length, 'URL repetida'),
+      /** Ex.: "Harvard · inglês". */
+      detalhe: template('origem', 'idioma'),
     }),
     certificacoes: z.strictObject({
       titulo: text,
@@ -147,16 +128,16 @@ export const siteSchema = z.strictObject({
     }),
     rodape: text,
   }),
-  /** Página "Trimestres 2027". */
-  trimestres: z.strictObject({
+  /** Página "Etapas". */
+  etapas: z.strictObject({
     descricao: text,
-    /** Ano do plano: antes dele, o Q1 fica em destaque; depois, nenhum. */
-    ano: z.number().int().min(2000),
-    /** Linha abaixo do título: o plano é o ritmo ideal, não um prazo. */
+    /** Linha abaixo do título: o que faz avançar de etapa. */
     ritmo: text,
-    faixa: text,
+    /** Selo da etapa, ex.: "Etapa 2". */
+    etapa: template('numero'),
+    /** Selo da primeira etapa com item pendente. */
     agora: text,
-    foco: text,
+    avance: text,
     partes: text,
     cursos: text,
     semCursos: text,
@@ -164,8 +145,8 @@ export const siteSchema = z.strictObject({
     marcos: text,
     /** Progresso das partes vinculadas, visível no cartão. */
     progresso: template('feitos', 'total'),
-    /** aria-label da barra de progresso do trimestre. */
-    barra: template('trimestre'),
+    /** aria-label da barra de progresso da etapa. */
+    barra: template('etapa'),
   }),
   rotulos: z.strictObject({
     navegacao: text,
@@ -180,10 +161,30 @@ export const siteSchema = z.strictObject({
     entregavel: text,
     /** Lido após o nome de um link externo, para leitores de tela. */
     novaAba: text,
+    /** Carga horária de um curso ou de uma soma. */
+    carga: z.strictObject({
+      /** Ex.: "12h". */
+      horas: template('horas'),
+      /** Quando nenhum item informa a carga. */
+      semCarga: text,
+    }),
+    idiomas: z.strictObject({ pt: text, en: text }),
+    /** Bloco "Onde estudar", no conteúdo de cada tópico. */
+    estudo: z.strictObject({
+      titulo: text,
+      /** Origem dos cursos de content/alura.ts. */
+      alura: text,
+      /** Origem dos materiais de content/gratuitos.ts. */
+      gratis: template('origem'),
+      /** Marca dos cursos de apoio. */
+      apoio: text,
+    }),
     /** Resumo da Alura no nó da parte, no roadmap. */
     alura: z.strictObject({
-      /** Ex.: "6 cursos da Alura · 56h". */
-      resumo: template('cursos', 'horas'),
+      /** Só os principais, ex.: "3 cursos da Alura · 34h". */
+      resumo: template('cursos', 'carga'),
+      /** O mesmo quando a parte tem um curso só. */
+      resumoUm: template('carga'),
       /** Link para a seção da parte em /alura. */
       ver: text,
       /** Completa o link para leitores de tela, ex.: "da parte 03". */
@@ -191,9 +192,9 @@ export const siteSchema = z.strictObject({
     }),
     /** Aviso da trilha contínua, no roadmap. */
     trilha: z.strictObject({
-      /** Link que abre o primeiro tópico da última parte da trilha. */
+      /** Link que abre o primeiro tópico da parte `topicsPart` da trilha. */
       verTopicos: text,
-      /** Completa o link para leitores de tela, ex.: "da parte 12". */
+      /** Completa o link para leitores de tela, ex.: "da parte 10". */
       verTopicosParte: template('parte'),
       /** Link externo para a lista de problemas. */
       praticar: text,
@@ -259,7 +260,7 @@ export const ogCacheSchema = z.record(
 );
 
 export const topicSchema = z.strictObject({
-  id: z.string().regex(/^\d{2}(-[a-z0-9]+)+$/, 'use o formato "02-nestjs"'),
+  id: topicId,
   code: z.string().regex(/^\d{2}\.[1-8]$/, 'use o formato "02.3"'),
   title: text,
   side: z.enum(['left', 'right']),
@@ -272,7 +273,8 @@ export const topicSchema = z.strictObject({
 export const projectSchema = z.strictObject({
   title: text,
   summary: text,
-  requirements: z.array(text).min(4).max(6),
+  /** O último diz quando o projeto está pronto. */
+  requirements: z.array(text).min(4).max(8),
   stack: z.array(text).min(1),
   deliverable: text,
 });
@@ -287,8 +289,8 @@ export const partSchema = z
     ),
     summary: text,
     tone,
-    quarter: quarterId,
-    priority: z.enum(['crítico', 'alto', 'diferencial']),
+    stage,
+    priority: z.enum(['crítico', 'alto', 'médio', 'diferencial']),
     resources: z.array(resourceSchema).min(2).max(4),
     topics: z.array(topicSchema).min(4).max(8),
     project: projectSchema,
@@ -342,8 +344,9 @@ export const partsSchema = z.array(partSchema).superRefine((parts, ctx) => {
 });
 
 /**
- * Prática que corre em paralelo às partes, de `fromPart` a `toPart`. Que as
- * duas partes existem é conferido em lib/content.ts, junto com as partes.
+ * Prática que corre em paralelo às partes, de `fromPart` a `toPart`. Os
+ * tópicos dela ficam na parte `topicsPart`, aberta por "Ver tópicos". Que as
+ * três partes existem é conferido em lib/content.ts, junto com as partes.
  */
 export const continuousTrackSchema = z
   .strictObject({
@@ -351,6 +354,7 @@ export const continuousTrackSchema = z
     summary: text,
     fromPart: partNumber,
     toPart: partNumber,
+    topicsPart: partNumber,
     url: httpsUrl,
   })
   .refine(({ fromPart, toPart }) => fromPart < toPart, {
@@ -390,6 +394,9 @@ export const aluraCourseSchema = z
     seniority: level,
     checkpoint: z.boolean(),
     url: httpsUrl,
+    /** principal = fazer e contar no progresso; apoio = só se travar no tópico. */
+    track: z.enum(['principal', 'apoio']),
+    topics: coveredTopics,
   })
   .refine(
     ({ careers, careerLevel }) =>
@@ -462,7 +469,8 @@ export const aluraCoursesSchema = z
 /**
  * content/alura.ts inteiro: as carreiras citadas nos itens existem, cada
  * carreira tem em `courses` o número de itens que vêm dela (um item de duas
- * carreiras conta para as duas) e o total de horas bate com a soma.
+ * carreiras conta para as duas) e o total de horas bate com a soma dos
+ * principais, os únicos que contam no progresso.
  */
 export const aluraCatalogSchema = z
   .strictObject({
@@ -497,15 +505,39 @@ export const aluraCatalogSchema = z
       }
     });
 
-    const sum = courses.reduce((total, c) => total + (c.hours ?? 0), 0);
+    const sum = courses
+      .filter((c) => c.track === 'principal')
+      .reduce((total, c) => total + (c.hours ?? 0), 0);
     if (sum !== totalHours) {
       ctx.addIssue({
         code: 'custom',
-        message: `total de horas ${totalHours}, mas a soma dá ${sum}`,
+        message: `total de horas ${totalHours}, mas a soma dos principais dá ${sum}`,
         path: ['totalHours'],
       });
     }
   });
+
+/** Curso ou guia gratuito, fora da Alura (content/gratuitos.ts). */
+export const freeResourceSchema = z.strictObject({
+  id: slug,
+  partNumber,
+  name: text,
+  provider: text,
+  language: z.enum(['pt', 'en']),
+  url: httpsUrl,
+  topics: coveredTopics,
+});
+
+export const freeResourcesSchema = z
+  .array(freeResourceSchema)
+  .refine(
+    (items) => new Set(items.map((item) => item.id)).size === items.length,
+    'id de material repetido',
+  )
+  .refine(
+    (items) => new Set(items.map((item) => item.url)).size === items.length,
+    'URL de material repetida',
+  );
 
 export const certificationSchema = z.strictObject({
   name: text,
@@ -516,14 +548,22 @@ export const certificationSchema = z.strictObject({
   note: text,
 });
 
-export const quarterSchema = z.strictObject({
-  id: quarterId,
+export const stageSchema = z.strictObject({
+  number: stageNumber,
   tone,
-  months: text,
-  focus: text,
+  title: text,
   partNumbers: z.array(partNumber).min(1),
   deliverable: text,
+  /** Critério para passar à próxima; completa "Avance quando". */
+  advanceWhen: text,
   milestones: z.array(text),
+});
+
+/** Faixa das partes que correm em paralelo às etapas. */
+export const continuousStageSchema = z.strictObject({
+  title: text,
+  partNumbers: z.array(partNumber).min(1),
+  summary: text,
 });
 
 export type Site = z.infer<typeof siteSchema>;
@@ -533,7 +573,7 @@ export type Tab = Site['abas'][number];
 export type LevelLabels = Labels['niveis'];
 export type ProgressLabels = Labels['progresso'];
 export type AluraLabels = Site['alura'];
-export type QuarterLabels = Site['trimestres'];
+export type StageLabels = Site['etapas'];
 export type Tone = z.infer<typeof tone>;
 export type Resource = z.infer<typeof resourceSchema>;
 export type OgCache = z.infer<typeof ogCacheSchema>;
@@ -543,9 +583,11 @@ export type Part = z.infer<typeof partSchema>;
 export type ContinuousTrack = z.infer<typeof continuousTrackSchema>;
 export type AluraCourse = z.infer<typeof aluraCourseSchema>;
 export type AluraCareer = z.infer<typeof aluraCareerSchema>;
+export type FreeResource = z.infer<typeof freeResourceSchema>;
 export type AluraCatalog = z.infer<typeof aluraCatalogSchema>;
 export type Certification = z.infer<typeof certificationSchema>;
-/** Trimestre como escrito em content/quarters.ts. */
-export type QuarterContent = z.infer<typeof quarterSchema>;
-/** Trimestre com os cursos da Alura das suas partes, derivados em lib/content.ts. */
-export type Quarter = QuarterContent & { courses: string[] };
+/** Etapa como escrita em content/stages.ts. */
+export type StageContent = z.infer<typeof stageSchema>;
+/** Etapa com os cursos da Alura das suas partes, derivados em lib/content.ts. */
+export type Stage = StageContent & { courses: string[] };
+export type ContinuousStage = z.infer<typeof continuousStageSchema>;
