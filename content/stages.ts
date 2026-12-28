@@ -1,50 +1,27 @@
-import type { ContinuousStage, StageContent } from '@/lib/schema';
+import type { StagePlan } from '@/lib/schema';
 
-// Os cursos de cada etapa não ficam aqui: lib/content.ts os deriva de
-// content/alura.ts pelas partes da etapa.
-export const stages: StageContent[] = [
-  {
-    number: 1,
-    tone: 'navy',
-    title: 'Fundamentos',
-    partNumbers: ['01', '02'],
-    deliverable: 'API de chamados com banco e testes',
-    advanceWhen: 'a API roda com um comando e os testes passam',
-    milestones: [],
+// Só os textos da aba Etapas. As etapas, os módulos e as trilhas saem de
+// content/parts.ts, pela fase de cada parte (lib/stages.ts).
+export const stagePlan: StagePlan = {
+  phase1: {
+    title: 'Fase 1 · Entrar como júnior',
+    milestones: [{ after: '05', text: 'Comece a se candidatar toda semana' }],
   },
-  {
-    number: 2,
-    tone: 'teal',
-    title: 'IA no ar',
-    partNumbers: ['03', '05'],
-    deliverable: 'Assistente de documentos publicado na AWS',
-    advanceWhen: 'o endereço abre e o README mostra a taxa de acerto',
-    milestones: ['Começar as candidaturas'],
+  phase2: {
+    title: 'Fase 2 · Crescer até pleno',
+    summary: 'Escolha pelo que o seu emprego ou a próxima vaga pedir.',
   },
-  {
-    number: 3,
-    tone: 'violet',
-    title: 'Produto e agentes',
-    partNumbers: ['04', '06', '08'],
-    deliverable: 'Agente de triagem com painel',
-    advanceWhen: 'alguém usa o painel sem ajuda',
-    milestones: [],
+  continuous: {
+    title: 'Contínuas',
+    summary: 'Algoritmos da etapa 02 em diante e candidaturas a partir da 05.',
   },
-  {
-    number: 4,
-    tone: 'amber',
-    title: 'Prova de qualidade',
-    partNumbers: ['07'],
-    deliverable: 'Evals, custo e segurança medidos nas duas vitrines',
-    advanceWhen: 'os números estão nos dois READMEs',
-    milestones: [],
+  rule: {
+    title: 'Regra para avançar',
+    items: [
+      'Refazer sem copiar',
+      'Explicar a escolha e a alternativa',
+      'Quebrar e consertar',
+      'Mostrar um número antes e depois',
+    ],
   },
-];
-
-/** Partes que correm em paralelo às etapas, do começo ao fim. */
-export const continuousStage: ContinuousStage = {
-  title: 'Contínua',
-  partNumbers: ['15', '16'],
-  summary:
-    'Algoritmos da parte 02 à 09, inglês desde a 00 e candidaturas depois da 06.',
 };

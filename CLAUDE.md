@@ -42,7 +42,7 @@ Contínuas (`phase: 'continua'`, `label: 'Trilha'`, 7 tópicos)
 
 O progresso do topo (contador, barra e níveis) conta só a fase 1. A fase 2 e as contínuas têm contador próprio, no título de cada uma na aba Roadmap (`PhaseHeading`). O filtro de nível vale para o roadmap inteiro.
 
-O prefixo do `id` e o `code` de cada tópico seguem o número da parte (ex.: `06-tool-calling`, `06.1`). Ao renumerar uma parte, atualize também `content/alura.ts` e `content/gratuitos.ts` (`partNumber` e `topics`) e `content/stages.ts` (`partNumbers`).
+O prefixo do `id` e o `code` de cada tópico seguem o número da parte (ex.: `06-tool-calling`, `06.1`). Ao renumerar uma parte, atualize também `content/alura.ts` e `content/gratuitos.ts` (`partNumber` e `topics`) e `content/stages.ts` (`after` dos marcos).
 
 O último item de `requirements` de cada projeto é o critério de conclusão e começa com "Pronto quando: ". `repository` diz onde o projeto vive.
 
@@ -50,13 +50,18 @@ Nível sem nenhum tópico não aparece no filtro nem no contador do topo. O nív
 
 ### Aba Etapas
 
-Provisória: ainda agrupa a fase 1 nas 4 etapas da v3, até `content/stages.ts` ser trocado. O arquivo tem as 4 etapas (partes 01 a 08, cada uma em exatamente uma etapa) e `continuousStage`, a faixa das partes 15 e 16. A fase 2 ainda não aparece nela. A etapa em destaque é a primeira com item pendente. Nada de data, mês ou hora de estudo nessa aba. `/trimestres` redireciona para `/etapas`.
+`content/stages.ts` guarda só os textos (`stagePlan`): título de cada fase, marcos, textos da fase 2 e das contínuas e a "Regra para avançar" (4 itens). As partes de cada bloco saem do `phase` em `content/parts.ts`.
+
+- Fase 1: uma linha por etapa, de 01 a 08, montada por `buildStages` (`lib/stages.ts`). O entregável é o título do projeto e o "Avance quando" é o "Pronto quando: " dele. Os marcos citam a etapa anterior em `after`.
+- Fase 2 (cardápio, sem ordem) e contínuas: faixas com links para o Roadmap.
+- O destaque "Agora" é a primeira etapa da fase 1 com item pendente e nunca aponta para a fase 2.
+- Nada de data, semana, mês ou hora de estudo nessa aba. `/trimestres` redireciona para `/etapas`.
 
 ### Aba Estude na Alura
 
 - `content/alura.ts`: cada curso tem `track` (`principal` ou `apoio`) e `topics` (ids dos tópicos que cobre). Totais, barras e "Próximo curso" contam só os principais (`mainCourses`, em `lib/alura.ts`); os de apoio ficam no bloco recolhido "Só se travar no tópico".
 - `hours: null` aparece como "carga não informada" e fica fora das somas.
-- `content/gratuitos.ts`: materiais fora da Alura, no bloco "Grátis, fora da Alura". O EF SET fica só nas certificações.
+- `content/gratuitos.ts`: materiais fora da Alura, no bloco "Grátis, fora da Alura".
 - "Onde estudar", em cada tópico, sai do campo `topics` dos dois arquivos (`studyByTopic`). Todo tópico precisa de pelo menos um curso ou material. Ao mudar o `id` de um tópico, atualize também esses campos.
 
 ### Trilha contínua de algoritmos

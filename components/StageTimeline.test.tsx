@@ -8,60 +8,64 @@ import { StageTimeline } from './StageTimeline';
 const labels = site.etapas;
 const items = stages.map((stage) => ({
   stage,
-  parts: stageParts(stage.partNumbers, parts),
+  parts: stageParts([stage.number], parts),
 }));
 
-const trigger = (number: number) =>
+const trigger = (number: string) =>
   screen.getByRole('button', { name: new RegExp(`^Etapa ${number}\\b`) });
 
-const content = (number: number) =>
+const content = (number: string) =>
   document.getElementById(trigger(number).getAttribute('aria-controls')!)!;
 
 describe('StageTimeline', () => {
   beforeEach(() => progressStore.reset());
 
-  it('mostra as 4 etapas fechadas, com nó, cartão e o "avance quando"', () => {
+  it('mostra as 8 etapas fechadas, com nó, entregável e "avance quando"', () => {
     render(<StageTimeline items={items} labels={labels} />);
-    expect(screen.getAllByTestId('stage-node')).toHaveLength(4);
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4);
+    expect(screen.getAllByTestId('stage-node')).toHaveLength(8);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(8);
     for (const { stage } of items) {
-      expect(trigger(stage.number)).toHaveAttribute('aria-expanded', 'false');
-      expect(trigger(stage.number)).toHaveTextContent(stage.title);
-      expect(screen.getByText(stage.advanceWhen)).toBeInTheDocument();
+      const button = trigger(stage.number);
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+      expect(button).toHaveTextContent(stage.title);
+      // Fora do bloco recolhido: visíveis com o cartão fechado.
+      for (const text of [stage.deliverable, stage.advanceWhen]) {
+        const element = screen.getByText(text);
+        expect(element.closest('[inert]')).toBeNull();
+      }
     }
   });
 
-  it('abre o cartão com chips das partes, cursos, entregável e marcos', () => {
+  it('abre o cartão com o link da parte e os cursos', () => {
     render(<StageTimeline items={items} labels={labels} />);
     const second = items[1]!;
-    fireEvent.click(trigger(2));
-    expect(trigger(2)).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(trigger('02'));
+    expect(trigger('02')).toHaveAttribute('aria-expanded', 'true');
 
-    const links = within(content(2)).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      second.parts.map((part) => `/?topic=${part.topics[0]!.id}`),
-    );
-    expect(content(2)).toHaveTextContent(second.stage.deliverable);
-    expect(content(2)).toHaveTextContent('Começar as candidaturas');
+    const links = within(content('02')).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      `/?topic=${second.parts[0]!.topics[0]!.id}`,
+    ]);
     for (const course of second.stage.courses) {
-      expect(content(2)).toHaveTextContent(course);
+      expect(content('02')).toHaveTextContent(course);
     }
   });
 
-  it('não mostra o bloco de marcos em etapa sem marco', () => {
+  it('mostra o marco logo depois da etapa 05, e só nela', () => {
     render(<StageTimeline items={items} labels={labels} />);
-    expect(within(content(1)).queryByText(labels.marcos)).toBeNull();
-    expect(within(content(2)).getByText(labels.marcos)).toBeInTheDocument();
+    const milestone = screen.getByTestId('stage-milestone');
+    expect(milestone).toHaveTextContent('Comece a se candidatar toda semana');
+    expect(milestone.closest('li')).toContainElement(trigger('05'));
   });
 
   it('Esc fecha o cartão e devolve o foco ao botão', () => {
     render(<StageTimeline items={items} labels={labels} />);
-    fireEvent.click(trigger(2));
-    const link = within(content(2)).getAllByRole('link')[0]!;
+    fireEvent.click(trigger('02'));
+    const link = within(content('02')).getAllByRole('link')[0]!;
     link.focus();
     fireEvent.keyDown(link, { key: 'Escape' });
-    expect(trigger(2)).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger(2)).toHaveFocus();
+    expect(trigger('02')).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger('02')).toHaveFocus();
   });
 
   it('destaca com "Agora" só a primeira etapa com item pendente', () => {
@@ -71,11 +75,11 @@ describe('StageTimeline', () => {
     }
     render(<StageTimeline items={items} labels={labels} />);
     expect(screen.getAllByText(labels.agora)).toHaveLength(1);
-    expect(trigger(2)).toHaveTextContent(labels.agora);
-    expect(trigger(2).closest('article')).toHaveAttribute('data-current');
+    expect(trigger('02')).toHaveTextContent(labels.agora);
+    expect(trigger('02').closest('article')).toHaveAttribute('data-current');
   });
 
-  it('mostra o progresso das partes vinculadas', () => {
+  it('mostra o progresso da etapa', () => {
     const second = items[1]!;
     const [first] = second.parts;
     progressStore.setTopic(first!.topics[0]!.id, true);
@@ -83,14 +87,11 @@ describe('StageTimeline', () => {
     render(<StageTimeline items={items} labels={labels} />);
 
     const bar = screen.getByRole('progressbar', {
-      name: 'Progresso das partes da etapa 2',
+      name: 'Progresso da etapa 02',
     });
     const total = second.parts.reduce((sum, p) => sum + p.topics.length + 1, 0);
     expect(bar).toHaveAttribute('aria-valuenow', '2');
     expect(bar).toHaveAttribute('aria-valuemax', String(total));
-    expect(bar).toHaveAttribute(
-      'aria-valuetext',
-      `2 de ${total} itens das partes`,
-    );
+    expect(bar).toHaveAttribute('aria-valuetext', `2 de ${total} itens`);
   });
 });

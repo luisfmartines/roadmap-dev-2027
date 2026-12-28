@@ -66,18 +66,17 @@ export const site = siteSchema.parse({
   },
   etapas: {
     descricao:
-      'O plano em quatro etapas: partes do roadmap, cursos, entregável e o critério para avançar em cada uma, com o progresso atualizado.',
+      'O plano em duas fases: oito etapas para entrar como júnior, com entregável e critério para avançar, seis módulos à escolha e duas trilhas contínuas.',
     ritmo: 'Sem datas: você avança quando o projeto da parte fica pronto.',
     etapa: 'Etapa {numero}',
     agora: 'Agora',
     avance: 'Avance quando',
-    partes: 'Partes',
+    parte: 'No roadmap',
     cursos: 'Cursos Alura',
     semCursos: 'Sem curso da Alura nesta etapa.',
     entregavel: 'Entregável',
-    marcos: 'Marcos',
-    progresso: '{feitos} de {total} itens das partes',
-    barra: 'Progresso das partes da etapa {etapa}',
+    progresso: '{feitos} de {total} itens',
+    barra: 'Progresso da etapa {etapa}',
   },
   rotulos: {
     navegacao: 'Seções do roadmap',

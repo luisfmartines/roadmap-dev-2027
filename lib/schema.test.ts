@@ -4,7 +4,7 @@ import {
   certificationSchema,
   partSchema,
   partsSchema,
-  stageSchema,
+  stagePlanSchema,
   resourceSchema,
   aluraCareersSchema,
   aluraCatalogSchema,
@@ -391,17 +391,20 @@ describe('schemas de cursos, certificações e etapas', () => {
     expect(certificationSchema.safeParse(semNivel).success).toBe(false);
   });
 
-  it('rejeita etapa fora de 1 a 4', () => {
-    const stage = {
-      number: 1,
-      tone: 'navy',
-      title: 'Fundamentos',
-      partNumbers: ['01'],
-      deliverable: 'Entrega',
-      advanceWhen: 'a entrega roda',
-      milestones: [],
+  it('na aba Etapas, exige 4 itens na regra e marco em parte válida', () => {
+    const plan = {
+      phase1: { title: 'Fase 1', milestones: [{ after: '05', text: 'Marco' }] },
+      phase2: { title: 'Fase 2', summary: 'Texto' },
+      continuous: { title: 'Contínuas', summary: 'Texto' },
+      rule: { title: 'Regra', items: ['a', 'b', 'c', 'd'] },
     };
-    expect(stageSchema.safeParse(stage).success).toBe(true);
-    expect(stageSchema.safeParse({ ...stage, number: 5 }).success).toBe(false);
+    expect(stagePlanSchema.safeParse(plan).success).toBe(true);
+    const oneItem = { ...plan, rule: { title: 'Regra', items: ['a'] } };
+    expect(stagePlanSchema.safeParse(oneItem).success).toBe(false);
+    const badPart = {
+      ...plan,
+      phase1: { title: 'Fase 1', milestones: [{ after: '17', text: 'x' }] },
+    };
+    expect(stagePlanSchema.safeParse(badPart).success).toBe(false);
   });
 });

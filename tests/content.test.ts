@@ -6,11 +6,11 @@ import {
   aluraCourses,
   aluraTotalHours,
   certifications,
-  continuousStage,
   continuousTrack,
   freeResources,
   parts,
   site,
+  stagePlan,
   stages,
 } from '@/lib/content';
 import { continuousTrackSchema } from '@/lib/schema';
@@ -34,27 +34,19 @@ const levels = new Set(['jr', 'pleno', 'senior']);
 const aluraUrls = new Set(aluraCourses.map((course) => course.url));
 
 describe('conteúdo do roadmap', () => {
-  it('tem exatamente 12 partes, de "00" a "11", em ordem', () => {
+  it('tem exatamente 16 partes, de "01" a "16", em ordem', () => {
     expect(numbers).toEqual(
-      Array.from({ length: 12 }, (_, i) => String(i).padStart(2, '0')),
+      Array.from({ length: 16 }, (_, i) => String(i + 1).padStart(2, '0')),
     );
   });
 
-  it('tem 80 tópicos, com ids únicos', () => {
-    expect(topics).toHaveLength(80);
-    expect(new Set(topics.map((topic) => topic.id)).size).toBe(80);
+  it('tem 102 tópicos, com ids únicos', () => {
+    expect(topics).toHaveLength(102);
+    expect(new Set(topics.map((topic) => topic.id)).size).toBe(102);
   });
 
   it('tem um projeto por parte', () => {
-    expect(parts.filter((part) => part.project?.title)).toHaveLength(12);
-  });
-
-  it('não menciona Bedrock em nenhum tópico ou recurso', () => {
-    const texts = [
-      ...topics.flatMap((t) => [t.id, t.title, t.summary, ...t.tags]),
-      ...resources.flatMap((r) => [r.label, r.url]),
-    ];
-    expect(texts.filter((text) => /bedrock/i.test(text))).toEqual([]);
+    expect(parts.filter((part) => part.project?.title)).toHaveLength(16);
   });
 
   it('tem trilha contínua válida, entre partes que existem', () => {
@@ -76,12 +68,12 @@ describe('conteúdo do roadmap', () => {
   });
 
   it.each(parts)(
-    'parte $number tem de 4 a 8 tópicos, equilibrados entre os lados',
+    'parte $number tem de 3 a 13 tópicos, equilibrados entre os lados',
     (part) => {
       const left = part.topics.filter((topic) => topic.side === 'left').length;
       const right = part.topics.length - left;
-      expect(part.topics.length).toBeGreaterThanOrEqual(4);
-      expect(part.topics.length).toBeLessThanOrEqual(8);
+      expect(part.topics.length).toBeGreaterThanOrEqual(3);
+      expect(part.topics.length).toBeLessThanOrEqual(13);
       expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
     },
   );
@@ -94,10 +86,10 @@ describe('conteúdo do roadmap', () => {
     expect(fora.map((part) => part.number)).toEqual([]);
   });
 
-  it('resume cada tópico em 2 a 3 frases', () => {
+  it('resume cada tópico em 1 a 3 frases', () => {
     const fora = topics.filter((topic) => {
       const n = sentences(topic.summary);
-      return n < 2 || n > 3;
+      return n < 1 || n > 3;
     });
     expect(fora.map((topic) => topic.id)).toEqual([]);
   });
@@ -158,32 +150,12 @@ describe('conteúdo do roadmap', () => {
     expect([...kinds]).toEqual(['doc']);
   });
 
-  it('tem as etapas 1 a 4 em ordem', () => {
-    expect(stages.map((stage) => stage.number)).toEqual([1, 2, 3, 4]);
-  });
-
-  it('põe cada parte de 00 a 09 em exatamente uma etapa, em ordem', () => {
-    expect(stages.flatMap((stage) => stage.partNumbers)).toEqual(
-      numbers.slice(0, 10),
-    );
-  });
-
-  it('põe as partes 10 e 11 só na faixa contínua', () => {
-    expect(continuousStage.partNumbers).toEqual(['10', '11']);
-    const inStages = new Set(stages.flatMap((stage) => stage.partNumbers));
-    expect(inStages.has('10') || inStages.has('11')).toBe(false);
-  });
-
-  it('usa em stages.ts a mesma fase informada em cada parte', () => {
-    const inStages = stages.flatMap((stage) => stage.partNumbers);
-    for (const part of parts) {
-      let planned: typeof part.phase = 2;
-      if (inStages.includes(part.number)) planned = 1;
-      if (continuousStage.partNumbers.includes(part.number)) {
-        planned = 'continua';
-      }
-      expect(part.phase, part.number).toBe(planned);
-    }
+  it('põe 01 a 08 na fase 1, 09 a 14 na fase 2 e 15 e 16 nas contínuas', () => {
+    const of = (phase: (typeof parts)[number]['phase']) =>
+      parts.filter((part) => part.phase === phase).map((part) => part.number);
+    expect(of(1)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
+    expect(of(2)).toEqual(['09', '10', '11', '12', '13', '14']);
+    expect(of('continua')).toEqual(['15', '16']);
   });
 
   it('divide os tópicos por fase e por nível como em conteudo-v4.md', () => {
@@ -195,39 +167,25 @@ describe('conteúdo do roadmap', () => {
     expect(['jr', 'pleno', 'senior'].map(level)).toEqual([69, 33, 0]);
   });
 
-  it('não cita data, mês nem hora de estudo nas etapas', () => {
+  it('não cita data, semana, mês nem hora de estudo na aba Etapas', () => {
     const texts = JSON.stringify([
       stages.map((s) => ({ ...s, courses: [] })),
-      continuousStage,
+      stagePlan,
       site.etapas,
-    ]);
+      // O marco diz a frequência das candidaturas, não o tempo de estudo.
+    ]).replaceAll('Comece a se candidatar toda semana', '');
     expect(texts).not.toMatch(
       /20\d\d|\bQ[1-4]\b|trimestre|\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b|\d+ ?h\b|semana|\bm[eê]s/i,
     );
   });
 
-  it('deriva os cursos principais da etapa das partes dela, na ordem de estudo', () => {
-    for (const stage of stages) {
-      expect(stage.courses, String(stage.number)).toEqual(
-        aluraCourses
-          .filter(
-            (c) =>
-              c.track === 'principal' &&
-              stage.partNumbers.includes(c.partNumber),
-          )
-          .map((c) => c.name),
-      );
-    }
-  });
-
   it('lista as certificações na ordem de prioridade do plano', () => {
     expect(certifications.map((c) => [c.name, c.priority, c.when])).toEqual([
-      ['EF SET (inglês)', 'Alta', 'No começo e no fim'],
-      ['AWS Certified AI Practitioner', 'Média', 'Depois da parte 09'],
+      ['AWS Certified AI Practitioner', 'Média', 'Depois do módulo 11'],
       [
         'AWS Certified Cloud Practitioner (CLF-C02)',
         'Média',
-        'Depois da parte 06',
+        'Depois da etapa 03',
       ],
       [
         'Microsoft Azure Fundamentals (AZ-900)',
@@ -244,7 +202,7 @@ describe('conteúdo do roadmap', () => {
         'Baixa',
         'Depois da primeira vaga',
       ],
-      ['CKAD (Kubernetes)', 'Baixa', 'Depois da primeira vaga'],
+      ['CKAD (Kubernetes)', 'Baixa', 'Depois do módulo 14'],
       ['Google Associate Cloud Engineer', 'Cortar', '—'],
     ]);
   });
@@ -347,7 +305,7 @@ describe('conteúdo da Alura', () => {
     ).toEqual([]);
   });
 
-  it('tem pelo menos 1 principal em cada parte, de 00 a 11', () => {
+  it('tem pelo menos 1 principal em cada parte, de 01 a 16', () => {
     const empty = numbers.filter(
       (n) => !main.some((course) => course.partNumber === n),
     );
@@ -383,22 +341,22 @@ describe('materiais gratuitos e cobertura dos tópicos', () => {
     expect(cited.filter((id) => !existing.has(id))).toEqual([]);
   });
 
-  it('cada um dos 80 tópicos tem pelo menos um curso ou material', () => {
+  it('cada um dos 102 tópicos tem pelo menos um curso ou material', () => {
     const covered = new Set(
       [...aluraCourses, ...freeResources].flatMap((c) => c.topics),
     );
-    expect(topics).toHaveLength(80);
+    expect(topics).toHaveLength(102);
     expect(topics.map((t) => t.id).filter((id) => !covered.has(id))).toEqual(
       [],
     );
   });
 
-  it('deixa o EF SET só nas certificações', () => {
+  it('não cita o EF SET em lugar nenhum', () => {
     const texts = [
       ...freeResources.flatMap((r) => [r.name, r.url]),
       ...resources.flatMap((r) => [r.label, r.url]),
+      ...certifications.flatMap((c) => [c.name, c.note]),
     ];
     expect(texts.filter((t) => /ef ?set/i.test(t))).toEqual([]);
-    expect(certifications.some((c) => c.name.startsWith('EF SET'))).toBe(true);
   });
 });

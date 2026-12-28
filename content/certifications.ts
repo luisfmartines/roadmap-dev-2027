@@ -2,18 +2,10 @@ import type { Certification } from '@/lib/schema';
 
 export const certifications: Certification[] = [
   {
-    name: 'EF SET (inglês)',
-    price: 'Grátis',
-    priority: 'Alta',
-    when: 'No começo e no fim',
-    level: 'jr',
-    note: 'Coloque o nível CEFR no LinkedIn',
-  },
-  {
     name: 'AWS Certified AI Practitioner',
     price: 'US$ 100 (US$ 50 com voucher)',
     priority: 'Média',
-    when: 'Depois da parte 09',
+    when: 'Depois do módulo 11',
     level: 'jr',
     note: 'Combina com o projeto de RAG',
   },
@@ -21,7 +13,7 @@ export const certifications: Certification[] = [
     name: 'AWS Certified Cloud Practitioner (CLF-C02)',
     price: 'US$ 100',
     priority: 'Média',
-    when: 'Depois da parte 06',
+    when: 'Depois da etapa 03',
     level: 'jr',
     note: 'Ao passar, 50% de desconto no próximo exame AWS',
   },
@@ -53,7 +45,7 @@ export const certifications: Certification[] = [
     name: 'CKAD (Kubernetes)',
     price: 'US$ 445',
     priority: 'Baixa',
-    when: 'Depois da primeira vaga',
+    when: 'Depois do módulo 14',
     level: 'senior',
     note: 'Só se mirar plataforma ou DevOps',
   },

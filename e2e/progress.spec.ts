@@ -17,7 +17,7 @@ test('marca um tópico, recarrega e continua marcado; zerar remove', async ({
 
   await expect(checkbox).toHaveAttribute('aria-checked', 'false');
   await expect(summary(page)).toHaveText(
-    /^0 de \d+ tópicos · 0 de 12 projetos$/,
+    /^0 de \d+ tópicos · 0 de 8 projetos$/,
   );
 
   await checkbox.click();
@@ -71,7 +71,7 @@ test('parte concluída mostra check e barra cheia', async ({ page }) => {
 
   await expect(node).toHaveAttribute('data-complete');
   await expect(node).toHaveAttribute('data-celebrate');
-  await expect(node).toContainText('parte concluída');
+  await expect(node).toContainText('etapa concluída');
 });
 
 test('filtro de nível esmaece sem mexer no layout e fica salvo', async ({

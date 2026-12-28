@@ -23,8 +23,8 @@ function pillMatches(link: Locator) {
   });
 }
 
-/** Botão que abre o cartão da etapa ("Etapa 1 Fundamentos…"). */
-function stageTrigger(page: Page, number: number) {
+/** Botão que abre o cartão da etapa ("Etapa 01 PYTHON…"). */
+function stageTrigger(page: Page, number: string) {
   return page.getByRole('button', { name: new RegExp(`^Etapa ${number} `) });
 }
 
@@ -57,7 +57,7 @@ test('navega entre as 3 abas e a pílula acompanha', async ({ page }) => {
       'Sem datas: você avança quando o projeto da parte fica pronto.',
     ),
   ).toBeVisible();
-  await expect(page.getByTestId('stage-node')).toHaveCount(4);
+  await expect(page.getByTestId('stage-node')).toHaveCount(8);
 
   // E de volta, pelo teclado.
   await tab.roadmap.focus();
@@ -73,17 +73,17 @@ test('linha do tempo: curvas ligam cada nó ao cartão e ao próximo nó', async
   await page.goto('/etapas');
   await page.evaluate(() => document.fonts.ready);
   const rows = page.locator('li:has([data-testid="stage-node"])');
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(8);
 
-  // Etapas 1 a 3: curva até o cartão e até o próximo nó. Etapa 4: só até o cartão.
+  // Etapas 01 a 07: curva até o cartão e até o próximo nó. 08: só até o cartão.
   for (const [index, row] of (await rows.all()).entries()) {
     await expect(row.locator('path[data-link="card"]')).toHaveCount(1);
     await expect(row.locator('path[data-link="next"]')).toHaveCount(
-      index < 3 ? 1 : 0,
+      index < 7 ? 1 : 0,
     );
   }
 
-  // A curva da etapa 1 até a 2 termina no topo do nó da 2.
+  // A curva da etapa 01 até a 02 termina no topo do nó da 02.
   const { end, top } = await rows.first().evaluate((row) => {
     const box = row.getBoundingClientRect();
     const path = row.querySelector<SVGPathElement>('path[data-link="next"]')!;
@@ -107,12 +107,12 @@ test('linha do tempo: curvas ligam cada nó ao cartão e ao próximo nó', async
 test('destaca a primeira etapa com item pendente', async ({ page }) => {
   await page.goto('/etapas');
   await expect(page.getByTestId('stage-now')).toHaveCount(1);
-  await expect(stageTrigger(page, 1)).toContainText('Agora');
-  await expect(page.locator('#etapa-1')).toHaveAttribute('data-current');
+  await expect(stageTrigger(page, '01')).toContainText('Agora');
+  await expect(page.locator('#etapa-01')).toHaveAttribute('data-current');
 
-  // Conclui as partes 00 a 03 no Roadmap: o destaque passa para a etapa 2.
+  // Conclui a etapa 01 no Roadmap: o destaque passa para a 02.
   await tabs(page).roadmap.click();
-  for (const part of ['00', '01', '02', '03']) {
+  for (const part of ['01']) {
     const section = page.locator(`section[aria-labelledby="no-parte-${part}"]`);
     // all() não espera: garante antes que a página já apareceu.
     await expect(section).toBeVisible();
@@ -122,20 +122,67 @@ test('destaca a primeira etapa com item pendente', async ({ page }) => {
     }
   }
   await tabs(page).etapas.click();
-  await expect(stageTrigger(page, 2)).toContainText('Agora');
+  await expect(stageTrigger(page, '02')).toContainText('Agora');
   await expect(page.getByTestId('stage-now')).toHaveCount(1);
 });
 
-test('faixa contínua: partes 10 e 11 com link para o Roadmap', async ({
+test('em janela baixa, a etapa 01 aparece sem precisar rolar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.goto('/etapas');
+  const row = page.locator('li:has(#etapa-01)');
+  await expect(row).toBeInViewport();
+  await expect(row).toHaveCSS('opacity', '1');
+});
+
+test('marco das candidaturas aparece entre as etapas 05 e 06', async ({
   page,
 }) => {
   await page.goto('/etapas');
-  const band = page.getByRole('region', { name: 'Contínua' });
-  await expect(band).toContainText('inglês desde a 00');
-  const links = band.getByRole('link');
-  await expect(links).toHaveCount(2);
-  await expect(links.first()).toHaveAttribute('href', /^\/\?topic=10-/);
-  await expect(links.last()).toHaveAttribute('href', /^\/\?topic=11-/);
+  const milestone = page.getByTestId('stage-milestone');
+  await expect(milestone).toHaveText('Comece a se candidatar toda semana');
+  const top = async (locator: Locator) => (await locator.boundingBox())!.y;
+  expect(await top(milestone)).toBeGreaterThan(
+    await top(page.locator('#etapa-05')),
+  );
+  expect(await top(milestone)).toBeLessThan(
+    await top(page.locator('#etapa-06')),
+  );
+});
+
+test('fase 2 e contínuas: faixas com link para o Roadmap, e a regra', async ({
+  page,
+}) => {
+  await page.goto('/etapas');
+  for (const { name, text, numbers } of [
+    {
+      name: 'Fase 2 · Crescer até pleno',
+      text: 'Escolha pelo que o seu emprego ou a próxima vaga pedir.',
+      numbers: ['09', '10', '11', '12', '13', '14'],
+    },
+    {
+      name: 'Contínuas',
+      text: 'Algoritmos da etapa 02 em diante e candidaturas a partir da 05.',
+      numbers: ['15', '16'],
+    },
+  ]) {
+    const band = page.getByRole('region', { name });
+    await expect(band).toContainText(text);
+    const links = band.getByRole('link');
+    await expect(links).toHaveCount(numbers.length);
+    for (const [index, number] of numbers.entries()) {
+      await expect(links.nth(index)).toHaveAttribute(
+        'href',
+        new RegExp(`^/\\?topic=${number}-`),
+      );
+    }
+  }
+  await expect(
+    page
+      .getByRole('region', { name: 'Regra para avançar' })
+      .getByRole('listitem'),
+  ).toHaveCount(4);
 });
 
 test('/trimestres redireciona de vez para /etapas', async ({
@@ -162,7 +209,7 @@ for (const start of ['/etapas', '/']) {
       await tabs(page).etapas.click();
       await expect(page).toHaveURL(/\/etapas$/);
     }
-    const trigger = stageTrigger(page, 2);
+    const trigger = stageTrigger(page, '05');
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
@@ -222,15 +269,15 @@ test.describe('screenshots', () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('Roadmap', async ({ page }) => {
-    await page.goto('/?topic=03-fastapi');
-    await expect(page.locator('#topico-03-fastapi h3 button')).toHaveAttribute(
+    await page.goto('/?topic=02-fastapi');
+    await expect(page.locator('#topico-02-fastapi h3 button')).toHaveAttribute(
       'aria-expanded',
       'true',
     );
     await page.evaluate(() => document.fonts.ready);
     await hideDevIndicator(page);
     await page.screenshot({
-      path: 'docs/screens/v3-roadmap.png',
+      path: 'docs/screens/v4-roadmap.png',
       fullPage: true,
     });
   });
@@ -245,8 +292,8 @@ test.describe('screenshots', () => {
   test('Etapas', async ({ page }) => {
     await page.goto('/etapas');
     await page.evaluate(() => document.fonts.ready);
-    await stageTrigger(page, 1).click();
-    await expect(stageTrigger(page, 1)).toHaveAttribute(
+    await stageTrigger(page, '01').click();
+    await expect(stageTrigger(page, '01')).toHaveAttribute(
       'aria-expanded',
       'true',
     );

@@ -420,6 +420,85 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
     });
   });
 
+  // Um id que muda, um que fica e um que sai, em cada versão.
+  it.each([
+    {
+      versao: 'v1, sem schemaVersion',
+      raw: {
+        topics: {
+          '08-fastapi': true, // 09-fastapi na v2: muda
+          '02-design-apis-rest': true, // fica
+          '11-kafka': true, // sai
+        },
+      },
+      topics: { '02-fastapi': true, '02-design-apis-rest': true },
+    },
+    {
+      versao: 'v2',
+      raw: {
+        schemaVersion: 2,
+        topics: {
+          '06-iam': true, // muda
+          '02-autenticacao-autorizacao': true, // fica
+          '07-kafka': true, // sai
+        },
+      },
+      topics: { '03-iam': true, '02-autenticacao-autorizacao': true },
+    },
+    {
+      versao: 'v3',
+      raw: {
+        schemaVersion: 3,
+        topics: {
+          '03-fastapi': true, // muda
+          '05-embeddings': true, // fica
+          '00-http-json': true, // sai
+        },
+      },
+      topics: { '02-fastapi': true, '05-embeddings': true },
+    },
+  ])(
+    '$versao: grava o resultado e a cópia, zera projetos e não mexe em courses',
+    ({ raw, topics }) => {
+      const courses = { 'nodejs-event-loop': 'doing' };
+      const old = JSON.stringify({
+        ...raw,
+        projects: { '02': true },
+        courses,
+        filter: 'jr',
+      });
+      const storage = memoryStorage({ [STORAGE_KEY]: old });
+      createProgressStore(() => storage).getSnapshot();
+      expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toEqual({
+        schemaVersion: 4,
+        topics,
+        projects: {},
+        courses,
+        filter: 'jr',
+      });
+      expect(storage.getItem(BACKUP_KEY)).toBe(old);
+    },
+  );
+
+  it('não altera um progresso que já está na v4', () => {
+    // Ids que os mapas A e B trocariam ou tirariam, se rodassem.
+    const raw = JSON.stringify({
+      schemaVersion: 4,
+      topics: { '03-iam': true, '09-lgpd': true, '05-chat-streaming': true },
+      projects: { '01': true, '09': true },
+      courses: { 'nodejs-event-loop': 'done' },
+      filter: 'pleno',
+    });
+    const storage = memoryStorage({ [STORAGE_KEY]: raw });
+    const snapshot = createProgressStore(() => storage).getSnapshot();
+    expect(snapshot).toMatchObject({
+      topics: { '03-iam': true, '09-lgpd': true, '05-chat-streaming': true },
+      projects: { '01': true, '09': true },
+    });
+    expect(storage.getItem(STORAGE_KEY)).toBe(raw);
+    expect(storage.getItem(BACKUP_KEY)).toBeNull();
+  });
+
   it('não faz cópia de dado que já é da v4', () => {
     const storage = memoryStorage({
       [STORAGE_KEY]: JSON.stringify({
@@ -545,7 +624,7 @@ describe('contagens', () => {
       done: part.topics.length,
       total: all.length,
     });
-    expect(projectCount(parts, progress)).toEqual({ done: 1, total: 12 });
+    expect(projectCount(parts, progress)).toEqual({ done: 1, total: 16 });
 
     const levels = levelCounts(parts, progress);
     expect(levels.jr.total + levels.pleno.total + levels.senior.total).toBe(

@@ -18,6 +18,7 @@ import type { Stage, StageLabels } from '@/lib/schema';
 import type { StagePart } from '@/lib/stages';
 import { ConnectorsContext, useConnectors } from '@/lib/useConnectors';
 import { useRevealOnce } from '@/lib/useRevealOnce';
+import { FlagIcon } from './icons';
 import { StageCard } from './StageCard';
 import styles from './StageTimeline.module.css';
 
@@ -139,8 +140,8 @@ function StageRow({
         </div>
         <div className={styles.cardCell}>
           <StageCard
-            ref={topicRef(String(stage.number), 'right', 'card')}
-            headerRef={topicRef(String(stage.number), 'right', 'header')}
+            ref={topicRef(stage.number, 'right', 'card')}
+            headerRef={topicRef(stage.number, 'right', 'header')}
             stage={stage}
             parts={parts}
             labels={labels}
@@ -149,6 +150,16 @@ function StageRow({
             onToggle={onToggle}
             current={current}
           />
+          {stage.milestones.map((milestone) => (
+            <p
+              key={milestone}
+              className={styles.milestone}
+              data-testid="stage-milestone"
+            >
+              <FlagIcon className={styles.flag} size={14} />
+              {milestone}
+            </p>
+          ))}
         </div>
       </li>
     </ConnectorsContext>
@@ -167,7 +178,8 @@ export function StageTimeline({ items, labels }: Props) {
     ? firstPendingStage(items, progress)?.stage.number
     : undefined;
   const [open, setOpen] = useState<readonly Stage['number'][]>([]);
-  const { ref, revealed } = useRevealOnce<HTMLOListElement>();
+  // São 8 linhas: a lista entra assim que qualquer parte dela aparece.
+  const { ref, revealed } = useRevealOnce<HTMLOListElement>(0);
 
   const toggle = (number: Stage['number']) =>
     setOpen((numbers) =>

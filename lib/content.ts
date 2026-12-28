@@ -12,24 +12,19 @@ import {
   parts as rawParts,
 } from '@/content/parts';
 import { site as rawSite } from '@/content/site';
-import {
-  continuousStage as rawContinuousStage,
-  stages as rawStages,
-} from '@/content/stages';
-import { mainCourses } from './alura';
+import { stagePlan as rawStagePlan } from '@/content/stages';
 import { withOgImages } from './og';
 import {
   aluraCatalogSchema,
   certificationSchema,
-  continuousStageSchema,
   continuousTrackSchema,
   freeResourcesSchema,
   ogCacheSchema,
   partsSchema,
   siteSchema,
-  stageSchema,
-  type Stage,
+  stagePlanSchema,
 } from './schema';
+import { buildStages } from './stages';
 
 // Único ponto de leitura do conteúdo: se algo for inválido, o parse lança
 // durante a pré-renderização e o build falha.
@@ -105,20 +100,14 @@ export const certifications = load(
   z.array(certificationSchema),
   rawCertifications,
 );
-// Cursos de cada etapa: os principais da Alura das partes da etapa, na ordem de estudo.
-// Sem cursos em content/alura.ts, a lista fica vazia.
-export const stages: Stage[] = load(
+export const stagePlan = load(
   'content/stages.ts',
-  z.array(stageSchema),
-  rawStages,
-).map((stage) => ({
-  ...stage,
-  courses: mainCourses(aluraCourses)
-    .filter((course) => stage.partNumbers.includes(course.partNumber))
-    .map((course) => course.name),
-}));
-export const continuousStage = load(
-  'content/stages.ts (continuousStage)',
-  continuousStageSchema,
-  rawContinuousStage,
+  stagePlanSchema,
+  rawStagePlan,
+);
+/** Etapas da linha do tempo: uma por parte da fase 1. */
+export const stages = buildStages(
+  parts,
+  aluraCourses,
+  stagePlan.phase1.milestones,
 );

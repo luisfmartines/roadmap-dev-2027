@@ -3,7 +3,6 @@ import { z } from 'zod';
 const text = z.string().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
 const partNumber = z.string().regex(/^(0[1-9]|1[0-6])$/, 'use "01" a "16"');
-const stageNumber = z.literal([1, 2, 3, 4]);
 /**
  * Fase da parte: 1 (entrar como júnior), 2 (crescer até pleno, à escolha) ou
  * "continua" (em paralelo, do começo ao fim).
@@ -148,17 +147,17 @@ export const siteSchema = z.strictObject({
     descricao: text,
     /** Linha abaixo do título: o que faz avançar de etapa. */
     ritmo: text,
-    /** Selo da etapa, ex.: "Etapa 2". */
+    /** Selo da etapa, ex.: "Etapa 02". */
     etapa: template('numero'),
     /** Selo da primeira etapa com item pendente. */
     agora: text,
     avance: text,
-    partes: text,
+    /** Termo do link para a parte no roadmap. */
+    parte: text,
     cursos: text,
     semCursos: text,
     entregavel: text,
-    marcos: text,
-    /** Progresso das partes vinculadas, visível no cartão. */
+    /** Progresso da etapa (tópicos e projeto), visível no cartão. */
     progresso: template('feitos', 'total'),
     /** aria-label da barra de progresso da etapa. */
     barra: template('etapa'),
@@ -594,22 +593,16 @@ export const certificationSchema = z.strictObject({
   note: text,
 });
 
-export const stageSchema = z.strictObject({
-  number: stageNumber,
-  tone,
-  title: text,
-  partNumbers: z.array(partNumber).min(1),
-  deliverable: text,
-  /** Critério para passar à próxima; completa "Avance quando". */
-  advanceWhen: text,
-  milestones: z.array(text),
-});
-
-/** Faixa das partes que correm em paralelo às etapas. */
-export const continuousStageSchema = z.strictObject({
-  title: text,
-  partNumbers: z.array(partNumber).min(1),
-  summary: text,
+/** Textos da aba Etapas (content/stages.ts). As partes vêm de parts.ts. */
+export const stagePlanSchema = z.strictObject({
+  phase1: z.strictObject({
+    title: text,
+    /** Avisos entre etapas: `after` é a etapa que vem antes do aviso. */
+    milestones: z.array(z.strictObject({ after: partNumber, text })),
+  }),
+  phase2: z.strictObject({ title: text, summary: text }),
+  continuous: z.strictObject({ title: text, summary: text }),
+  rule: z.strictObject({ title: text, items: z.array(text).length(4) }),
 });
 
 export type Site = z.infer<typeof siteSchema>;
@@ -633,8 +626,15 @@ export type AluraCareer = z.infer<typeof aluraCareerSchema>;
 export type FreeResource = z.infer<typeof freeResourceSchema>;
 export type AluraCatalog = z.infer<typeof aluraCatalogSchema>;
 export type Certification = z.infer<typeof certificationSchema>;
-/** Etapa como escrita em content/stages.ts. */
-export type StageContent = z.infer<typeof stageSchema>;
-/** Etapa com os cursos da Alura das suas partes, derivados em lib/content.ts. */
-export type Stage = StageContent & { courses: string[] };
-export type ContinuousStage = z.infer<typeof continuousStageSchema>;
+export type StagePlan = z.infer<typeof stagePlanSchema>;
+/** Etapa da linha do tempo: uma parte da fase 1, montada em lib/stages.ts. */
+export type Stage = Pick<Part, 'number' | 'title' | 'tone'> & {
+  /** Título do projeto da parte. */
+  deliverable: string;
+  /** O "Pronto quando" do projeto; completa "Avance quando". */
+  advanceWhen: string;
+  /** Cursos principais da Alura da parte, na ordem de estudo. */
+  courses: string[];
+  /** Avisos logo depois da etapa. */
+  milestones: string[];
+};

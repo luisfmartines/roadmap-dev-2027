@@ -5,7 +5,7 @@ import { fillTemplate, type Count } from '@/lib/progress';
 import type { Stage, StageLabels } from '@/lib/schema';
 import type { StagePart } from '@/lib/stages';
 import { Collapse } from './Collapse';
-import { ChevronIcon, FlagIcon } from './icons';
+import { ChevronIcon } from './icons';
 import styles from './StageCard.module.css';
 import { StagePartChips } from './StagePartChips';
 
@@ -13,7 +13,7 @@ type Props = {
   stage: Stage;
   parts: StagePart[];
   labels: StageLabels;
-  /** Tópicos + projetos feitos nas partes vinculadas. */
+  /** Tópicos + projeto feitos na etapa. */
   count: Count;
   open: boolean;
   onToggle: () => void;
@@ -67,7 +67,7 @@ export function StageCard({
       onKeyDown={onKeyDown}
     >
       <header className={styles.header} ref={headerRef}>
-        <h2 className={styles.heading}>
+        <h3 className={styles.heading}>
           {/* O ::after do botão cobre o cabeçalho inteiro. */}
           <button
             ref={triggerRef}
@@ -92,11 +92,15 @@ export function StageCard({
               </>
             ) : null}
           </button>
-        </h2>
+        </h3>
         <ChevronIcon className={styles.chevron} size={16} />
       </header>
 
       <div className={styles.summary}>
+        <p className={styles.advance}>
+          <span className={styles.term}>{labels.entregavel}</span>{' '}
+          <span>{stage.deliverable}</span>
+        </p>
         <p className={styles.advance}>
           <span className={styles.term}>{labels.avance}</span>{' '}
           <span>{stage.advanceWhen}</span>
@@ -125,7 +129,7 @@ export function StageCard({
       <Collapse open={open} id={contentId}>
         <dl className={styles.facts}>
           <div>
-            <dt className={styles.term}>{labels.partes}</dt>
+            <dt className={styles.term}>{labels.parte}</dt>
             <dd>
               <StagePartChips parts={parts} />
             </dd>
@@ -144,25 +148,6 @@ export function StageCard({
               )}
             </dd>
           </div>
-          <div>
-            <dt className={styles.term}>{labels.entregavel}</dt>
-            <dd className={styles.text}>{stage.deliverable}</dd>
-          </div>
-          {stage.milestones.length > 0 ? (
-            <div>
-              <dt className={styles.term}>{labels.marcos}</dt>
-              <dd>
-                <ul className={styles.milestones}>
-                  {stage.milestones.map((milestone) => (
-                    <li key={milestone}>
-                      <FlagIcon className={styles.flag} size={14} />
-                      {milestone}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ) : null}
         </dl>
       </Collapse>
     </article>

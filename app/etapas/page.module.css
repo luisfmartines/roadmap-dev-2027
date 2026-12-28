@@ -15,8 +15,23 @@
   text-wrap: balance;
 }
 
-/* Faixa das partes que correm em paralelo às etapas. */
-.continuous {
+.phase {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.phaseTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Faixa abaixo da linha do tempo: fase 2, contínuas e regra para avançar. */
+.band {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -26,7 +41,7 @@
   border-radius: 6px;
 }
 
-.continuousTitle {
+.bandTitle {
   font-family: var(--font-display), sans-serif;
   font-size: 13px;
   font-weight: 600;
@@ -35,8 +50,18 @@
   text-transform: uppercase;
 }
 
-.continuousText {
+.bandText {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.rule {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  list-style: disc;
 }

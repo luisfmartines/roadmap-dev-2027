@@ -114,8 +114,19 @@ describe('PartSection', () => {
   });
 
   it('mostra "Onde estudar" com link, origem, carga e idioma', () => {
-    const study = studyByTopic(aluraCourses, freeResources);
-    const topic = part.topics.find((t) => t.id === '01-consumo-apis-httpx')!;
+    // Um curso de apoio e um gratuito quaisquer, ligados aqui ao tópico: o
+    // teste não depende de quais o conteúdo liga a ele.
+    const topic = part.topics[0]!;
+    const course = {
+      ...aluraCourses.find((c) => c.track === 'apoio')!,
+      hours: 8,
+      topics: [topic.id],
+    };
+    const free = {
+      ...freeResources.find((r) => r.provider === 'HTTPX')!,
+      topics: [topic.id],
+    };
+    const study = studyByTopic([course], [free]);
     render(
       <PartSection
         part={part}

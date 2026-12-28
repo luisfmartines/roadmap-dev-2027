@@ -38,7 +38,7 @@ export default function OpengraphImage() {
         {site.subtitulo}
       </div>
       <div
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 44 }}
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 36 }}
       >
         {parts.map((part) => (
           <div
@@ -46,12 +46,12 @@ export default function OpengraphImage() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
-              padding: '8px 16px 8px 8px',
+              gap: 8,
+              padding: '6px 14px 6px 6px',
               border: `2px solid ${colors[`${part.tone}-600`]}`,
               borderRadius: 10,
               color: colors[`${part.tone}-600`],
-              fontSize: 22,
+              fontSize: 19,
             }}
           >
             <div

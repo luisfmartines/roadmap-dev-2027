@@ -66,17 +66,17 @@ test.describe('sistema no escuro', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const path of ['/?topic=03-fastapi', '/alura', '/etapas']) {
+  for (const path of ['/?topic=02-fastapi', '/alura', '/etapas']) {
     test(`nenhuma violação do axe no escuro em ${path}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       // Abre o que estiver fechado, para o axe ver todo o conteúdo.
-      if (path !== '/?topic=03-fastapi') {
+      if (path !== '/?topic=02-fastapi') {
         // Em /alura a seção do próximo curso abre sozinha depois da hidratação:
         // clicar antes disso a fecharia.
         if (path === '/alura') {
-          await expect(page.locator('#parte-00-titulo')).toHaveAttribute(
+          await expect(page.locator('#parte-01-titulo')).toHaveAttribute(
             'aria-expanded',
             'true',
           );

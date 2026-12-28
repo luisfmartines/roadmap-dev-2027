@@ -95,9 +95,9 @@ test('abre e fecha tópico com mouse e teclado', async ({ page }) => {
   await video?.saveAs(VIDEO_PATH);
 });
 
-test('/?topic=03-fastapi abre o tópico certo', async ({ page }) => {
-  await page.goto('/?topic=03-fastapi');
-  const card = page.locator('#topico-03-fastapi');
+test('/?topic=02-fastapi abre o tópico certo', async ({ page }) => {
+  await page.goto('/?topic=02-fastapi');
+  const card = page.locator('#topico-02-fastapi');
   const trigger = card.locator('h3 button');
 
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
@@ -135,8 +135,8 @@ test('todo gatilho é <button> com aria-expanded e aria-controls válidos', asyn
         }),
       };
     });
-  // 12 nós + 12 projetos + os tópicos.
-  expect(count).toBeGreaterThan(24);
+  // 16 nós + 16 projetos + os tópicos.
+  expect(count).toBeGreaterThan(32);
   expect(problems).toEqual([]);
 });
 
@@ -223,20 +223,20 @@ test.describe('com movimento reduzido', () => {
           getComputedStyle(el).animationName,
         ]),
       );
-    // 12 partes + o aviso da trilha contínua de algoritmos.
-    expect(states.length).toBe(13);
+    // 16 partes + o aviso da trilha contínua de algoritmos.
+    expect(states.length).toBe(17);
     for (const state of states) expect(state).toEqual(['1', 'none']);
   });
 
   // Com o movimento reduzido nada fica no meio de uma animação: o axe vê o
   // estado final de cada elemento.
-  for (const path of ['/', '/?topic=03-fastapi', '/alura', '/etapas']) {
+  for (const path of ['/', '/?topic=02-fastapi', '/alura', '/etapas']) {
     test(`nenhuma violação do axe em ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       if (path.includes('topic')) {
         await expect(
-          page.locator('#topico-03-fastapi h3 button'),
+          page.locator('#topico-02-fastapi h3 button'),
         ).toHaveAttribute('aria-expanded', 'true');
       }
       const { violations } = await new AxeBuilder({ page })
@@ -262,8 +262,8 @@ test.describe('sem JavaScript', () => {
       .evaluateAll((sections) =>
         sections.map((el) => getComputedStyle(el).opacity),
       );
-    // 12 partes + o aviso da trilha contínua de algoritmos.
-    expect(opacities).toEqual(Array(13).fill('1'));
+    // 16 partes + o aviso da trilha contínua de algoritmos.
+    expect(opacities).toEqual(Array(17).fill('1'));
     // A aba ativa pinta o próprio fundo, já que não há pílula.
     await expect(page.getByRole('link', { name: 'Roadmap' })).toHaveAttribute(
       'aria-current',

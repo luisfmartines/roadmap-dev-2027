@@ -1,13 +1,18 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import nextConfig from '@/next.config';
-import { continuousStage, parts, stages } from '@/lib/content';
-import { emptyProgress, firstPendingStage, partsCount } from '@/lib/progress';
-import { firstTopicHref, stageParts } from '@/lib/stages';
+import { aluraCourses, parts, stagePlan, stages } from '@/lib/content';
+import {
+  emptyProgress,
+  firstPendingStage,
+  partsCount,
+  partsOfPhase,
+} from '@/lib/progress';
+import { buildStages, firstTopicHref, stageParts } from '@/lib/stages';
 
 const items = stages.map((stage) => ({
   stage,
-  parts: stageParts(stage.partNumbers, parts),
+  parts: stageParts([stage.number], parts),
 }));
 
 /** Progresso com todos os tópicos e projetos das partes citadas. */
@@ -20,35 +25,115 @@ function finished(numbers: string[]) {
   return progress;
 }
 
-describe('firstPendingStage', () => {
-  it('sem nada feito, é a etapa 1', () => {
-    expect(firstPendingStage(items, emptyProgress())?.stage.number).toBe(1);
+describe('stages', () => {
+  it('tem uma etapa por parte da fase 1, de 01 a 08', () => {
+    expect(stages.map((stage) => stage.number)).toEqual([
+      '01',
+      '02',
+      '03',
+      '04',
+      '05',
+      '06',
+      '07',
+      '08',
+    ]);
   });
 
-  it('só passa adiante quando a etapa inteira está feita, com os projetos', () => {
-    const progress = finished(['00', '01', '02', '03']);
-    expect(firstPendingStage(items, progress)?.stage.number).toBe(2);
-    delete progress.projects['03'];
-    expect(firstPendingStage(items, progress)?.stage.number).toBe(1);
+  it('lê entregável e "avance quando" do projeto de cada parte', () => {
+    for (const stage of stages) {
+      const part = parts.find((p) => p.number === stage.number)!;
+      expect(stage.title).toBe(part.title);
+      expect(stage.tone).toBe(part.tone);
+      expect(stage.deliverable).toBe(part.project.title);
+      expect(`Pronto quando: ${stage.advanceWhen}`).toBe(
+        part.project.requirements.at(-1),
+      );
+    }
+  });
+
+  it('deriva os cursos principais da parte, na ordem de estudo', () => {
+    for (const stage of stages) {
+      expect(stage.courses, stage.number).toEqual(
+        aluraCourses
+          .filter(
+            (c) => c.track === 'principal' && c.partNumber === stage.number,
+          )
+          .map((c) => c.name),
+      );
+    }
+  });
+
+  it('põe o marco das candidaturas só depois da etapa 05', () => {
+    expect(
+      stages
+        .filter((stage) => stage.milestones.length > 0)
+        .map((stage) => [stage.number, stage.milestones]),
+    ).toEqual([['05', ['Comece a se candidatar toda semana']]]);
+  });
+
+  it('lança com marco fora da fase 1 e com projeto sem "Pronto quando"', () => {
+    expect(() =>
+      buildStages(parts, [], [{ after: '09', text: 'Marco' }]),
+    ).toThrow('09');
+    const part = parts[0]!;
+    const broken = {
+      ...part,
+      project: { ...part.project, requirements: ['Roda'] },
+    };
+    expect(() => buildStages([broken], [], [])).toThrow('01');
+  });
+});
+
+describe('stagePlan', () => {
+  it('traz os textos da fase 2, das contínuas e a regra para avançar', () => {
+    expect(stagePlan.phase1.title).toBe('Fase 1 · Entrar como júnior');
+    expect(stagePlan.phase2).toEqual({
+      title: 'Fase 2 · Crescer até pleno',
+      summary: 'Escolha pelo que o seu emprego ou a próxima vaga pedir.',
+    });
+    expect(stagePlan.continuous.summary).toBe(
+      'Algoritmos da etapa 02 em diante e candidaturas a partir da 05.',
+    );
+    expect(stagePlan.rule).toEqual({
+      title: 'Regra para avançar',
+      items: [
+        'Refazer sem copiar',
+        'Explicar a escolha e a alternativa',
+        'Quebrar e consertar',
+        'Mostrar um número antes e depois',
+      ],
+    });
+  });
+});
+
+describe('firstPendingStage', () => {
+  it('sem nada feito, é a etapa 01', () => {
+    expect(firstPendingStage(items, emptyProgress())?.stage.number).toBe('01');
+  });
+
+  it('só passa adiante quando a etapa inteira está feita, com o projeto', () => {
+    const progress = finished(['01', '02']);
+    expect(firstPendingStage(items, progress)?.stage.number).toBe('03');
+    delete progress.projects['02'];
+    expect(firstPendingStage(items, progress)?.stage.number).toBe('02');
   });
 
   it('volta à primeira pendente mesmo com etapas seguintes feitas', () => {
-    const progress = finished(['00', '01', '02', '03', '07', '08']);
-    expect(firstPendingStage(items, progress)?.stage.number).toBe(2);
+    const progress = finished(['01', '03', '08']);
+    expect(firstPendingStage(items, progress)?.stage.number).toBe('02');
   });
 
-  it('com as quatro etapas feitas, nenhuma: a faixa contínua não conta', () => {
-    const progress = finished(stages.flatMap((s) => s.partNumbers));
+  it('com a fase 1 feita, nenhuma: nunca aponta para a fase 2', () => {
+    const progress = finished(stages.map((s) => s.number));
     expect(firstPendingStage(items, progress)).toBeNull();
   });
 });
 
 describe('stageParts', () => {
-  it('devolve as partes na ordem pedida, também para a faixa contínua', () => {
-    for (const { partNumbers } of [...stages, continuousStage]) {
-      expect(stageParts(partNumbers, parts).map((p) => p.number)).toEqual(
-        partNumbers,
-      );
+  it('devolve as partes na ordem pedida', () => {
+    for (const phase of [1, 2, 'continua'] as const) {
+      const numbers = partsOfPhase(parts, phase).map((p) => p.number);
+      expect(stageParts(numbers, parts).map((p) => p.number)).toEqual(numbers);
     }
   });
 

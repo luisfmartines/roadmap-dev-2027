@@ -8,8 +8,10 @@ export const REVEAL_THRESHOLD = 0.15;
 /**
  * Marca o elemento como revelado na primeira vez que ele entra na tela e
  * então para de observar. Sem IntersectionObserver, revela no quadro seguinte à montagem.
+ * Elemento mais alto que a tela deve usar um `threshold` menor: 15% dele pode
+ * não caber na janela.
  */
-export function useRevealOnce<T extends Element>() {
+export function useRevealOnce<T extends Element>(threshold = REVEAL_THRESHOLD) {
   const ref = useRef<T>(null);
   const [revealed, setRevealed] = useState(false);
 
@@ -29,11 +31,11 @@ export function useRevealOnce<T extends Element>() {
           setRevealed(true);
         }
       },
-      { threshold: REVEAL_THRESHOLD },
+      { threshold },
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [revealed]);
+  }, [revealed, threshold]);
 
   return { ref, revealed };
 }

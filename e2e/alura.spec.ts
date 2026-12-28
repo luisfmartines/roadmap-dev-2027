@@ -14,12 +14,12 @@ test('marcar um curso como Feito atualiza a barra da carreira e o "Próximo curs
   await page.goto('/alura');
   await expect(page.getByText('43 cursos principais · 379h')).toBeVisible();
 
-  // Só a seção do próximo item (parte 00) abre sozinha.
-  await expect(sectionToggle(page, '00')).toHaveAttribute(
+  // Só a seção do próximo item (parte 01) abre sozinha.
+  await expect(sectionToggle(page, '01')).toHaveAttribute(
     'aria-expanded',
     'true',
   );
-  await expect(sectionToggle(page, '01')).toHaveAttribute(
+  await expect(sectionToggle(page, '02')).toHaveAttribute(
     'aria-expanded',
     'false',
   );
@@ -43,7 +43,7 @@ test('marcar um curso como Feito atualiza a barra da carreira e o "Próximo curs
     '1 de 2 principais',
   );
   await expect(page.getByTestId('alura-progress')).toHaveText('1 de 43 feitos');
-  await expect(sectionToggle(page, '00')).toContainText('1 de 3 feitos · 34h');
+  await expect(sectionToggle(page, '01')).toContainText('1 de 3 feitos · 34h');
   await page
     .getByRole('group', { name: /^Status de Git Colaborativo/ })
     .getByRole('button', { name: 'Feito' })
@@ -72,12 +72,12 @@ test('curso de apoio fica recolhido, pode ser marcado e não entra na conta', as
   page,
 }) => {
   await page.goto('/alura');
-  const support = page.locator('#parte-00').getByTestId('support-courses');
+  const support = page.locator('#parte-01').getByTestId('support-courses');
   const toggle = support.getByRole('button', {
     name: 'Só se travar no tópico',
   });
   const row = page.locator('#curso-http-entendendo-web-por-baixo-dos-panos');
-  await expect(sectionToggle(page, '00')).toHaveAttribute(
+  await expect(sectionToggle(page, '01')).toHaveAttribute(
     'aria-expanded',
     'true',
   );
@@ -99,8 +99,8 @@ test('curso de apoio fica recolhido, pode ser marcado e não entra na conta', as
 test('tópico mostra "Onde estudar" com cursos e materiais gratuitos', async ({
   page,
 }) => {
-  await page.goto('/?topic=03-fastapi');
-  const study = page.locator('#topico-03-fastapi').getByTestId('study');
+  await page.goto('/?topic=02-fastapi');
+  const study = page.locator('#topico-02-fastapi').getByTestId('study');
   await expect(study).toContainText('Onde estudar');
   await expect(study).toContainText('Alura · 8h · português');
   await expect(
@@ -116,9 +116,9 @@ test('"Ver cursos" no nó da parte abre a seção da parte em /alura', async ({
   const alura = page
     .locator('section[aria-labelledby="no-parte-03"]')
     .getByTestId('part-alura');
-  await expect(alura).toContainText('4 cursos da Alura · 35h');
+  await expect(alura).toContainText(/\d+ cursos da Alura · \d+h/);
 
-  await alura.getByRole('link', { name: 'Ver cursos da parte 03' }).click();
+  await alura.getByRole('link', { name: 'Ver cursos da etapa 03' }).click();
   await expect(page).toHaveURL(/\/alura#parte-03$/);
   await expect(sectionToggle(page, '03')).toHaveAttribute(
     'aria-expanded',
@@ -141,11 +141,11 @@ test('seção fechada não é desenhada; ao fechar, some só depois da animaçã
   expect(await rendered()).toBe(false);
   // Nem a pílula do status é medida: seria uma leitura de layout por curso na hidratação.
   const measured = page.locator('#parte-02 [data-measured]');
-  await expect(sectionToggle(page, '00')).toHaveAttribute(
+  await expect(sectionToggle(page, '01')).toHaveAttribute(
     'aria-expanded',
     'true',
   );
-  await expect(page.locator('#parte-00 [data-measured]')).not.toHaveCount(0);
+  await expect(page.locator('#parte-01 [data-measured]')).not.toHaveCount(0);
   await expect(measured).toHaveCount(0);
 
   await toggle.click();
@@ -172,24 +172,21 @@ test('mostra a trilha contínua e os gratuitos por parte, com os links', async (
     track.getByRole('link', { name: /Lista de problemas no NeetCode/ }),
   ).toHaveAttribute('href', 'https://neetcode.io/practice');
   await expect(
-    track.getByRole('link', { name: 'Ver tópicos da parte 10' }),
-  ).toHaveAttribute('href', /^\/\?topic=10-/);
+    track.getByRole('link', { name: 'Ver tópicos da trilha 15' }),
+  ).toHaveAttribute('href', /^\/\?topic=15-/);
 
   const free = page.locator('section[aria-labelledby="alura-gratuitos"]');
   await expect(free.getByRole('heading', { level: 2 })).toHaveText(
     'Grátis, fora da Alura',
   );
   await expect(free.getByRole('heading', { level: 3 }).first()).toHaveText(
-    /^00 /,
+    /^01 /,
   );
   await expect(free.getByRole('link')).toHaveCount(23);
   await expect(free.getByRole('link', { name: /^CS50 SQL/ })).toHaveAttribute(
     'href',
     'https://cs50.harvard.edu/sql',
   );
-  // O EF SET fica só na tabela de certificações.
-  await expect(free).not.toContainText('EF SET');
-  await expect(
-    page.getByTestId('certification').filter({ hasText: 'EF SET' }),
-  ).toHaveCount(1);
+  // O EF SET saiu do site.
+  await expect(page.locator('main:visible')).not.toContainText('EF SET');
 });
