@@ -17,7 +17,7 @@ test('marca um tópico, recarrega e continua marcado; zerar remove', async ({
 
   await expect(checkbox).toHaveAttribute('aria-checked', 'false');
   await expect(summary(page)).toHaveText(
-    /^0 de \d+ tópicos · 0 de 14 projetos$/,
+    /^0 de \d+ tópicos · 0 de 8 projetos$/,
   );
 
   await checkbox.click();
@@ -71,33 +71,50 @@ test('parte concluída mostra check e barra cheia', async ({ page }) => {
 
   await expect(node).toHaveAttribute('data-complete');
   await expect(node).toHaveAttribute('data-celebrate');
-  await expect(node).toContainText('parte concluída');
+  await expect(node).toContainText('etapa concluída');
 });
 
-test('filtro de nível esmaece sem mexer no layout e fica salvo', async ({
+test('o filtro de nível sumiu; quem tinha "Pleno" salvo vê tudo e não perde nada', async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('ok')) return;
+    sessionStorage.setItem('ok', '1');
+    localStorage.setItem(
+      'roadmap:v1',
+      JSON.stringify({
+        schemaVersion: 4,
+        topics: { '01-terminal-linux': true },
+        projects: { '02': true },
+        courses: { 'uv-projects': 'done' },
+        filter: 'pleno',
+        theme: 'dark',
+      }),
+    );
+  });
   await page.goto('/');
-  const group = page.getByRole('group', { name: 'Filtrar tópicos por nível' });
-  const first = page.locator('article').first();
-  const before = await first.boundingBox();
-  const senior = await page
-    .locator('article:has([data-level="senior"])')
-    .count();
+  await expect(summary(page)).toHaveText('1 de 62 tópicos · 1 de 8 projetos');
+  await expect(page.getByText('Engenheiro de IA → Júnior')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pleno' })).toHaveCount(0);
+  await expect(page.getByText(/Jr \d+\/\d+/)).toHaveCount(0);
 
-  await group.getByRole('button', { name: 'Sênior' }).click();
-  await expect(group.getByRole('button', { name: 'Sênior' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(page.locator('article[data-dimmed]').first()).toBeVisible();
-  await expect(page.locator('article:not([data-dimmed])')).toHaveCount(senior);
-  expect(await first.boundingBox()).toEqual(before);
+  // Os selos continuam, e nenhum tópico fica esmaecido.
+  await expect(page.locator('article [data-level="jr"]')).toHaveCount(69);
+  await expect(page.locator('article [data-level="pleno"]')).toHaveCount(33);
+  const faded = await page
+    .locator('article')
+    .evaluateAll(
+      (all) => all.filter((el) => getComputedStyle(el).opacity !== '1').length,
+    );
+  expect(faded).toBe(0);
 
-  await page.reload();
-  await expect(group.getByRole('button', { name: 'Sênior' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(page.locator('article:not([data-dimmed])')).toHaveCount(senior);
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('roadmap:v1')!)),
+  ).toEqual({
+    schemaVersion: 4,
+    topics: { '01-terminal-linux': true },
+    projects: { '02': true },
+    courses: { 'uv-projects': 'done' },
+    theme: 'dark',
+  });
 });

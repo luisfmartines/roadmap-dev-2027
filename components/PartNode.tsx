@@ -9,7 +9,7 @@ import { Collapse } from './Collapse';
 import { CheckIcon, ChevronIcon } from './icons';
 import styles from './PartNode.module.css';
 
-type Props = Pick<Part, 'number' | 'title' | 'tone' | 'summary'> & {
+type Props = Pick<Part, 'number' | 'label' | 'title' | 'tone' | 'summary'> & {
   /** Tópicos + projeto feitos. */
   count: Count;
   /**
@@ -22,19 +22,20 @@ type Props = Pick<Part, 'number' | 'title' | 'tone' | 'summary'> & {
   /** id do botão: a seção usa como rótulo (aria-labelledby). */
   id?: string;
   ref?: Ref<HTMLButtonElement>;
-  /** Cursos da Alura da parte, mostrados no resumo que expande. */
-  alura?: {
-    /** Ex.: "6 cursos da Alura · 56h". */
+  /** Cursos da parte, mostrados no resumo que expande. */
+  courses?: {
+    /** Ex.: "11 cursos · 74h de cursos da Alura". */
     summary: string;
     href: string;
     linkLabel: string;
-    /** Completa o link para leitores de tela, ex.: "da parte 03". */
+    /** Completa o link para leitores de tela, ex.: "da etapa 03". */
     linkDetail: string;
   };
 };
 
 export function PartNode({
   number,
+  label,
   title,
   tone,
   summary,
@@ -43,7 +44,7 @@ export function PartNode({
   completeLabel,
   id,
   ref,
-  alura,
+  courses,
 }: Props) {
   const [open, setOpen] = useState(false);
   const summaryId = useId();
@@ -78,6 +79,7 @@ export function PartNode({
         onClick={() => setOpen((value) => !value)}
         style={{ '--progress': count.done / count.total } as CSSProperties}
       >
+        <span className={styles.srOnly}>{label} </span>
         <span className={styles.chip}>{number}</span>
         <span className={styles.title}>{title}</span>
         {complete ? (
@@ -93,12 +95,12 @@ export function PartNode({
       <Collapse open={open} id={summaryId} gap={8} className={styles.collapse}>
         <div className={styles.summary}>
           <p>{summary}</p>
-          {alura ? (
-            <p className={styles.alura} data-testid="part-alura">
-              <span>{alura.summary}</span>
-              <Link className={styles.aluraLink} href={alura.href}>
-                {alura.linkLabel}
-                <span className={styles.srOnly}> {alura.linkDetail}</span>
+          {courses ? (
+            <p className={styles.courses} data-testid="part-courses">
+              <span>{courses.summary}</span>
+              <Link className={styles.coursesLink} href={courses.href}>
+                {courses.linkLabel}
+                <span className={styles.srOnly}> {courses.linkDetail}</span>
               </Link>
             </p>
           ) : null}

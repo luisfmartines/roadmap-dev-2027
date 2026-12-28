@@ -1,0 +1,205 @@
+/* ——— Topo: progresso da fase 1, "Próximo curso" e filtro ——— */
+.overview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.totals {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  width: 240px;
+  max-width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 1px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+/* ——— Fases e partes ——— */
+.phase {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.phaseHeading {
+  text-align: center;
+}
+
+.phaseTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.phaseHours {
+  margin-top: 4px;
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.section {
+  scroll-margin-top: 24px;
+}
+
+/* ——— Cartão de uma parte: o cabeçalho inteiro é o botão ——— */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cardHeading {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--tone) 32%, transparent);
+  border-radius: 8px;
+  color: var(--tone);
+  text-align: left;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    background: color-mix(in srgb, var(--tone-soft) 50%, transparent);
+  }
+}
+
+.chevron {
+  flex: none;
+  opacity: 0.8;
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.toggle[aria-expanded='true'] .chevron {
+  transform: rotate(90deg);
+}
+
+.partHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.partTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--tone);
+  font-family: var(--font-display), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+}
+
+.chip {
+  flex: none;
+  padding: 2px 6px;
+  background: var(--tone-soft);
+  border-radius: 4px;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.partSummary {
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Gratuitos: 3 colunas no desktop, 2 no tablet e 1 no celular. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Celular: a contagem desce para baixo do título. */
+@media (max-width: 767px) {
+  .toggle {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .toggle .partSummary {
+    grid-row: 2;
+  }
+
+  .toggle .chevron {
+    grid-area: 1 / 2 / span 2;
+  }
+}

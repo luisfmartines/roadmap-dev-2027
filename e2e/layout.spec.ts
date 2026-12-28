@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
-test('mostra as 14 partes com curvas ligando o nó aos tópicos e ao projeto', async ({
+test('mostra as 16 partes com curvas ligando o nó aos tópicos e ao projeto', async ({
   page,
 }) => {
   await page.goto('/');
@@ -10,16 +10,16 @@ test('mostra as 14 partes com curvas ligando o nó aos tópicos e ao projeto', a
   await expect(
     page.getByRole('heading', { level: 1, name: 'Roadmap Dev 2027' }),
   ).toBeVisible();
-  await expect(page.getByTestId('part-node')).toHaveCount(14);
+  await expect(page.getByTestId('part-node')).toHaveCount(16);
   await expect(page.getByText('PROJETO PRÁTICO', { exact: true })).toHaveCount(
-    14,
+    16,
   );
 
   await page.evaluate(() => document.fonts.ready);
 
   // Cada parte tem uma curva por tópico e mais uma até o projeto.
   const sections = page.locator('section:has([data-testid="connectors"])');
-  await expect(sections).toHaveCount(14);
+  await expect(sections).toHaveCount(16);
   for (const section of await sections.all()) {
     const cards = await section.locator('article').count();
     await expect(

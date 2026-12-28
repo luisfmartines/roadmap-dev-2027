@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parts, site } from '@/lib/content';
+import { coursesByTopic, parts, site } from '@/lib/content';
+import { progressStore } from '@/lib/progress';
 import { PartSection } from './PartSection';
 
 const part = parts[1]!;
@@ -73,7 +74,9 @@ describe('PartSection', () => {
 
   it('mostra o tópico aberto com recursos e avisa o clique', () => {
     const onToggle = vi.fn();
-    const topic = part.topics[0]!;
+    // Nem todo tópico tem recursos próprios: usa um que tenha.
+    const topic = part.topics.find((t) => t.resources.length > 0)!;
+    const closed = part.topics.find((t) => t.id !== topic.id)!;
     render(
       <PartSection
         part={part}
@@ -99,7 +102,7 @@ describe('PartSection', () => {
     }
 
     // Os outros tópicos ficam fechados e fora da árvore de acessibilidade.
-    const other = screen.getByRole('button', { name: part.topics[1]!.title });
+    const other = screen.getByRole('button', { name: closed.title });
     expect(other).toHaveAttribute('aria-expanded', 'false');
     expect(
       document.getElementById(other.getAttribute('aria-controls')!)!
@@ -107,7 +110,57 @@ describe('PartSection', () => {
     ).toHaveAttribute('inert');
 
     fireEvent.click(other);
-    expect(onToggle).toHaveBeenCalledWith(part.topics[1]!.id);
+    expect(onToggle).toHaveBeenCalledWith(closed.id);
+  });
+
+  it('mostra "Onde estudar" com a lista única, no card compacto', () => {
+    const topic = part.topics.find((t) => t.id === '02-fastapi')!;
+    const study = coursesByTopic(topic.id);
+    const [alura, free] = study;
+    act(() => progressStore.setCourse(free!.id, 'done'));
+    render(
+      <PartSection
+        part={part}
+        labels={site.rotulos}
+        openTopicId={topic.id}
+        studyByTopic={{ [topic.id]: study }}
+      />,
+    );
+    const list = within(
+      document.getElementById(`topico-${topic.id}`)!,
+    ).getByRole('list', { name: 'Onde estudar' });
+    const cards = within(list).getAllByTestId('course-card');
+    expect(cards).toHaveLength(study.length);
+    expect(cards[0]).toHaveTextContent(`Alura · ${alura!.hours}h`);
+    expect(cards[1]).toHaveTextContent('Gratuito · Eduardo Mendes · Feito');
+    study.forEach((course, index) => {
+      expect(cards[index]).toHaveAttribute('data-compact');
+      expect(within(cards[index]!).getByRole('link')).toHaveAttribute(
+        'href',
+        course.url,
+      );
+    });
+    act(() => progressStore.reset());
+  });
+
+  it('no nó, resume os cursos da parte, no plural e no singular', () => {
+    const { rerender } = render(
+      <PartSection
+        part={part}
+        labels={site.rotulos}
+        courses={{ courses: 9, hours: 73 }}
+      />,
+    );
+    const summary = screen.getByTestId('part-courses');
+    expect(summary).toHaveTextContent('9 cursos · 73h de cursos da Alura');
+    rerender(
+      <PartSection
+        part={part}
+        labels={site.rotulos}
+        courses={{ courses: 1, hours: 10 }}
+      />,
+    );
+    expect(summary).toHaveTextContent('1 curso · 10h de cursos da Alura');
   });
 
   describe('entrada', () => {

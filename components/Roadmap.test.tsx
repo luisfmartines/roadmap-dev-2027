@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parts, site } from '@/lib/content';
+import { continuousTrack, parts, site } from '@/lib/content';
 import { Roadmap } from './Roadmap';
 
 const replace = vi.fn();
@@ -16,6 +16,42 @@ describe('Roadmap', () => {
     window.history.replaceState(null, '', '/');
   });
   afterEach(() => vi.useRealTimers());
+
+  it('separa as fases com título e conta a 2 e as contínuas à parte', () => {
+    render(<Roadmap parts={parts} labels={site.rotulos} />);
+    const headings = screen.getAllByTestId('phase-heading');
+    expect(headings.map((el) => el.textContent)).toEqual([
+      'Fase 1 · Entrar como júnior',
+      'Fase 2 · Crescer até pleno0 de 33 tópicos · 0 de 6 projetos',
+      'Contínuas0 de 7 tópicos · 0 de 2 projetos',
+    ]);
+    const nodes = screen.getAllByTestId('part-node');
+    const follows = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    for (const [heading, after] of [
+      [headings[1]!, 8],
+      [headings[2]!, 14],
+    ] as const) {
+      expect(follows(nodes[after - 1]!, heading)).toBe(true);
+      expect(follows(heading, nodes[after]!)).toBe(true);
+    }
+    expect(nodes[0]).toHaveTextContent('Etapa 01');
+    expect(nodes[8]).toHaveTextContent('Módulo 09');
+    expect(nodes[14]).toHaveTextContent('Trilha 15');
+  });
+
+  it('"Ver tópicos" da trilha abre o primeiro tópico da parte 15', () => {
+    render(
+      <Roadmap parts={parts} labels={site.rotulos} track={continuousTrack} />,
+    );
+    const first = parts.find((p) => p.number === '15')!.topics[0]!;
+    const link = screen.getByRole('link', {
+      name: /^Ver tópicos\s*da trilha 15$/,
+    });
+    expect(link).toHaveAttribute('href', `?topic=${first.id}`);
+    fireEvent.click(link);
+    expect(button(first.title)).toHaveAttribute('aria-expanded', 'true');
+  });
 
   it('abre um tópico por parte e grava o atual na URL', () => {
     render(<Roadmap parts={parts} labels={site.rotulos} />);

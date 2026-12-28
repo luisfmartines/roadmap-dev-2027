@@ -80,62 +80,11 @@
   white-space: nowrap;
 }
 
-.subheading {
-  margin-top: 8px;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-/* "O que a Alura não cobre": assunto e, abaixo, onde estudar. */
-.gaps {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px 16px;
-  padding-left: 18px;
-  font-size: 14px;
-  list-style: disc;
-}
-
-.gaps > li::marker {
-  color: var(--muted);
-}
-
-.gapName {
-  font-weight: 600;
-}
-
-.gapDetail {
-  color: var(--muted);
-}
-
-.gapLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  font-size: 13px;
-}
-
 /* Alvo de toque com pelo menos 24px de altura (WCAG 2.5.8). */
-.gapLinks > a,
 .trackLinks > a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-}
-
-.gapsNote {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.resources {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px;
-}
-
-.resources > li {
-  display: grid;
 }
 
 .footer {

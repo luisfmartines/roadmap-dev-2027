@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react';
-import type { Topic } from '@/lib/schema';
+import type { CourseItem, Labels, Topic } from '@/lib/schema';
 import { ResourceCard } from './ResourceCard';
+import { StudyList } from './StudyList';
 import styles from './TopicDetails.module.css';
 
 type Props = {
   topic: Topic;
-  newTabLabel: string;
-  /** Depois dos recursos. */
+  /** Cursos de "Onde estudar". */
+  study?: CourseItem[];
+  labels: Labels;
+  /** Depois de tudo. */
   children?: ReactNode;
 };
 
 /** Conteúdo de um tópico: no cartão expandido e no painel. */
-export function TopicDetails({ topic, newTabLabel, children }: Props) {
+export function TopicDetails({ topic, study = [], labels, children }: Props) {
   return (
     <div className={styles.body}>
       <p className={styles.summary}>{topic.summary}</p>
@@ -20,11 +23,12 @@ export function TopicDetails({ topic, newTabLabel, children }: Props) {
         <ul className={styles.resources}>
           {topic.resources.map((resource) => (
             <li key={resource.url}>
-              <ResourceCard {...resource} newTabLabel={newTabLabel} />
+              <ResourceCard {...resource} newTabLabel={labels.novaAba} />
             </li>
           ))}
         </ul>
       ) : null}
+      {study.length > 0 ? <StudyList items={study} labels={labels} /> : null}
       {children}
     </div>
   );

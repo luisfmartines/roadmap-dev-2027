@@ -1,72 +1,82 @@
 import type { Metadata } from 'next';
-import { AluraStudy } from '@/components/AluraStudy';
+import { Suspense } from 'react';
 import { CertificationTable } from '@/components/CertificationTable';
+import { CourseStudy, type PhaseCourses } from '@/components/CourseStudy';
 import { ExternalLink } from '@/components/ExternalLink';
-import { ResourceCard } from '@/components/ResourceCard';
+import { OriginWatcher } from '@/components/OriginWatcher';
 import { RevealSection } from '@/components/RevealSection';
-import { coursesByPart } from '@/lib/alura';
 import {
-  aluraCareers,
-  aluraCourses,
-  aluraTotalHours,
   certifications,
   continuousTrack,
-  freeResources,
+  coursesByPart,
+  coursesByPhase,
+  freeCourses,
+  hoursByPhase,
   parts,
   site,
+  stagePlan,
 } from '@/lib/content';
+import type { CoursePart } from '@/lib/courses';
 import { fillTemplate } from '@/lib/template';
-import type { AluraLabels } from '@/lib/schema';
 import styles from './page.module.css';
 
-const tab = site.abas.find((aba) => aba.id === 'alura')!;
+const tab = site.abas.find((aba) => aba.id === 'cursos')!;
 
 export const metadata: Metadata = {
   title: tab.label,
-  description: site.alura.descricao,
+  description: site.cursos.descricao,
 };
 
-// "Ver tópicos" da trilha abre no roadmap o primeiro tópico da última parte.
-const trackTopicId = parts.find(
-  (part) => part.number === continuousTrack.toPart,
-)?.topics[0]?.id;
+/** Só o que o título da parte usa vai para o navegador. */
+const coursePart = ({ number, title, tone }: CoursePart): CoursePart => ({
+  number,
+  title,
+  tone,
+});
 
-type Gap = AluraLabels['naoCobre']['itens'][number];
+const phases: PhaseCourses[] = (
+  [
+    { phase: 1, title: stagePlan.phase1.title },
+    { phase: 2, title: stagePlan.phase2.title },
+    { phase: 'continua', title: stagePlan.continuous.title },
+  ] as const
+).map(({ phase, title }) => ({
+  phase,
+  title,
+  hours: hoursByPhase(phase),
+  parts: parts
+    .filter((part) => part.phase === phase)
+    .map((part) => ({
+      part: coursePart(part),
+      courses: coursesByPart(part.number),
+    })),
+}));
 
-function GapList({
-  items,
-  newTabLabel,
-}: {
-  items: Gap[];
-  newTabLabel: string;
-}) {
-  return (
-    <ul className={styles.gaps}>
-      {items.map((item) => (
-        <li key={item.nome}>
-          <span className={styles.gapName}>{item.nome}</span>
-          {item.detalhe ? (
-            <span className={styles.gapDetail}> ({item.detalhe})</span>
-          ) : null}
-          <span className={styles.gapLinks}>
-            {item.links.map((link) => (
-              <ExternalLink
-                key={link.url}
-                href={link.url}
-                newTabLabel={newTabLabel}
-              >
-                {link.label}
-              </ExternalLink>
-            ))}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const topicTitles = new Map(
+  parts.flatMap((part) => part.topics.map(({ id, title }) => [id, title])),
+);
+const free = parts
+  .map((part) => ({
+    part: coursePart(part),
+    courses: freeCourses
+      .filter((course) => course.partNumber === part.number)
+      // lib/content.ts garante que os tópicos existem.
+      .map((course) => ({
+        course,
+        topics: course.topics.map((id) => topicTitles.get(id)!),
+      })),
+  }))
+  .filter(({ courses }) => courses.length > 0);
+
+// "Ver tópicos" da trilha abre no roadmap o primeiro tópico da parte dela.
+// lib/content.ts garante que a parte existe.
+const trackPart = parts.find(
+  (part) => part.number === continuousTrack.topicsPart,
+)!;
+const trackTopicId = trackPart.topics[0]?.id;
 
 export default function Page() {
-  const labels = site.alura;
+  const labels = site.cursos;
   const rotulos = site.rotulos;
   const newTabLabel = rotulos.novaAba;
 
@@ -75,20 +85,26 @@ export default function Page() {
       <main className={styles.main}>
         <p className={styles.lead}>{labels.lead}</p>
 
-        <AluraStudy
-          sections={coursesByPart(parts, aluraCourses)}
-          courses={aluraCourses}
-          careers={aluraCareers}
-          totalHours={aluraTotalHours}
+        <Suspense>
+          <OriginWatcher />
+        </Suspense>
+        <CourseStudy
+          phases={phases}
+          free={free}
+          plan={{ courses: coursesByPhase(1), hours: hoursByPhase(1) }}
           labels={labels}
-          newTabLabel={newTabLabel}
+          siteLabels={{
+            novaAba: newTabLabel,
+            carga: rotulos.carga,
+            statusCurso: rotulos.statusCurso,
+          }}
         />
 
         <RevealSection
           className={`${styles.section} ${styles.track}`}
-          aria-labelledby="alura-trilha"
+          aria-labelledby="cursos-trilha"
         >
-          <h2 id="alura-trilha" className={styles.heading}>
+          <h2 id="cursos-trilha" className={styles.heading}>
             <span className={styles.chip}>
               {continuousTrack.fromPart}–{continuousTrack.toPart}
             </span>{' '}
@@ -107,8 +123,8 @@ export default function Page() {
                 {rotulos.trilha.verTopicos}
                 <span className={styles.srOnly}>
                   {' '}
-                  {fillTemplate(rotulos.trilha.verTopicosParte, {
-                    parte: continuousTrack.toPart,
+                  {fillTemplate(rotulos.partes[trackPart.label].de, {
+                    parte: trackPart.number,
                   })}
                 </span>
               </a>
@@ -118,49 +134,15 @@ export default function Page() {
 
         <RevealSection
           className={styles.section}
-          aria-labelledby="alura-nao-cobre"
+          aria-labelledby="cursos-certificacoes"
         >
-          <h2 id="alura-nao-cobre" className={styles.heading}>
-            {labels.naoCobre.titulo}
-          </h2>
-          <GapList items={labels.naoCobre.itens} newTabLabel={newTabLabel} />
-          <h3 id="alura-cobre-parte" className={styles.subheading}>
-            {labels.naoCobre.parcial.titulo}
-          </h3>
-          <GapList
-            items={labels.naoCobre.parcial.itens}
-            newTabLabel={newTabLabel}
-          />
-          <p className={styles.gapsNote}>{labels.naoCobre.nota}</p>
-        </RevealSection>
-
-        <RevealSection
-          className={styles.section}
-          aria-labelledby="alura-complementos"
-        >
-          <h2 id="alura-complementos" className={styles.heading}>
-            {labels.complementos.titulo}
-          </h2>
-          <ul className={styles.resources}>
-            {freeResources.map((resource) => (
-              <li key={resource.url}>
-                <ResourceCard {...resource} newTabLabel={newTabLabel} />
-              </li>
-            ))}
-          </ul>
-        </RevealSection>
-
-        <RevealSection
-          className={styles.section}
-          aria-labelledby="alura-certificacoes"
-        >
-          <h2 id="alura-certificacoes" className={styles.heading}>
+          <h2 id="cursos-certificacoes" className={styles.heading}>
             {labels.certificacoes.titulo}
           </h2>
           <CertificationTable
             certifications={certifications}
             labels={labels.certificacoes}
-            labelledBy="alura-certificacoes"
+            labelledBy="cursos-certificacoes"
           />
         </RevealSection>
       </main>

@@ -1,9 +1,9 @@
-import type { AluraLabels, Certification } from '@/lib/schema';
+import type { CourseLabels, Certification } from '@/lib/schema';
 import styles from './AluraTable.module.css';
 
 type Props = {
   certifications: Certification[];
-  labels: AluraLabels['certificacoes'];
+  labels: CourseLabels['certificacoes'];
   /** id do título da seção, que dá nome à tabela. */
   labelledBy: string;
 };

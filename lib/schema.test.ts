@@ -4,12 +4,16 @@ import {
   certificationSchema,
   partSchema,
   partsSchema,
-  quarterSchema,
+  stagePlanSchema,
   resourceSchema,
   aluraCareersSchema,
   aluraCatalogSchema,
   aluraCourseSchema,
   aluraCoursesSchema,
+  courseItemSchema,
+  courseItemsSchema,
+  freeResourceSchema,
+  freeResourcesSchema,
   type Part,
 } from './schema';
 
@@ -19,14 +23,15 @@ const resource = {
   kind: 'doc' as const,
 };
 
-function makePart(number = '00', tone: Part['tone'] = 'navy'): Part {
+function makePart(number = '01', tone: Part['tone'] = 'navy'): Part {
   return {
     number,
     slug: `parte-${number}`,
     title: 'PARTE DE TESTE',
     summary: 'Resumo.',
     tone,
-    quarter: 'Q1',
+    phase: 1,
+    label: 'Etapa',
     priority: 'alto',
     resources: [resource, resource],
     topics: [1, 2, 3, 4].map((i) => ({
@@ -44,6 +49,7 @@ function makePart(number = '00', tone: Part['tone'] = 'navy'): Part {
       summary: 'Resumo.',
       requirements: ['a', 'b', 'c', 'd'],
       stack: ['TypeScript'],
+      repository: 'Repositório novo',
       deliverable: 'Repositório',
     },
   };
@@ -85,8 +91,16 @@ describe('partSchema', () => {
     expect(accepts((p) => (p.title = 'Parte'))).toBe(false);
   });
 
-  it('exige de 4 a 8 tópicos', () => {
-    expect(accepts((p) => p.topics.pop())).toBe(false);
+  it('exige de 3 a 13 tópicos', () => {
+    const withCount = (n: number) =>
+      accepts((p) => {
+        p.topics = Array.from({ length: n }, (_, i) => ({
+          ...p.topics[0]!,
+          id: `01-topico-${i + 1}`,
+          code: `01.${i + 1}`,
+        }));
+      });
+    expect([2, 3, 13, 14].map(withCount)).toEqual([false, true, true, false]);
   });
 
   it('aceita de 0 a 3 recursos por tópico', () => {
@@ -113,30 +127,55 @@ describe('partSchema', () => {
     ).toBe(false);
   });
 
-  it('exige de 4 a 6 requisitos no projeto', () => {
-    expect(accepts((p) => p.project.requirements.pop())).toBe(false);
-    expect(accepts((p) => p.project.requirements.push('e', 'f', 'g'))).toBe(
-      false,
-    );
+  it('exige de 4 a 10 requisitos no projeto', () => {
+    const withCount = (n: number) =>
+      accepts((p) => (p.project.requirements = Array(n).fill('a')));
+    expect([3, 4, 10, 11].map(withCount)).toEqual([false, true, true, false]);
+  });
+
+  it('exige fase 1, 2 ou "continua", com o rótulo dela', () => {
+    const withPhase = (phase: unknown, label: unknown) =>
+      accepts((p) => Object.assign(p, { phase, label }));
+    expect(withPhase(1, 'Etapa')).toBe(true);
+    expect(withPhase(2, 'Módulo')).toBe(true);
+    expect(withPhase('continua', 'Trilha')).toBe(true);
+    expect(withPhase(1, 'Módulo')).toBe(false);
+    expect(withPhase(2, 'Trilha')).toBe(false);
+    expect(withPhase(1, 'Parte')).toBe(false);
+    for (const phase of [0, 3, '1', undefined]) {
+      expect(withPhase(phase, 'Etapa'), String(phase)).toBe(false);
+    }
+  });
+
+  it('aceita as prioridades "escolha" e "por último" só na fase 2', () => {
+    for (const priority of ['escolha', 'por último'] as const) {
+      expect(accepts((p) => (p.priority = priority))).toBe(false);
+      expect(
+        accepts((p) =>
+          Object.assign(p, { priority, phase: 2, label: 'Módulo' }),
+        ),
+      ).toBe(true);
+    }
   });
 
   it('exige code igual ao número da parte + posição', () => {
-    expect(accepts((p) => (p.topics[1]!.code = '00.3'))).toBe(false);
+    expect(accepts((p) => (p.topics[1]!.code = '01.3'))).toBe(false);
   });
 
   it('exige id de tópico com o prefixo da parte', () => {
-    expect(accepts((p) => (p.topics[0]!.id = '01-topico'))).toBe(false);
-    expect(accepts((p) => (p.topics[0]!.id = '00-Com Espaço'))).toBe(false);
+    expect(accepts((p) => (p.topics[0]!.id = '02-topico'))).toBe(false);
+    expect(accepts((p) => (p.topics[0]!.id = '01-Com Espaço'))).toBe(false);
   });
 
-  it('aceita número de parte de 00 a 13', () => {
-    expect(partSchema.safeParse(makePart('13')).success).toBe(true);
-    expect(partSchema.safeParse(makePart('14')).success).toBe(false);
+  it('aceita número de parte de 01 a 16', () => {
+    expect(partSchema.safeParse(makePart('16')).success).toBe(true);
+    expect(partSchema.safeParse(makePart('00')).success).toBe(false);
+    expect(partSchema.safeParse(makePart('17')).success).toBe(false);
   });
 });
 
 describe('partsSchema', () => {
-  const valid = () => [makePart('00', 'navy'), makePart('01', 'amber')];
+  const valid = () => [makePart('01', 'navy'), makePart('02', 'amber')];
 
   it('aceita partes em sequência com tons diferentes', () => {
     expect(partsSchema.safeParse(valid()).success).toBe(true);
@@ -147,7 +186,7 @@ describe('partsSchema', () => {
   });
 
   it('rejeita vizinhas com o mesmo tom', () => {
-    const parts = [makePart('00', 'navy'), makePart('01', 'navy')];
+    const parts = [makePart('01', 'navy'), makePart('02', 'navy')];
     expect(partsSchema.safeParse(parts).success).toBe(false);
   });
 
@@ -164,10 +203,10 @@ describe('partsSchema', () => {
   });
 });
 
-describe('schemas de cursos, certificações e trimestres', () => {
+describe('schemas de cursos, certificações e etapas', () => {
   const course = {
     order: 1,
-    partNumber: '00',
+    partNumber: '01',
     id: 'curso',
     name: 'Curso',
     hours: 8,
@@ -176,6 +215,8 @@ describe('schemas de cursos, certificações e trimestres', () => {
     seniority: 'jr',
     checkpoint: false,
     url: 'https://www.alura.com.br/curso',
+    phase: 1,
+    topics: ['00-terminal-linux'],
   };
   const avulso = {
     ...course,
@@ -212,6 +253,81 @@ describe('schemas de cursos, certificações e trimestres', () => {
     expect(aluraCourseSchema.safeParse(senioridade).success).toBe(false);
   });
 
+  it('valida phase e topics', () => {
+    const ok = (change: object) =>
+      aluraCourseSchema.safeParse({ ...course, ...change }).success;
+    expect(ok({ phase: 'continua' })).toBe(true);
+    expect(ok({ phase: 3 })).toBe(false);
+    expect(ok({ track: 'principal' })).toBe(false);
+    expect(ok({ topics: [] })).toBe(false);
+    expect(ok({ topics: ['terminal'] })).toBe(false);
+    expect(ok({ topics: ['00-a', '00-a'] })).toBe(false);
+  });
+
+  it('valida material gratuito e recusa id ou URL repetidos', () => {
+    const free = {
+      id: 'cs50-sql',
+      partNumber: '02',
+      name: 'CS50 SQL',
+      provider: 'Harvard',
+      kind: 'Curso',
+      language: 'en',
+      url: 'https://cs50.harvard.edu/sql',
+      topics: ['02-modelagem-relacional'],
+    };
+    const ok = (change: object) =>
+      freeResourceSchema.safeParse({ ...free, ...change }).success;
+    expect(ok({})).toBe(true);
+    expect(ok({ language: 'es' })).toBe(false);
+    expect(ok({ kind: 'Livro' })).toBe(false);
+    expect(ok({ url: 'http://cs50.harvard.edu/sql' })).toBe(false);
+    expect(ok({ topics: [] })).toBe(false);
+
+    const list = (change: object) =>
+      freeResourcesSchema.safeParse([free, { ...free, ...change }]).success;
+    expect(list({ id: 'outro', url: 'https://outro.dev' })).toBe(true);
+    expect(list({ url: 'https://outro.dev' })).toBe(false);
+    expect(list({ id: 'outro' })).toBe(false);
+  });
+
+  it('valida a lista única: origem, carga, order e ids', () => {
+    const item = {
+      id: 'curso',
+      order: 1,
+      partNumber: '01',
+      phase: 1,
+      name: 'Curso',
+      url: 'https://www.alura.com.br/curso',
+      source: 'alura',
+      origin: 'Alura',
+      provider: 'Alura',
+      kind: 'Curso',
+      language: 'pt',
+      hours: 8,
+      topics: ['01-terminal-linux'],
+    };
+    const free = {
+      ...item,
+      id: 'guia',
+      order: 2,
+      url: 'https://guia.dev',
+      source: 'gratuito',
+      origin: 'Gratuito · Guia',
+      provider: 'Guia',
+      hours: null,
+    };
+    expect(courseItemSchema.safeParse(free).success).toBe(true);
+    expect(
+      courseItemSchema.safeParse({ ...free, origin: 'Avulso' }).success,
+    ).toBe(false);
+    const list = (second: object) =>
+      courseItemsSchema.safeParse([item, second]).success;
+    expect(list(free)).toBe(true);
+    expect(list({ ...free, order: 3 })).toBe(false);
+    expect(list({ ...free, id: 'curso' })).toBe(false);
+    expect(list({ ...free, url: item.url })).toBe(false);
+  });
+
   it('liga "Avulso" ao nível "—"', () => {
     const avulsoComNivel = { ...avulso, careerLevel: 'N1' };
     expect(aluraCourseSchema.safeParse(avulsoComNivel).success).toBe(false);
@@ -226,8 +342,8 @@ describe('schemas de cursos, certificações e trimestres', () => {
     expect(aluraCoursesSchema.safeParse([course, second]).success).toBe(true);
     const buraco = { ...avulso, order: 3 };
     expect(aluraCoursesSchema.safeParse([course, buraco]).success).toBe(false);
-    const voltou = { ...second, partNumber: '00' };
-    const depois = { ...course, partNumber: '01' };
+    const voltou = { ...second, partNumber: '01' };
+    const depois = { ...course, partNumber: '02' };
     expect(aluraCoursesSchema.safeParse([depois, voltou]).success).toBe(false);
   });
 
@@ -280,6 +396,14 @@ describe('schemas de cursos, certificações e trimestres', () => {
       ).toBe(false);
     });
 
+    it('soma só as horas da fase 1', () => {
+      const fase2 = { ...second, hours: 10, phase: 2 };
+      expect(
+        aluraCatalogSchema.safeParse({ ...catalog, courses: [course, fase2] })
+          .success,
+      ).toBe(true);
+    });
+
     it('recusa total de horas diferente da soma', () => {
       expect(
         aluraCatalogSchema.safeParse({ ...catalog, totalHours: 9 }).success,
@@ -291,7 +415,7 @@ describe('schemas de cursos, certificações e trimestres', () => {
     name: 'Certificação',
     price: 'Grátis',
     priority: 'Alta',
-    when: 'Q1',
+    when: 'No começo',
     level: 'jr',
     note: 'Nota',
   };
@@ -310,17 +434,20 @@ describe('schemas de cursos, certificações e trimestres', () => {
     expect(certificationSchema.safeParse(semNivel).success).toBe(false);
   });
 
-  it('rejeita trimestre fora de Q1 a Q4', () => {
-    const quarter = {
-      id: 'Q5',
-      tone: 'navy',
-      months: 'jan–mar',
-      focus: 'Base',
-      partNumbers: ['00'],
-      courses: [],
-      deliverable: 'Entrega',
-      milestones: [],
+  it('na aba Etapas, exige 4 itens na regra e marco em parte válida', () => {
+    const plan = {
+      phase1: { title: 'Fase 1', milestones: [{ after: '05', text: 'Marco' }] },
+      phase2: { title: 'Fase 2', summary: 'Texto' },
+      continuous: { title: 'Contínuas', summary: 'Texto' },
+      rule: { title: 'Regra', items: ['a', 'b', 'c', 'd'] },
     };
-    expect(quarterSchema.safeParse(quarter).success).toBe(false);
+    expect(stagePlanSchema.safeParse(plan).success).toBe(true);
+    const oneItem = { ...plan, rule: { title: 'Regra', items: ['a'] } };
+    expect(stagePlanSchema.safeParse(oneItem).success).toBe(false);
+    const badPart = {
+      ...plan,
+      phase1: { title: 'Fase 1', milestones: [{ after: '17', text: 'x' }] },
+    };
+    expect(stagePlanSchema.safeParse(badPart).success).toBe(false);
   });
 });

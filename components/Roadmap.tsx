@@ -15,10 +15,15 @@ import {
   openTopicOfPart,
   type OpenTopics,
 } from '@/lib/openTopics';
-import type { PartAluraSummary } from '@/lib/alura';
+import type { PartCourseSummary } from '@/lib/courses';
 import { EXPAND_SETTLE_MS, prefersReducedMotion } from '@/lib/motion';
 import { fillTemplate } from '@/lib/progress';
-import type { ContinuousTrack as Track, Labels, Part } from '@/lib/schema';
+import type {
+  ContinuousTrack as Track,
+  CourseItem,
+  Labels,
+  Part,
+} from '@/lib/schema';
 import {
   DESKTOP_QUERY,
   MOBILE_QUERY,
@@ -26,6 +31,7 @@ import {
 } from '@/lib/useMediaQuery';
 import { topicDomId, useUrlTopic } from '@/lib/useUrlTopic';
 import { ContinuousTrack } from './ContinuousTrack';
+import { PhaseHeading } from './PhaseHeading';
 import { PartSection } from './PartSection';
 import { SidePanel } from './SidePanel';
 import { TopicDetails } from './TopicDetails';
@@ -33,8 +39,10 @@ import { TopicDetails } from './TopicDetails';
 type Props = {
   parts: Part[];
   labels: Labels;
-  /** Número da parte → cursos e horas da Alura, para o resumo do nó. */
-  aluraByPart?: Record<string, PartAluraSummary>;
+  /** Número da parte → cursos e horas, para o resumo do nó. */
+  coursesByPart?: Record<string, PartCourseSummary>;
+  /** id do tópico → cursos de "Onde estudar". */
+  studyByTopic?: Record<string, CourseItem[]>;
   /** Trilha contínua: o aviso aparece antes da parte em que ela começa. */
   track?: Track;
 };
@@ -47,7 +55,13 @@ type Props = {
  * aparece no SidePanel (bottom sheet) em vez de expandir o cartão; a partir de
  * 1024px, "Ver detalhes" abre o tópico expandido também no drawer.
  */
-export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
+export function Roadmap({
+  parts,
+  labels,
+  coursesByPart = {},
+  studyByTopic = {},
+  track,
+}: Props) {
   const [open, setOpen] = useState<OpenTopics>([]);
   const [details, setDetails] = useState<string | null>(null);
   const [shownId, setShownId] = useState<string | null>(null);
@@ -104,9 +118,7 @@ export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
     );
   }
 
-  const trackTopicId = track
-    ? parts.find((part) => part.number === track.toPart)?.topics[0]?.id
-    : undefined;
+  const topicsPart = parts.find((part) => part.number === track?.topicsPart);
 
   function closePanel() {
     setDetails(null);
@@ -152,13 +164,16 @@ export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
 
   return (
     <>
-      {parts.map((part) => (
+      {parts.map((part, index) => (
         <Fragment key={part.slug}>
+          {parts[index - 1]?.phase !== part.phase ? (
+            <PhaseHeading phase={part.phase} parts={parts} labels={labels} />
+          ) : null}
           {track?.fromPart === part.number ? (
             <ContinuousTrack
               track={track}
               labels={labels}
-              topicId={trackTopicId}
+              topicsPart={topicsPart}
               onOpenTopic={openFromTrack}
             />
           ) : null}
@@ -168,7 +183,8 @@ export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
             openTopicId={openTopicOfPart(open, part.number)}
             onToggleTopic={toggle}
             panel={panel}
-            alura={aluraByPart[part.number]}
+            courses={coursesByPart[part.number]}
+            studyByTopic={studyByTopic}
           />
         </Fragment>
       ))}
@@ -182,7 +198,11 @@ export function Roadmap({ parts, labels, aluraByPart = {}, track }: Props) {
         returnFocus={returnFocus}
       >
         {shown ? (
-          <TopicDetails topic={shown} newTabLabel={labels.novaAba} />
+          <TopicDetails
+            topic={shown}
+            study={studyByTopic[shown.id]}
+            labels={labels}
+          />
         ) : null}
       </SidePanel>
     </>

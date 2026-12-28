@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/luisfmartines/roadmap-dev-2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/luisfmartines/roadmap-dev-2027/actions/workflows/ci.yml)
 
-Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site interativo. São 14 partes, 110 tópicos e 14 projetos práticos, com o progresso salvo no navegador.
+Um plano de estudos para Engenheiro de IA em duas fases, entrar como júnior e crescer até pleno, em um site interativo. São 16 partes, 102 tópicos e 16 projetos práticos, com o progresso salvo no navegador.
 
 **[Abrir o site](https://roadmap-dev-2027.vercel.app)** · [Funcionalidades](#funcionalidades) · [Decisões técnicas](#decisões-técnicas) · [Qualidade](#qualidade) · [Como rodar](#como-rodar)
 
@@ -13,7 +13,7 @@ Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site in
 - **O que é:** um site em Next.js 16 e React 19, com TypeScript estrito, publicado na Vercel. Não tem login nem banco de dados.
 - **Interface feita à mão:** animações, curvas SVG, painel arrastável e ícones são próprios. As únicas dependências de produção são Next.js, React e Zod.
 - **Acessibilidade testada:** as três páginas passam pelo axe (WCAG 2.2 AA) nos temas claro e escuro, e a navegação por teclado tem testes.
-- **Testes:** 222 de unidade e componente e 62 cenários no navegador, todos rodando no CI a cada pull request.
+- **Testes:** 281 de unidade e componente e 85 cenários no navegador, todos rodando no CI a cada pull request.
 
 ## Funcionalidades
 
@@ -21,32 +21,39 @@ Um plano de estudos fullstack com TypeScript, do júnior ao pleno, em um site in
 
 [Abrir a página](https://roadmap-dev-2027.vercel.app/)
 
-- As 14 partes começam pela base de engenharia, React com Next.js e Node, passam por cloud, arquitetura distribuída, Java e Python e chegam a agentes de IA. Algoritmos e carreira correm em paralelo do começo ao fim. Curvas ligam cada parte aos seus tópicos e ao projeto.
-- Um aviso antes da parte 02 lembra a trilha contínua de algoritmos: de 2 a 3 problemas por semana até a parte 12.
-- Cada tópico abre no lugar, com resumo, tags e links de estudo com imagem de prévia.
+- A fase 1 tem 8 etapas em sequência: Python, FastAPI e SQL, Docker e nuvem, React, LLMs e RAG, agentes, evals e n8n. A fase 2 tem 6 módulos à escolha, de CI/CD a Kubernetes. Algoritmos e candidaturas correm em paralelo. Curvas ligam cada parte aos seus tópicos e ao projeto.
+- Um aviso antes da etapa 02 lembra a trilha contínua de algoritmos: de 2 a 3 problemas por semana.
+- Cada tópico abre no lugar, com resumo, tags, links com imagem de prévia e a lista "Onde estudar", com os cursos da Alura e gratuitos que cobrem o assunto.
 - Cada projeto prático traz requisitos, stack e entregável.
-- Tópicos e projetos podem ser marcados como feitos. O topo mostra o total e o progresso por nível.
-- O filtro destaca os tópicos de nível júnior, pleno ou sênior sem mudar nada de lugar.
-- O tópico aberto vai para a URL, então dá para compartilhar o link direto: [`/?topic=02-express-nestjs`](https://roadmap-dev-2027.vercel.app/?topic=02-express-nestjs).
+- Tópicos e projetos podem ser marcados como feitos. O topo mostra o total da fase 1; a fase 2 e as contínuas têm contador próprio.
+- Um selo ao lado de cada tópico diz se ele é de nível júnior ou pleno.
+- O tópico aberto vai para a URL, então dá para compartilhar o link direto: [`/?topic=02-fastapi`](https://roadmap-dev-2027.vercel.app/?topic=02-fastapi).
 
-### Estude na Alura
+### Cursos
 
 [Abrir a página](https://roadmap-dev-2027.vercel.app/alura)
 
-![Página Estude na Alura, com o progresso geral, o botão Próximo curso e as carreiras de origem](docs/screens/etapa-6-alura.png)
+![Visualização Gratuitos da página Cursos, com os cards em grade, separados por parte](docs/screens/v4-gratuitos.png)
 
-- São 106 itens da Alura em ordem de estudo, somando 1.038 horas, separados por parte e nível.
-- Cada item pode estar a fazer, em andamento ou feito.
-- O botão "Próximo curso" leva ao primeiro item ainda não concluído.
-- Há barras de progresso por carreira, complementos gratuitos e uma tabela de certificações com preço e prioridade.
+- São 101 cursos em uma lista só: 70 da Alura e 31 gratuitos, na ordem de estudo, separados por fase e por parte.
+- Cada parte é um cartão que abre e fecha. Ao entrar, só o da parte atual já vem aberto.
+- O "Próximo curso" mostra o que está em andamento ou, sem nenhum, o primeiro a fazer da fase 1, com o link do curso e o seletor de status.
+- A barra de progresso conta os 63 cursos da fase 1, que somam 393 horas na Alura. A fase 2 mostra a própria carga.
+- Cada curso pode estar a fazer, em andamento ou feito.
+- O filtro "Todos · Alura · Gratuitos" fica na URL. "Gratuitos" abre uma grade de cards com quem oferece, o tipo e os tópicos que o curso ensina: [`/alura?origem=gratuitos`](https://roadmap-dev-2027.vercel.app/alura?origem=gratuitos).
+- Uma tabela de certificações traz preço e prioridade.
 
-### Trimestres 2027
+### Etapas
 
-[Abrir a página](https://roadmap-dev-2027.vercel.app/trimestres)
+[Abrir a página](https://roadmap-dev-2027.vercel.app/etapas)
 
-- Uma linha do tempo mostra foco, cursos, entregável e marcos de cada trimestre, com o atual em destaque. É o ritmo ideal: no ritmo real, cada trimestre pode levar de 4 a 6 meses.
-- Os cursos de cada trimestre saem das partes dele, direto do catálogo da Alura.
-- O progresso de cada trimestre é calculado a partir do que foi marcado no roadmap.
+![Página Etapas, com a linha do tempo das oito etapas da fase 1](docs/screens/etapa-6-etapas.png)
+
+- Uma linha do tempo mostra as 8 etapas da fase 1, com entregável, critério para avançar e cursos. Não há datas: você avança quando o projeto da parte fica pronto.
+- A primeira etapa com item pendente fica em destaque, e um marco depois da etapa 05 avisa a hora de começar as candidaturas.
+- Os módulos da fase 2 aparecem como um cardápio, sem ordem obrigatória, e as partes 15 e 16 em uma faixa contínua.
+- Entregável e critério vêm do projeto de cada parte; os cursos, da mesma lista da página Cursos.
+- O progresso de cada etapa é calculado a partir do que foi marcado no roadmap.
 - Os atalhos das partes levam ao ponto certo do roadmap.
 
 ### No celular e no tema escuro
@@ -102,7 +109,7 @@ O progresso vive no `localStorage`, que não existe no servidor. Com `useSyncExt
 
 Os dados salvos passam pelo Zod: um campo corrompido volta ao padrão sem apagar o resto. Se o `localStorage` estiver bloqueado, o site funciona só em memória.
 
-O dado salvo tem um `schemaVersion`. Quando as partes foram renumeradas, o progresso antigo passou a ser migrado na primeira leitura: os ids dos tópicos e os números dos projetos mudam para a numeração nova, o que saiu do roadmap é descartado, e o resultado é gravado com `schemaVersion: 2` para a migração não rodar de novo.
+O dado salvo tem um `schemaVersion`. Quando as partes mudam, o progresso antigo é migrado na primeira leitura: os ids dos tópicos vão para a numeração nova, e o que saiu do roadmap é descartado. Na versão atual, os projetos começam do zero, porque são todos novos. Antes de gravar, o dado antigo é copiado para `roadmap:v1:antes-v4`; o resultado sai com `schemaVersion: 4`, para a migração não rodar de novo.
 
 ### Imagens OG no build
 
@@ -190,7 +197,8 @@ O texto do site fica em `content/`, nunca dentro dos componentes:
 | ------------------- | ----------------------------------------------- |
 | `parts.ts`          | Partes, tópicos, recursos e projetos do roadmap |
 | `alura.ts`          | Carreiras e cursos da Alura                     |
-| `quarters.ts`       | Plano por trimestre                             |
+| `gratuitos.ts`      | Cursos e guias gratuitos, fora da Alura         |
+| `stages.ts`         | Textos da aba Etapas                            |
 | `certifications.ts` | Certificações                                   |
 | `site.ts`           | Título, abas e rótulos da interface             |
 | `og-cache.json`     | Gerado pelo script; não edite à mão             |
@@ -199,8 +207,8 @@ Para acrescentar um tópico, inclua um item em `topics` na parte certa de [`cont
 
 ```ts
 {
-  id: '09-novo-topico', // número da parte + slug, único no site
-  code: '09.7', // parte + posição na lista (aqui, o sétimo)
+  id: '01-novo-topico', // número da parte + slug, único no site
+  code: '01.9', // parte + posição na lista (aqui, o nono)
   title: 'Título do tópico',
   side: 'left', // lado do cartão: 'left' ou 'right'
   level: 'jr', // 'jr', 'pleno' ou 'senior'
@@ -212,7 +220,7 @@ Para acrescentar um tópico, inclua um item em `topics` na parte certa de [`cont
 
 Regras que mais pegam:
 
-- cada parte tem de 4 a 8 tópicos, e o `code` segue a ordem da lista;
+- cada parte tem de 3 a 13 tópicos, e o `code` segue a ordem da lista;
 - um tópico tem até 3 recursos, e uma parte, de 2 a 4;
 - links precisam ser `https`;
 - o progresso salvo usa o `id` do tópico: se você mudar o `id`, quem já marcou aquele tópico perde a marcação, a menos que a mudança entre na migração de [`lib/progress.ts`](lib/progress.ts).

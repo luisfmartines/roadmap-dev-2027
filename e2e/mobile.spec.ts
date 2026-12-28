@@ -142,7 +142,7 @@ test.describe('celular (375x812)', () => {
     expect(guide).toEqual({ width: '2px', matches: true });
   });
 
-  for (const path of ['/', '/alura', '/trimestres']) {
+  for (const path of ['/', '/alura', '/etapas']) {
     test(`sem rolagem horizontal da página em ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
@@ -158,7 +158,7 @@ test.describe('celular (375x812)', () => {
 
   // Em 320px o nome do curso não cabe em nenhuma fonte, então o teste não
   // depende da que o sistema usa.
-  test('o "Próximo curso" corta o nome longo sem alargar a página', async ({
+  test('o "Próximo curso" quebra o nome longo sem alargar a página', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 700 });
@@ -171,7 +171,7 @@ test.describe('celular (375x812)', () => {
   });
 
   test('as abas rolam na horizontal se não couberem', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 700 });
+    await page.setViewportSize({ width: 240, height: 700 });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     const list = page.locator('nav > div');

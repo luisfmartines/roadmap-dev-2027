@@ -1,4 +1,4 @@
-/* Mesmo desenho do LevelFilter. A cor da pílula segue o estado. */
+/* Mesmo desenho do FilterChips. A cor da pílula segue o estado. */
 .group {
   --status: var(--ink);
 

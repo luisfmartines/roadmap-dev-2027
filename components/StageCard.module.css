@@ -1,4 +1,4 @@
-/* --tone e --tone-soft vêm da linha da linha do tempo (o tom do trimestre). */
+/* --tone e --tone-soft vêm da linha da linha do tempo (o tom da etapa). */
 .card {
   position: relative;
   z-index: 1;
@@ -78,7 +78,7 @@
   background: var(--bg);
 }
 
-.months {
+.title {
   font-family: var(--font-display), sans-serif;
   font-size: 13px;
   font-weight: 600;
@@ -87,7 +87,7 @@
   text-transform: uppercase;
 }
 
-/* Selo "Agora": pulsa em currentColor, o tom do trimestre. */
+/* Selo "Agora": pulsa em currentColor, o tom da etapa. */
 .now {
   flex: none;
   padding: 1px 6px;
@@ -124,7 +124,7 @@
   padding: 10px 14px 14px;
 }
 
-.focus {
+.advance {
   font-size: 14px;
   line-height: 1.5;
 }
@@ -138,7 +138,7 @@
   text-transform: uppercase;
 }
 
-.focus .term {
+.advance .term {
   margin-right: 4px;
 }
 
@@ -186,57 +186,6 @@
   margin-bottom: 6px;
 }
 
-.parts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-/* Chip no desenho do nó da parte, no tom dela. */
-.part {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px 4px 4px;
-  border: 1px solid color-mix(in srgb, var(--part-tone) 40%, transparent);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--part-tone);
-  text-decoration: none;
-  transition:
-    transform var(--dur-fast) var(--ease-spring),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .part:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px -6px
-      color-mix(in srgb, var(--part-tone) 45%, transparent);
-  }
-}
-
-.part:active {
-  transform: scale(0.98);
-}
-
-.partNumber {
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--part-tone-soft);
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.partTitle {
-  font-family: var(--font-display), sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-}
-
 .courses {
   display: flex;
   flex-direction: column;
@@ -250,29 +199,4 @@
 .empty {
   color: var(--muted);
   font-size: 13px;
-}
-
-.text {
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.milestones {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.milestones > li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.flag {
-  flex: none;
-  margin-top: 2px;
-  color: var(--tone);
 }

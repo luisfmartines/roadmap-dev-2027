@@ -26,6 +26,9 @@ function ogImageHosts(): string[] {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  redirects() {
+    return [{ source: '/trimestres', destination: '/etapas', permanent: true }];
+  },
   images: {
     remotePatterns: ogImageHosts().map((hostname) => ({
       protocol: 'https' as const,

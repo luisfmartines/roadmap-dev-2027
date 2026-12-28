@@ -115,7 +115,7 @@ export function MoonIcon(props: IconProps) {
   );
 }
 
-/** Bandeira: marco do trimestre. */
+/** Bandeira: marco da etapa. */
 export function FlagIcon(props: IconProps) {
   return (
     <Icon {...props}>

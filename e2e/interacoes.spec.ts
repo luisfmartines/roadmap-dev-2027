@@ -27,7 +27,7 @@ test('abre e fecha tópicos sincronizando ?topic= e o Esc', async ({ page }) => 
 });
 
 test('abre o tópico de ?topic= e rola até ele', async ({ page }) => {
-  const id = '05-docker-compose';
+  const id = '03-docker-compose';
   await page.goto(`/?topic=${id}`);
   const card = page.locator(`#topico-${id}`);
   await expect(card.getByRole('button').first()).toHaveAttribute(

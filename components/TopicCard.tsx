@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties, Ref } from 'react';
-import type { LevelLabels, Part, Topic } from '@/lib/schema';
+import type { CourseItem, Labels, Part, Topic } from '@/lib/schema';
 import { topicDomId } from '@/lib/useUrlTopic';
 import { Collapse } from './Collapse';
 import { DoneCheckbox } from './DoneCheckbox';
@@ -25,14 +25,13 @@ type Props = {
   tone: Part['tone'];
   open: boolean;
   onToggle: () => void;
-  levelLabels: LevelLabels;
-  newTabLabel: string;
+  labels: Labels;
+  /** Cursos de "Onde estudar". */
+  study?: CourseItem[];
   done: boolean;
   onDoneChange: (done: boolean) => void;
   /** aria-label do checkbox, já com o título. */
   doneLabel: string;
-  /** Fora do nível filtrado: esmaecido, mas no mesmo lugar e clicável. */
-  dimmed?: boolean;
   panel?: TopicPanel;
   ref?: Ref<HTMLElement>;
   /** O conector mira o centro do cabeçalho, que não muda ao expandir. */
@@ -44,17 +43,16 @@ export function TopicCard({
   tone,
   open,
   onToggle,
-  levelLabels,
-  newTabLabel,
+  labels,
+  study,
   done,
   onDoneChange,
   doneLabel,
-  dimmed = false,
   panel,
   ref,
   headerRef,
 }: Props) {
-  const { sigla, ariaLabel } = levelLabels[topic.level];
+  const { sigla, ariaLabel } = labels.niveis[topic.level];
   const domId = topicDomId(topic.id);
   const contentId = `${domId}-conteudo`;
   const asSheet = panel?.sheet ?? false;
@@ -66,7 +64,6 @@ export function TopicCard({
       ref={ref}
       data-open={(open && !asSheet) || undefined}
       data-done={done || undefined}
-      data-dimmed={dimmed || undefined}
       style={{ '--tone-soft': `var(--${tone}-100)` } as CSSProperties}
     >
       <header className={styles.header} ref={headerRef}>
@@ -100,7 +97,7 @@ export function TopicCard({
       </header>
       {asSheet ? null : (
         <Collapse open={open} id={contentId}>
-          <TopicDetails topic={topic} newTabLabel={newTabLabel}>
+          <TopicDetails topic={topic} study={study} labels={labels}>
             {panel ? (
               <button
                 type="button"

@@ -10,7 +10,7 @@ describe('CertificationTable', () => {
         <h2 id="certs">Certificações</h2>
         <CertificationTable
           certifications={certifications}
-          labels={site.alura.certificacoes}
+          labels={site.cursos.certificacoes}
           labelledBy="certs"
         />
       </>,

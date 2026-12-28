@@ -21,8 +21,3 @@
 .icon {
   flex: none;
 }
-
-.subtitle {
-  color: var(--muted);
-  font-size: 15px;
-}

@@ -29,11 +29,3 @@
   transform-origin: left;
   transition: transform var(--dur-slow) var(--ease-out);
 }
-
-.levels {
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}

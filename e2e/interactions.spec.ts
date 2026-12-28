@@ -95,13 +95,13 @@ test('abre e fecha tópico com mouse e teclado', async ({ page }) => {
   await video?.saveAs(VIDEO_PATH);
 });
 
-test('/?topic=02-express-nestjs abre o tópico certo', async ({ page }) => {
-  await page.goto('/?topic=02-express-nestjs');
-  const card = page.locator('#topico-02-express-nestjs');
+test('/?topic=02-fastapi abre o tópico certo', async ({ page }) => {
+  await page.goto('/?topic=02-fastapi');
+  const card = page.locator('#topico-02-fastapi');
   const trigger = card.locator('h3 button');
 
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-  await expect(trigger).toHaveText(/NestJS/);
+  await expect(trigger).toHaveText(/FastAPI/);
   await expect(card).toBeInViewport();
 
   // Só ele aberto em toda a página.
@@ -135,8 +135,8 @@ test('todo gatilho é <button> com aria-expanded e aria-controls válidos', asyn
         }),
       };
     });
-  // 14 nós + 14 projetos + os tópicos.
-  expect(count).toBeGreaterThan(28);
+  // 16 nós + 16 projetos + os tópicos.
+  expect(count).toBeGreaterThan(32);
   expect(problems).toEqual([]);
 });
 
@@ -146,8 +146,8 @@ test('abas: aria-current na ativa e pílula desliza até ela', async ({
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Seções do roadmap' });
   const roadmap = nav.getByRole('link', { name: 'Roadmap' });
-  const alura = nav.getByRole('link', { name: 'Estude na Alura' });
-  const trimestres = nav.getByRole('link', { name: 'Trimestres 2027' });
+  const alura = nav.getByRole('link', { name: 'Cursos' });
+  const etapas = nav.getByRole('link', { name: 'Etapas' });
 
   await expect(roadmap).toHaveAttribute('aria-current', 'page');
   await expect(alura).not.toHaveAttribute('aria-current');
@@ -172,22 +172,25 @@ test('abas: aria-current na ativa e pílula desliza até ela', async ({
   await expect(
     page.getByRole('heading', { level: 1, name: 'Roadmap Dev 2027' }),
   ).toBeVisible();
-  await expect(page).toHaveTitle('Estude na Alura · Roadmap Dev 2027');
+  await expect(page).toHaveTitle('Cursos · Roadmap Dev 2027');
   await expect(
-    page.getByRole('heading', { level: 2, name: 'Carreiras de origem' }),
+    page.getByRole('heading', {
+      level: 2,
+      name: 'Fase 1 · Entrar como júnior',
+    }),
   ).toBeVisible();
   await expect.poll(() => pillMatches(alura)).toBe(true);
 
   // Teclado: Enter no link também navega.
-  await trimestres.focus();
+  await etapas.focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/trimestres$/);
-  await expect(trimestres).toHaveAttribute('aria-current', 'page');
-  await expect.poll(() => pillMatches(trimestres)).toBe(true);
+  await expect(page).toHaveURL(/\/etapas$/);
+  await expect(etapas).toHaveAttribute('aria-current', 'page');
+  await expect.poll(() => pillMatches(etapas)).toBe(true);
 
   // Após o resize, a pílula acompanha a aba.
   await page.setViewportSize({ width: 600, height: 900 });
-  await expect.poll(() => pillMatches(trimestres)).toBe(true);
+  await expect.poll(() => pillMatches(etapas)).toBe(true);
 });
 
 test('entrada: seções fora da tela esperam invisíveis e sobem ao aparecer', async ({
@@ -223,25 +226,20 @@ test.describe('com movimento reduzido', () => {
           getComputedStyle(el).animationName,
         ]),
       );
-    // 14 partes + o aviso da trilha contínua de algoritmos.
-    expect(states.length).toBe(15);
+    // 16 partes + o aviso da trilha contínua de algoritmos.
+    expect(states.length).toBe(17);
     for (const state of states) expect(state).toEqual(['1', 'none']);
   });
 
   // Com o movimento reduzido nada fica no meio de uma animação: o axe vê o
   // estado final de cada elemento.
-  for (const path of [
-    '/',
-    '/?topic=02-express-nestjs',
-    '/alura',
-    '/trimestres',
-  ]) {
+  for (const path of ['/', '/?topic=02-fastapi', '/alura', '/etapas']) {
     test(`nenhuma violação do axe em ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       if (path.includes('topic')) {
         await expect(
-          page.locator('#topico-02-express-nestjs h3 button'),
+          page.locator('#topico-02-fastapi h3 button'),
         ).toHaveAttribute('aria-expanded', 'true');
       }
       const { violations } = await new AxeBuilder({ page })
@@ -267,8 +265,8 @@ test.describe('sem JavaScript', () => {
       .evaluateAll((sections) =>
         sections.map((el) => getComputedStyle(el).opacity),
       );
-    // 14 partes + o aviso da trilha contínua de algoritmos.
-    expect(opacities).toEqual(Array(15).fill('1'));
+    // 16 partes + o aviso da trilha contínua de algoritmos.
+    expect(opacities).toEqual(Array(17).fill('1'));
     // A aba ativa pinta o próprio fundo, já que não há pílula.
     await expect(page.getByRole('link', { name: 'Roadmap' })).toHaveAttribute(
       'aria-current',

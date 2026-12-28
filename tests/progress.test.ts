@@ -1,13 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { aluraCourses, parts } from '@/lib/content';
+import { courses, freeCourses, parts } from '@/lib/content';
 import {
+  BACKUP_KEY,
   createProgressStore,
   emptyProgress,
   fillTemplate,
-  levelCounts,
   loadProgress,
   migrateProgressV1,
+  migrateProgressV2,
+  migrateProgressV3,
   parseProgress,
   partCount,
   pruneCourses,
@@ -15,6 +17,8 @@ import {
   STORAGE_KEY,
   topicCount,
   useProgress,
+  V2_TO_V4_TOPICS,
+  V3_TO_V4_TOPICS,
   type Progress,
 } from '@/lib/progress';
 import { V1_TOPIC_IDS } from './fixtures/v1TopicIds';
@@ -117,28 +121,29 @@ describe('progresso', () => {
   it('um campo inválido não apaga os outros', () => {
     const progress = parseProgress(
       JSON.stringify({
+        schemaVersion: 4,
         topics: { [topic.id]: true },
         courses: { x: 'talvez' },
-        filter: 'estagiario',
+        theme: 'neon',
       }),
     );
     expect(progress.topics).toEqual({ [topic.id]: true });
     expect(progress.courses).toEqual({});
-    expect(progress.filter).toBe('todos');
+    expect(progress.theme).toBeUndefined();
   });
 
-  it('zera o progresso e mantém o filtro', () => {
+  it('zera o progresso e mantém o tema', () => {
     const store = createProgressStore(() => memoryStorage());
     store.setTopic(topic.id, true);
     store.setProject(part.number, true);
     store.setCourse('nestjs', 'done');
-    store.setFilter('pleno');
+    store.setTheme('dark');
 
     store.reset();
 
     expect(store.getSnapshot()).toEqual({
       ...emptyProgress(),
-      filter: 'pleno',
+      theme: 'dark',
     });
   });
 
@@ -176,7 +181,7 @@ describe('progresso', () => {
   });
 });
 
-describe('migração do progresso salvo (v1 → v2)', () => {
+describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
   /** Progresso gravado pela versão com a numeração antiga das partes. */
   const v1 = {
     topics: {
@@ -195,7 +200,6 @@ describe('migração do progresso salvo (v1 → v2)', () => {
     },
     projects: { '00': true, '07': true, '08': true, '10': true, '11': true },
     courses: { 'nodejs-event-loop': 'doing' },
-    filter: 'pleno',
     theme: 'dark',
   };
 
@@ -211,13 +215,78 @@ describe('migração do progresso salvo (v1 → v2)', () => {
     },
     projects: { '00': true, '09': true, '11': true, '07': true },
     courses: { 'nodejs-event-loop': 'doing' },
-    filter: 'pleno',
     theme: 'dark',
   };
 
-  it('troca os prefixos de uma vez, sem encadear, e descarta o que saiu', () => {
-    expect(parseProgress(JSON.stringify(v1))).toEqual(v2);
+  const v3 = {
+    topics: {
+      '00-git-pull-requests': true,
+      '07-componentes-hooks-estado': true,
+      '03-fastapi': true,
+      '05-embeddings': true,
+      '08-mcp': true,
+      '00-http-json': true, // sai
+    },
+    projects: { '00': true, '05': true },
+    courses: { 'nodejs-event-loop': 'doing' },
+    theme: 'dark',
+  };
+
+  const v4 = {
+    topics: {
+      '01-git-pull-requests': true,
+      '04-componentes-hooks-estado': true,
+      '02-fastapi': true,
+      '05-embeddings': true,
+      '06-mcp': true,
+    },
+    // O número das partes mudou de assunto: nenhum projeto continua.
+    projects: {},
+    courses: { 'nodejs-event-loop': 'doing' },
+    theme: 'dark',
+  };
+
+  it('v1 → v2: troca os prefixos de uma vez, sem encadear, e descarta o que saiu', () => {
+    expect(migrateProgressV1(v1 as unknown as Progress)).toEqual(v2);
   });
+
+  it('v2 → v4: troca os ids pelo mapa e descarta projetos e o que saiu', () => {
+    expect(migrateProgressV2(v2 as unknown as Progress)).toEqual(v4);
+  });
+
+  it('v3 → v4: troca os ids pelo mapa e descarta projetos e o que saiu', () => {
+    expect(migrateProgressV3(v3 as unknown as Progress)).toEqual(v4);
+  });
+
+  it('lê dado da v1, da v2 e da v3 já como v4', () => {
+    // Dados antigos trazem o filtro de nível, que saiu do site.
+    const filter = 'pleno';
+    expect(parseProgress(JSON.stringify({ ...v1, filter }))).toEqual(v4);
+    for (const saved of [
+      { schemaVersion: 2, ...v2, filter },
+      { schemaVersion: 3, ...v3, filter },
+    ]) {
+      expect(loadProgress(JSON.stringify(saved))).toEqual({
+        progress: v4,
+        migrated: true,
+        upgraded: true,
+      });
+    }
+  });
+
+  it.each([
+    ['v2', V2_TO_V4_TOPICS, 58],
+    ['v3', V3_TO_V4_TOPICS, 73],
+  ])(
+    '%s → v4: todo id do mapa vira um tópico que existe, sem fusões',
+    (_, map, size) => {
+      const current = new Set(parts.flatMap((p) => p.topics.map((t) => t.id)));
+      const targets = Object.values(map);
+      expect(targets).toHaveLength(size);
+      expect(new Set(targets).size).toBe(size);
+      expect(targets.filter((id) => !current.has(id))).toEqual([]);
+    },
+  );
 
   it('no tópico que juntou dois, vale o mais avançado dos antigos', () => {
     const merged = '01-componentes-hooks-estado';
@@ -236,36 +305,37 @@ describe('migração do progresso salvo (v1 → v2)', () => {
   it('leva todo tópico da v1 a um tópico que existe, menos os removidos', () => {
     const current = new Set(parts.flatMap((p) => p.topics.map((t) => t.id)));
     const topics = Object.fromEntries(V1_TOPIC_IDS.map((id) => [id, true]));
-    const migrated = Object.keys(
-      migrateProgressV1({ ...emptyProgress(), topics }).topics,
-    );
-
-    expect(migrated.filter((id) => !current.has(id))).toEqual([]);
+    const v2Progress = migrateProgressV1({ ...emptyProgress(), topics });
     // 106 antigos − 6 de Next.js − Bedrock − 1 da fusão na parte 01.
-    expect(migrated).toHaveLength(98);
+    expect(Object.keys(v2Progress.topics)).toHaveLength(98);
+
+    const migrated = Object.keys(migrateProgressV2(v2Progress).topics);
+    expect(migrated.length).toBeGreaterThan(0);
+    expect(migrated.filter((id) => !current.has(id))).toEqual([]);
   });
 
-  it('grava com schemaVersion 2 e não migra de novo', () => {
+  it('grava com schemaVersion 4 e não migra de novo', () => {
     const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify(v1) });
 
-    expect(createProgressStore(() => storage).getSnapshot()).toEqual(v2);
+    expect(createProgressStore(() => storage).getSnapshot()).toEqual(v4);
     const saved = JSON.parse(storage.getItem(STORAGE_KEY)!);
-    expect(saved).toEqual({ schemaVersion: 2, ...v2 });
+    expect(saved).toEqual({ schemaVersion: 4, ...v4 });
 
-    // Relido, o 09-fastapi da v2 continua 09-, e não vira 10-.
+    // Relido, o 04-componentes-hooks-estado da v4 não é descartado.
     expect(loadProgress(storage.getItem(STORAGE_KEY))).toEqual({
-      progress: v2,
+      progress: v4,
       migrated: false,
+      upgraded: false,
     });
-    expect(createProgressStore(() => storage).getSnapshot()).toEqual(v2);
+    expect(createProgressStore(() => storage).getSnapshot()).toEqual(v4);
   });
 
-  it('toda gravação já sai com schemaVersion 2', () => {
+  it('toda gravação já sai com schemaVersion 4', () => {
     const storage = memoryStorage();
-    createProgressStore(() => storage).setTopic('08-java-moderno', true);
+    createProgressStore(() => storage).setTopic('06-mcp', true);
     expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toMatchObject({
-      schemaVersion: 2,
-      topics: { '08-java-moderno': true },
+      schemaVersion: 4,
+      topics: { '06-mcp': true },
     });
   });
 
@@ -274,7 +344,187 @@ describe('migração do progresso salvo (v1 → v2)', () => {
     storage.setItem = () => {
       throw new DOMException('cheio', 'QuotaExceededError');
     };
-    expect(createProgressStore(() => storage).getSnapshot()).toEqual(v2);
+    expect(createProgressStore(() => storage).getSnapshot()).toEqual(v4);
+  });
+
+  describe('com um progresso da v2 já salvo', () => {
+    const old = JSON.stringify({
+      schemaVersion: 2,
+      topics: {
+        '09-fastapi': true, // muda
+        '02-design-apis-rest': true, // fica
+        '07-kafka': true, // sai
+      },
+      projects: { '00': true, '09': true },
+      courses: { 'nodejs-event-loop': 'done' },
+      filter: 'jr',
+    });
+
+    it('troca um id, mantém outro, tira o que saiu e zera os projetos', () => {
+      const storage = memoryStorage({ [STORAGE_KEY]: old });
+      createProgressStore(() => storage).getSnapshot();
+      expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toEqual({
+        schemaVersion: 4,
+        topics: { '02-fastapi': true, '02-design-apis-rest': true },
+        projects: {},
+        courses: { 'nodejs-event-loop': 'done' },
+      });
+    });
+
+    it('antes de gravar, copia o dado antigo, igual, em "roadmap:v1:antes-v4"', () => {
+      const storage = memoryStorage({ [STORAGE_KEY]: old });
+      const writes: string[] = [];
+      const setItem = storage.setItem;
+      storage.setItem = (key, value) => {
+        writes.push(key);
+        setItem(key, value);
+      };
+      createProgressStore(() => storage).getSnapshot();
+      expect(writes).toEqual(['roadmap:v1:antes-v4', 'roadmap:v1']);
+      expect(storage.getItem(BACKUP_KEY)).toBe(old);
+    });
+
+    it('não troca uma cópia que já existe', () => {
+      const storage = memoryStorage({
+        [STORAGE_KEY]: old,
+        [BACKUP_KEY]: 'primeira cópia',
+      });
+      createProgressStore(() => storage).getSnapshot();
+      expect(storage.getItem(BACKUP_KEY)).toBe('primeira cópia');
+    });
+
+    it('se a cópia falhar, não grava por cima do dado antigo', () => {
+      const storage = memoryStorage({ [STORAGE_KEY]: old });
+      const setItem = storage.setItem;
+      storage.setItem = (key, value) => {
+        if (key === BACKUP_KEY) {
+          throw new DOMException('cheio', 'QuotaExceededError');
+        }
+        setItem(key, value);
+      };
+      const snapshot = createProgressStore(() => storage).getSnapshot();
+      expect(snapshot.topics).toEqual({
+        '02-fastapi': true,
+        '02-design-apis-rest': true,
+      });
+      expect(storage.getItem(STORAGE_KEY)).toBe(old);
+    });
+  });
+
+  // Um id que muda, um que fica e um que sai, em cada versão.
+  it.each([
+    {
+      versao: 'v1, sem schemaVersion',
+      raw: {
+        topics: {
+          '08-fastapi': true, // 09-fastapi na v2: muda
+          '02-design-apis-rest': true, // fica
+          '11-kafka': true, // sai
+        },
+      },
+      topics: { '02-fastapi': true, '02-design-apis-rest': true },
+    },
+    {
+      versao: 'v2',
+      raw: {
+        schemaVersion: 2,
+        topics: {
+          '06-iam': true, // muda
+          '02-autenticacao-autorizacao': true, // fica
+          '07-kafka': true, // sai
+        },
+      },
+      topics: { '03-iam': true, '02-autenticacao-autorizacao': true },
+    },
+    {
+      versao: 'v3',
+      raw: {
+        schemaVersion: 3,
+        topics: {
+          '03-fastapi': true, // muda
+          '05-embeddings': true, // fica
+          '00-http-json': true, // sai
+        },
+      },
+      topics: { '02-fastapi': true, '05-embeddings': true },
+    },
+  ])(
+    '$versao: grava o resultado e a cópia, zera projetos e não mexe em courses',
+    ({ raw, topics }) => {
+      const courses = { 'nodejs-event-loop': 'doing' };
+      const old = JSON.stringify({
+        ...raw,
+        projects: { '02': true },
+        courses,
+        filter: 'jr',
+      });
+      const storage = memoryStorage({ [STORAGE_KEY]: old });
+      createProgressStore(() => storage).getSnapshot();
+      expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toEqual({
+        schemaVersion: 4,
+        topics,
+        projects: {},
+        courses,
+      });
+      expect(storage.getItem(BACKUP_KEY)).toBe(old);
+    },
+  );
+
+  it('não altera um progresso que já está na v4', () => {
+    // Ids que os mapas A e B trocariam ou tirariam, se rodassem.
+    const raw = JSON.stringify({
+      schemaVersion: 4,
+      topics: { '03-iam': true, '09-lgpd': true, '05-chat-streaming': true },
+      projects: { '01': true, '09': true },
+      courses: { 'nodejs-event-loop': 'done' },
+    });
+    const storage = memoryStorage({ [STORAGE_KEY]: raw });
+    const snapshot = createProgressStore(() => storage).getSnapshot();
+    expect(snapshot).toMatchObject({
+      topics: { '03-iam': true, '09-lgpd': true, '05-chat-streaming': true },
+      projects: { '01': true, '09': true },
+    });
+    expect(storage.getItem(STORAGE_KEY)).toBe(raw);
+    expect(storage.getItem(BACKUP_KEY)).toBeNull();
+  });
+
+  it('tira o filtro de nível salvo e mantém todo o resto', () => {
+    const saved = {
+      schemaVersion: 4,
+      topics: { '03-iam': true },
+      projects: { '01': true },
+      courses: { 'nodejs-event-loop': 'doing' },
+      theme: 'dark',
+    };
+    const storage = memoryStorage({
+      [STORAGE_KEY]: JSON.stringify({ ...saved, filter: 'pleno' }),
+    });
+    createProgressStore(() => storage).getSnapshot();
+    expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toEqual(saved);
+  });
+
+  it('não faz cópia de dado que já é da v4', () => {
+    const storage = memoryStorage({
+      [STORAGE_KEY]: JSON.stringify({
+        schemaVersion: 4,
+        ...emptyProgress(),
+        courses: { 'curso-que-saiu': 'done' },
+      }),
+    });
+    createProgressStore(() => storage, new Set()).getSnapshot();
+    expect(storage.getItem(BACKUP_KEY)).toBeNull();
+  });
+
+  it('não migra dado de uma versão mais nova que a atual', () => {
+    const raw = JSON.stringify({
+      schemaVersion: 5,
+      ...emptyProgress(),
+      topics: { '06-mcp': true },
+    });
+    expect(loadProgress(raw)).toMatchObject({
+      progress: { topics: { '06-mcp': true } },
+      migrated: false,
+    });
   });
 
   it('não grava nada quando não há o que migrar', () => {
@@ -284,11 +534,11 @@ describe('migração do progresso salvo (v1 → v2)', () => {
   });
 });
 
-describe('cursos que saíram de content/alura.ts', () => {
-  const ids = new Set(aluraCourses.map((course) => course.id));
-  const [first, second] = aluraCourses;
+describe('cursos que saíram de content/cursos.ts', () => {
+  const ids = new Set(courses.map((course) => course.id));
+  const [first, second] = courses;
   const saved: { schemaVersion: number } & Progress = {
-    schemaVersion: 2,
+    schemaVersion: 4,
     ...emptyProgress(),
     topics: { [topic.id]: true },
     courses: {
@@ -305,6 +555,21 @@ describe('cursos que saíram de content/alura.ts', () => {
       [first!.id]: 'done',
       [second!.id]: 'doing',
     });
+  });
+
+  it('mantém também o status dos gratuitos, na lista usada pelo site', () => {
+    const free = freeCourses[0]!;
+    const storage = memoryStorage({
+      [STORAGE_KEY]: JSON.stringify({
+        ...saved,
+        courses: {
+          [free.id]: 'doing',
+          'ingles-para-devs': 'done',
+        },
+      }),
+    });
+    const snapshot = createProgressStore(() => storage, ids).getSnapshot();
+    expect(snapshot.courses).toEqual({ [free.id]: 'doing' });
   });
 
   it('devolve o mesmo objeto quando não há o que descartar', () => {
@@ -361,21 +626,13 @@ describe('contagens', () => {
     });
   });
 
-  it('totais do topo e por nível', () => {
+  it('totais do topo', () => {
     const all = parts.flatMap((p) => p.topics);
     expect(topicCount(parts, progress)).toEqual({
       done: part.topics.length,
       total: all.length,
     });
-    expect(projectCount(parts, progress)).toEqual({ done: 1, total: 14 });
-
-    const levels = levelCounts(parts, progress);
-    expect(levels.jr.total + levels.pleno.total + levels.senior.total).toBe(
-      all.length,
-    );
-    expect(levels.jr.done + levels.pleno.done + levels.senior.done).toBe(
-      part.topics.length,
-    );
+    expect(projectCount(parts, progress)).toEqual({ done: 1, total: 16 });
   });
 
   it('fillTemplate troca os marcadores', () => {

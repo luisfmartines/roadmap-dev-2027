@@ -2,25 +2,26 @@
 
 import {
   fillTemplate,
-  levelCounts,
+  partsOfPhase,
   projectCount,
   topicCount,
   useProgress,
 } from '@/lib/progress';
-import type { Labels, Level, Part } from '@/lib/schema';
-import { LevelFilter } from './LevelFilter';
+import type { Labels, Part } from '@/lib/schema';
 import styles from './ProgressSummary.module.css';
 
-type Props = { parts: Part[]; labels: Labels['progresso'] };
+type Props = {
+  /** Todas as partes; as da fase 1 são separadas aqui. */
+  parts: Part[];
+  labels: Labels['progresso'];
+};
 
-const LEVELS: Level[] = ['jr', 'pleno', 'senior'];
-
-/** Contador do topo: total, barra fina, progresso por nível e o filtro. */
+/** Contador do topo: total e barra fina, só da fase 1. */
 export function ProgressSummary({ parts, labels }: Props) {
   const { progress } = useProgress();
-  const topics = topicCount(parts, progress);
-  const projects = projectCount(parts, progress);
-  const byLevel = levelCounts(parts, progress);
+  const phase1 = partsOfPhase(parts, 1);
+  const topics = topicCount(phase1, progress);
+  const projects = projectCount(phase1, progress);
   const done = topics.done + projects.done;
   const total = topics.total + projects.total;
 
@@ -50,16 +51,6 @@ export function ProgressSummary({ parts, labels }: Props) {
           style={{ transform: `scaleX(${done / total})` }}
         />
       </div>
-      <p className={styles.levels}>
-        {LEVELS.map((level) =>
-          fillTemplate(labels.porNivel, {
-            nivel: labels.filtro[level],
-            feitos: byLevel[level].done,
-            total: byLevel[level].total,
-          }),
-        ).join(' · ')}
-      </p>
-      <LevelFilter value={progress.filter} labels={labels.filtro} />
     </div>
   );
 }

@@ -9,7 +9,7 @@ describe('conteúdo publicado', () => {
 
   it('tem todos os tópicos pedidos em cada parte', () => {
     expect(parts.map((part) => part.topics.length)).toEqual([
-      8, 8, 8, 8, 8, 8, 8, 8, 8, 6, 8, 8, 8, 8,
+      8, 8, 8, 5, 13, 8, 8, 4, 6, 6, 6, 6, 5, 4, 4, 3,
     ]);
   });
 });

@@ -8,8 +8,8 @@ import {
   useProgress,
   type Progress,
 } from '@/lib/progress';
-import { aluraPartId, type PartAluraSummary } from '@/lib/alura';
-import type { Labels, Part, Topic } from '@/lib/schema';
+import { coursePartId, type PartCourseSummary } from '@/lib/courses';
+import type { CourseItem, Labels, Part, Topic } from '@/lib/schema';
 import { ConnectorsContext, useConnectors } from '@/lib/useConnectors';
 import { useRevealOnce } from '@/lib/useRevealOnce';
 import { PartNode } from './PartNode';
@@ -25,8 +25,10 @@ type Props = {
   onToggleTopic?: (topicId: string) => void;
   /** Painel que mostra o tópico; sem ele, os cartões só expandem. */
   panel?: TopicPanel;
-  /** Cursos da Alura desta parte; sem eles, o nó não mostra o link. */
-  alura?: PartAluraSummary;
+  /** Cursos desta parte; sem eles, o nó não mostra o link. */
+  courses?: PartCourseSummary;
+  /** id do tópico → cursos de "Onde estudar". */
+  studyByTopic?: Record<string, CourseItem[]>;
 };
 
 type TopicRef = ReturnType<typeof useConnectors>['topicRef'];
@@ -44,6 +46,7 @@ function TopicColumn({
   openTopicId,
   onToggleTopic,
   panel,
+  studyByTopic,
   topicRef,
   progress,
 }: Omit<Props, 'part'> & {
@@ -70,16 +73,13 @@ function TopicColumn({
             tone={part.tone}
             open={topic.id === openTopicId}
             onToggle={() => onToggleTopic?.(topic.id)}
-            levelLabels={labels.niveis}
-            newTabLabel={labels.novaAba}
+            labels={labels}
+            study={studyByTopic?.[topic.id]}
             done={progress.topics[topic.id] === true}
             onDoneChange={(done) => progressStore.setTopic(topic.id, done)}
             doneLabel={fillTemplate(labels.progresso.marcarFeito, {
               titulo: topic.title,
             })}
-            dimmed={
-              progress.filter !== 'todos' && progress.filter !== topic.level
-            }
             panel={panel}
             ref={topicRef(topic.id, side, 'card')}
             headerRef={topicRef(topic.id, side, 'header')}
@@ -96,7 +96,8 @@ export function PartSection({
   openTopicId,
   onToggleTopic,
   panel,
-  alura,
+  courses,
+  studyByTopic,
 }: Props) {
   const { paths, containerRef, nodeRef, projectRef, topicRef, animateFor } =
     useConnectors<HTMLElement, HTMLButtonElement, HTMLDivElement>();
@@ -108,6 +109,7 @@ export function PartSection({
     openTopicId,
     onToggleTopic,
     panel,
+    studyByTopic,
     topicRef,
     progress,
   };
@@ -161,22 +163,30 @@ export function PartSection({
               // a rota anterior no DOM (escondida) ao navegar entre abas.
               id={`no-parte-${part.number}`}
               number={part.number}
+              label={part.label}
               title={part.title}
               tone={part.tone}
               summary={part.summary}
               count={partCount(part, progress)}
               ready={ready}
-              completeLabel={labels.progresso.parteConcluida}
-              alura={
-                alura
+              completeLabel={labels.partes[part.label].concluida}
+              courses={
+                courses
                   ? {
-                      summary: fillTemplate(labels.alura.resumo, {
-                        cursos: alura.courses,
-                        horas: alura.hours,
-                      }),
-                      href: `/alura#${aluraPartId(part.number)}`,
-                      linkLabel: labels.alura.ver,
-                      linkDetail: fillTemplate(labels.alura.verParte, {
+                      summary: fillTemplate(
+                        courses.courses === 1
+                          ? labels.cursos.resumoUm
+                          : labels.cursos.resumo,
+                        {
+                          cursos: courses.courses,
+                          carga: fillTemplate(labels.carga, {
+                            horas: courses.hours,
+                          }),
+                        },
+                      ),
+                      href: `/alura#${coursePartId(part.number)}`,
+                      linkLabel: labels.cursos.ver,
+                      linkDetail: fillTemplate(labels.partes[part.label].de, {
                         parte: part.number,
                       }),
                     }

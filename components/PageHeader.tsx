@@ -15,7 +15,6 @@ export function PageHeader({ site }: Props) {
         <RouteIcon className={styles.icon} size={30} />
         {site.titulo}
       </h1>
-      <p className={styles.subtitle}>{site.subtitulo}</p>
     </header>
   );
 }
