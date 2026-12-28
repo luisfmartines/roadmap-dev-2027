@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const pages = [
   { path: '/', title: 'Roadmap Dev 2027' },
-  { path: '/alura', title: 'Estude na Alura · Roadmap Dev 2027' },
+  { path: '/alura', title: 'Cursos · Roadmap Dev 2027' },
   { path: '/etapas', title: 'Etapas · Roadmap Dev 2027' },
 ];
 

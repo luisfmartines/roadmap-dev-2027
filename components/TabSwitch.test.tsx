@@ -11,7 +11,7 @@ const tabs = site.abas;
 describe('activeTab', () => {
   it('casa "/" só com a raiz e as outras rotas também com sub-rotas', () => {
     expect(activeTab(tabs, '/')?.id).toBe('roadmap');
-    expect(activeTab(tabs, '/alura')?.id).toBe('alura');
+    expect(activeTab(tabs, '/alura')?.id).toBe('cursos');
     expect(activeTab(tabs, '/etapas/1')?.id).toBe('etapas');
     expect(activeTab(tabs, '/aluraxyz')).toBeUndefined();
     expect(activeTab(tabs, '/outra')).toBeUndefined();
@@ -37,9 +37,10 @@ describe('TabSwitch', () => {
       '/alura',
       '/etapas',
     ]);
-    expect(
-      screen.getByRole('link', { name: 'Estude na Alura' }),
-    ).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Cursos' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     expect(
       links.filter((link) => link.hasAttribute('aria-current')),
     ).toHaveLength(1);

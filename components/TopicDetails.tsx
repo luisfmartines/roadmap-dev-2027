@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react';
-import type { StudyItem } from '@/lib/alura';
-import type { Labels, Topic } from '@/lib/schema';
+import type { CourseItem, Labels, Topic } from '@/lib/schema';
 import { ResourceCard } from './ResourceCard';
 import { StudyList } from './StudyList';
 import styles from './TopicDetails.module.css';
 
 type Props = {
   topic: Topic;
-  /** Cursos e materiais de "Onde estudar". */
-  study?: StudyItem[];
+  /** Cursos de "Onde estudar". */
+  study?: CourseItem[];
   labels: Labels;
   /** Depois de tudo. */
   children?: ReactNode;

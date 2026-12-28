@@ -5,6 +5,7 @@ import {
   aluraTotalHours as rawAluraTotalHours,
 } from '@/content/alura';
 import { certifications as rawCertifications } from '@/content/certifications';
+import { courses as rawCourses } from '@/content/cursos';
 import { freeResources as rawFreeResources } from '@/content/gratuitos';
 import rawOgCache from '@/content/og-cache.json';
 import {
@@ -18,11 +19,13 @@ import {
   aluraCatalogSchema,
   certificationSchema,
   continuousTrackSchema,
+  courseItemsSchema,
   freeResourcesSchema,
   ogCacheSchema,
   partsSchema,
   siteSchema,
   stagePlanSchema,
+  type Phase,
 } from './schema';
 import { buildStages } from './stages';
 
@@ -69,32 +72,52 @@ const alura = load('content/alura.ts', aluraCatalogSchema, {
   courses: rawAluraCourses,
   totalHours: rawAluraTotalHours,
 });
-// Cursos e materiais gratuitos só podem citar tópicos que existem.
+// Cursos só podem citar tópicos que existem e têm a fase da parte deles.
 const topicIds = new Set(
   parts.flatMap((part) => part.topics.map((topic) => topic.id)),
 );
-function checkTopics<T extends { id: string; topics: string[] }>(
-  name: string,
-  items: T[],
-): T[] {
-  for (const { id, topics } of items) {
+const phases = new Map(parts.map((part) => [part.number, part.phase]));
+function checkCourses<
+  T extends { id: string; partNumber: string; topics: string[]; phase?: Phase },
+>(name: string, items: T[]): T[] {
+  for (const { id, partNumber, topics, phase } of items) {
     const unknown = topics.filter((topic) => !topicIds.has(topic));
     if (unknown.length > 0) {
       throw new Error(
         `Conteúdo inválido em ${name}: ${id} cita tópico inexistente: ${unknown.join(', ')}`,
       );
     }
+    if (phase !== undefined && phase !== phases.get(partNumber)) {
+      throw new Error(
+        `Conteúdo inválido em ${name}: ${id} está na fase ${phase}, diferente da parte ${partNumber}`,
+      );
+    }
   }
   return items;
 }
-export const aluraCourses = checkTopics('content/alura.ts', alura.courses);
+export const aluraCourses = checkCourses('content/alura.ts', alura.courses);
 export const aluraCareers = alura.careers;
 export const aluraTotalHours = alura.totalHours;
 /** Cursos e guias gratuitos, fora da Alura. */
-export const freeResources = checkTopics(
+export const freeResources = checkCourses(
   'content/gratuitos.ts',
   load('content/gratuitos.ts', freeResourcesSchema, rawFreeResources),
 );
+/**
+ * Lista única do plano, com Alura e gratuitos: é a que as telas mostram. Os
+ * recortes de content/cursos.ts saem da mesma lista, validada aqui.
+ */
+export const courses = checkCourses(
+  'content/cursos.ts',
+  load('content/cursos.ts', courseItemsSchema, rawCourses),
+);
+export {
+  coursesByPart,
+  coursesByPhase,
+  coursesByTopic,
+  freeCourses,
+  hoursByPhase,
+} from '@/content/cursos';
 export const certifications = load(
   'content/certifications.ts',
   z.array(certificationSchema),
@@ -106,8 +129,4 @@ export const stagePlan = load(
   rawStagePlan,
 );
 /** Etapas da linha do tempo: uma por parte da fase 1. */
-export const stages = buildStages(
-  parts,
-  aluraCourses,
-  stagePlan.phase1.milestones,
-);
+export const stages = buildStages(parts, courses, stagePlan.phase1.milestones);

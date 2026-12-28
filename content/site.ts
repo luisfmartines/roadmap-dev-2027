@@ -7,53 +7,40 @@ export const site = siteSchema.parse({
     'Roadmap de estudos para Engenheiro de IA em duas fases: 16 partes, do Python ao portfólio, com tópicos por nível, recursos e um projeto prático em cada uma.',
   abas: [
     { id: 'roadmap', label: 'Roadmap', href: '/' },
-    { id: 'alura', label: 'Estude na Alura', href: '/alura' },
+    { id: 'cursos', label: 'Cursos', href: '/alura' },
     { id: 'etapas', label: 'Etapas', href: '/etapas' },
   ],
-  alura: {
+  cursos: {
     descricao:
-      'Cursos da Alura na ordem de estudo do roadmap, separados por parte, com carga horária, progresso, materiais gratuitos e certificações.',
-    lead: 'Tudo isto está no seu plano Alura, exceto onde indicado.',
+      'Cursos da Alura e gratuitos em uma lista só, na ordem de estudo do roadmap, separados por fase e por parte, com progresso e certificações.',
+    lead: 'Alura e gratuitos em uma lista só, na ordem de estudo.',
     topo: {
-      totais: '{itens} cursos principais · {carga}',
+      totais: '{itens} cursos na fase 1 · {carga} de cursos da Alura',
       progresso: '{feitos} de {total} feitos',
-      barra: 'Progresso geral na Alura',
+      barra: 'Progresso dos cursos da fase 1',
       proximo: 'Próximo curso',
       item: '{ordem}. {curso}',
-      tudoFeito: 'Tudo feito. Bom trabalho!',
+      tudoFeito: 'Fase 1 toda feita. Bom trabalho!',
     },
-    carreiras: {
-      titulo: 'Carreiras de origem',
-      principal: 'Carreira principal',
-      progresso: '{feitos} de {total} principais',
-      barra: 'Progresso em {carreira}',
+    filtro: {
+      rotulo: 'Filtrar cursos por origem',
+      todos: 'Todos',
+      alura: 'Alura',
+      gratuitos: 'Gratuitos',
     },
-    secoes: {
-      resumo: '{feitos} de {total} feitos · {carga}',
-      apoio: 'Só se travar no tópico',
+    fases: {
+      2: '{carga} de cursos da Alura · escolha o que precisar',
+      continua: '{carga} de cursos da Alura',
     },
-    cursos: {
-      rotuloOrdem: 'Item',
-      rotuloStatus: 'Status de {curso}',
-      selo: '{carreira} · {nivel}',
-      avulso: 'Avulso',
-      rotuloSelo: 'Origem:',
-      siglas: {
-        'Back-End Node.js': 'Node',
-        'Front-End React': 'React',
-        'Engenharia DevOps': 'DevOps',
-        'Back-End Python': 'Python',
-        'Engenharia de Agentes de IA': 'Agentes IA',
-        'Eng. de Software com IA': 'Eng. IA',
-      },
-      opcoes: { todo: 'A fazer', doing: 'Em andamento', done: 'Feito' },
+    parte: '{feitos} de {total} feitos',
+    rotuloOrdem: 'Item',
+    rotuloStatus: 'Status de {curso}',
+    gratuitos: {
+      ensina: 'Ensina',
+      ingles: 'em inglês',
     },
     trilha: {
       praticar: 'Lista de problemas no NeetCode',
-    },
-    gratuitos: {
-      titulo: 'Grátis, fora da Alura',
-      detalhe: '{origem} · {idioma}',
     },
     certificacoes: {
       titulo: 'Certificações',
@@ -72,8 +59,8 @@ export const site = siteSchema.parse({
     agora: 'Agora',
     avance: 'Avance quando',
     parte: 'No roadmap',
-    cursos: 'Cursos Alura',
-    semCursos: 'Sem curso da Alura nesta etapa.',
+    cursos: 'Cursos',
+    semCursos: 'Sem curso nesta etapa.',
     entregavel: 'Entregável',
     progresso: '{feitos} de {total} itens',
     barra: 'Progresso da etapa {etapa}',
@@ -88,20 +75,12 @@ export const site = siteSchema.parse({
     repositorio: 'Repositório',
     entregavel: 'Entregável',
     novaAba: 'abre em nova aba',
-    carga: {
-      horas: '{horas}h',
-      semCarga: 'carga não informada',
-    },
-    idiomas: { pt: 'português', en: 'inglês' },
-    estudo: {
-      titulo: 'Onde estudar',
-      alura: 'Alura',
-      gratis: '{origem} · grátis',
-      apoio: 'só se travar no tópico',
-    },
-    alura: {
-      resumo: '{cursos} cursos da Alura · {carga}',
-      resumoUm: '1 curso da Alura · {carga}',
+    carga: '{horas}h',
+    statusCurso: { todo: 'A fazer', doing: 'Em andamento', done: 'Feito' },
+    estudo: { titulo: 'Onde estudar' },
+    cursos: {
+      resumo: '{cursos} cursos · {carga} de cursos da Alura',
+      resumoUm: '1 curso · {carga} de cursos da Alura',
       ver: 'Ver cursos',
     },
     fases: {

@@ -154,7 +154,7 @@
 }
 
 /* Cursos da Alura da parte, abaixo do resumo, separados por um fio. */
-.alura {
+.courses {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -167,7 +167,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.aluraLink {
+.coursesLink {
   color: var(--tone);
   font-weight: 600;
   text-decoration: underline;
@@ -178,7 +178,7 @@
 }
 
 @media (hover: hover) {
-  .aluraLink:hover {
+  .coursesLink:hover {
     text-decoration-color: currentColor;
   }
 }

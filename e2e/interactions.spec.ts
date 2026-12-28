@@ -146,7 +146,7 @@ test('abas: aria-current na ativa e pílula desliza até ela', async ({
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Seções do roadmap' });
   const roadmap = nav.getByRole('link', { name: 'Roadmap' });
-  const alura = nav.getByRole('link', { name: 'Estude na Alura' });
+  const alura = nav.getByRole('link', { name: 'Cursos' });
   const etapas = nav.getByRole('link', { name: 'Etapas' });
 
   await expect(roadmap).toHaveAttribute('aria-current', 'page');
@@ -172,9 +172,12 @@ test('abas: aria-current na ativa e pílula desliza até ela', async ({
   await expect(
     page.getByRole('heading', { level: 1, name: 'Roadmap Dev 2027' }),
   ).toBeVisible();
-  await expect(page).toHaveTitle('Estude na Alura · Roadmap Dev 2027');
+  await expect(page).toHaveTitle('Cursos · Roadmap Dev 2027');
   await expect(
-    page.getByRole('heading', { level: 2, name: 'Carreiras de origem' }),
+    page.getByRole('heading', {
+      level: 2,
+      name: 'Fase 1 · Entrar como júnior',
+    }),
   ).toBeVisible();
   await expect.poll(() => pillMatches(alura)).toBe(true);
 

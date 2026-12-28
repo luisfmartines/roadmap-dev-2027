@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import nextConfig from '@/next.config';
-import { aluraCourses, parts, stagePlan, stages } from '@/lib/content';
+import { coursesByPart, parts, stagePlan, stages } from '@/lib/content';
 import {
   emptyProgress,
   firstPendingStage,
@@ -51,14 +51,10 @@ describe('stages', () => {
     }
   });
 
-  it('deriva os cursos principais da parte, na ordem de estudo', () => {
+  it('lista os cursos da parte, da Alura e gratuitos, na ordem do plano', () => {
     for (const stage of stages) {
       expect(stage.courses, stage.number).toEqual(
-        aluraCourses
-          .filter(
-            (c) => c.track === 'principal' && c.partNumber === stage.number,
-          )
-          .map((c) => c.name),
+        coursesByPart(stage.number).map((c) => c.name),
       );
     }
   });

@@ -1,13 +1,18 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { aluraTotalHours as rawAluraTotalHours } from '@/content/alura';
+import { aluraHoursByPhase } from '@/content/alura';
 import {
   aluraCareers,
   aluraCourses,
-  aluraTotalHours,
   certifications,
   continuousTrack,
+  courses,
+  coursesByPart,
+  coursesByPhase,
+  coursesByTopic,
+  freeCourses,
   freeResources,
+  hoursByPhase,
   parts,
   site,
   stagePlan,
@@ -225,23 +230,21 @@ describe('conteúdo do roadmap', () => {
 });
 
 describe('conteúdo da Alura', () => {
-  const main = aluraCourses.filter((c) => c.track === 'principal');
-
-  it('tem 64 itens: 43 principais, que somam 379h, e 21 de apoio', () => {
-    expect(aluraCourses).toHaveLength(64);
-    expect(main).toHaveLength(43);
-    expect(aluraTotalHours).toBe(379);
-    expect(aluraCourses.filter((c) => c.track === 'apoio')).toHaveLength(21);
+  it('tem 70 cursos: 393h na fase 1, 253h na fase 2 e 23h nas contínuas', () => {
+    expect(aluraCourses).toHaveLength(70);
+    for (const hours of [aluraHoursByPhase, hoursByPhase]) {
+      expect([hours(1), hours(2), hours('continua')]).toEqual([393, 253, 23]);
+    }
   });
 
   it('não repete id nem URL', () => {
-    expect(new Set(aluraCourses.map((c) => c.id)).size).toBe(64);
-    expect(new Set(aluraCourses.map((c) => c.url)).size).toBe(64);
+    expect(new Set(aluraCourses.map((c) => c.id)).size).toBe(70);
+    expect(new Set(aluraCourses.map((c) => c.url)).size).toBe(70);
   });
 
-  it('numera order de 1 a 64, sem buracos, na ordem do arquivo', () => {
+  it('numera order de 1 a 70, sem buracos, na ordem do arquivo', () => {
     expect(aluraCourses.map((c) => c.order)).toEqual(
-      Array.from({ length: 64 }, (_, i) => i + 1),
+      Array.from({ length: 70 }, (_, i) => i + 1),
     );
   });
 
@@ -284,17 +287,6 @@ describe('conteúdo da Alura', () => {
     expect(wrong.map((course) => course.id)).toEqual([]);
   });
 
-  it('tem nome curto para o selo de toda carreira', () => {
-    const siglas = site.alura.cursos.siglas;
-    expect(aluraCareers.filter((c) => !siglas[c.name])).toEqual([]);
-  });
-
-  it('expõe o total de horas de content/alura.ts, igual à soma dos principais', () => {
-    const sum = main.reduce((t, c) => t + (c.hours ?? 0), 0);
-    expect(aluraTotalHours).toBe(rawAluraTotalHours);
-    expect(aluraTotalHours).toBe(sum);
-  });
-
   it('usa https://www.alura.com.br/ em toda URL de item e de carreira', () => {
     const urls = [
       ...aluraCourses.map((course) => course.url),
@@ -305,9 +297,9 @@ describe('conteúdo da Alura', () => {
     ).toEqual([]);
   });
 
-  it('tem pelo menos 1 principal em cada parte, de 01 a 16', () => {
+  it('tem pelo menos 1 curso em cada parte, de 01 a 16', () => {
     const empty = numbers.filter(
-      (n) => !main.some((course) => course.partNumber === n),
+      (n) => !aluraCourses.some((course) => course.partNumber === n),
     );
     expect(empty).toEqual([]);
   });
@@ -320,11 +312,11 @@ describe('conteúdo da Alura', () => {
   });
 });
 
-describe('materiais gratuitos e cobertura dos tópicos', () => {
-  it('tem 23 materiais, sem id nem URL repetidos', () => {
-    expect(freeResources).toHaveLength(23);
-    expect(new Set(freeResources.map((r) => r.id)).size).toBe(23);
-    expect(new Set(freeResources.map((r) => r.url)).size).toBe(23);
+describe('gratuitos, lista única e cobertura dos tópicos', () => {
+  it('tem 31 materiais, sem id nem URL repetidos', () => {
+    expect(freeResources).toHaveLength(31);
+    expect(new Set(freeResources.map((r) => r.id)).size).toBe(31);
+    expect(new Set(freeResources.map((r) => r.url)).size).toBe(31);
   });
 
   it('só cita partes que existem', () => {
@@ -335,20 +327,55 @@ describe('materiais gratuitos e cobertura dos tópicos', () => {
     ).toEqual([]);
   });
 
+  it('junta tudo em 101 itens, com ids únicos e order contínuo', () => {
+    expect(courses).toHaveLength(101);
+    expect(new Set(courses.map((c) => c.id)).size).toBe(101);
+    expect(courses.map((c) => c.order)).toEqual(
+      Array.from({ length: 101 }, (_, i) => i + 1),
+    );
+    expect(courses.map((c) => c.id).sort()).toEqual(
+      [...aluraCourses, ...freeResources].map((c) => c.id).sort(),
+    );
+    expect(freeCourses).toHaveLength(31);
+  });
+
+  it('tem 63 itens na fase 1, 33 na fase 2 e 5 nas contínuas', () => {
+    expect(
+      ([1, 2, 'continua'] as const).map((p) => coursesByPhase(p).length),
+    ).toEqual([63, 33, 5]);
+  });
+
+  it('dá a cada curso a mesma fase da parte dele', () => {
+    const phases = new Map(parts.map((part) => [part.number, part.phase]));
+    const wrong = [...aluraCourses, ...courses].filter(
+      (c) => c.phase !== phases.get(c.partNumber),
+    );
+    expect(wrong.map((c) => c.id)).toEqual([]);
+  });
+
+  it('a origem é "Alura" ou "Gratuito · canal", nunca "Avulso"', () => {
+    for (const course of courses) {
+      expect(course.origin).toBe(
+        course.source === 'alura' ? 'Alura' : `Gratuito · ${course.provider}`,
+      );
+    }
+    expect(JSON.stringify([courses, site])).not.toContain('Avulso');
+  });
+
   it('todo id em topics existe em parts.ts', () => {
     const existing = new Set(topics.map((topic) => topic.id));
-    const cited = [...aluraCourses, ...freeResources].flatMap((c) => c.topics);
+    const cited = [...aluraCourses, ...freeResources, ...courses].flatMap(
+      (c) => c.topics,
+    );
     expect(cited.filter((id) => !existing.has(id))).toEqual([]);
   });
 
-  it('cada um dos 102 tópicos tem pelo menos um curso ou material', () => {
-    const covered = new Set(
-      [...aluraCourses, ...freeResources].flatMap((c) => c.topics),
-    );
+  it('cada um dos 102 tópicos tem pelo menos uma fonte, e cada parte, um curso', () => {
     expect(topics).toHaveLength(102);
-    expect(topics.map((t) => t.id).filter((id) => !covered.has(id))).toEqual(
-      [],
-    );
+    expect(
+      topics.map((t) => t.id).filter((id) => coursesByTopic(id).length === 0),
+    ).toEqual([]);
+    expect(numbers.filter((n) => coursesByPart(n).length === 0)).toEqual([]);
   });
 
   it('não cita o EF SET em lugar nenhum', () => {

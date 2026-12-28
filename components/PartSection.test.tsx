@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { studyByTopic } from '@/lib/alura';
-import { aluraCourses, freeResources, parts, site } from '@/lib/content';
+import { coursesByTopic, parts, site } from '@/lib/content';
+import { progressStore } from '@/lib/progress';
 import { PartSection } from './PartSection';
 
 const part = parts[1]!;
@@ -113,58 +113,54 @@ describe('PartSection', () => {
     expect(onToggle).toHaveBeenCalledWith(closed.id);
   });
 
-  it('mostra "Onde estudar" com link, origem, carga e idioma', () => {
-    // Um curso de apoio e um gratuito quaisquer, ligados aqui ao tópico: o
-    // teste não depende de quais o conteúdo liga a ele.
-    const topic = part.topics[0]!;
-    const course = {
-      ...aluraCourses.find((c) => c.track === 'apoio')!,
-      hours: 8,
-      topics: [topic.id],
-    };
-    const free = {
-      ...freeResources.find((r) => r.provider === 'HTTPX')!,
-      topics: [topic.id],
-    };
-    const study = studyByTopic([course], [free]);
+  it('mostra "Onde estudar" com a lista única, no card compacto', () => {
+    const topic = part.topics.find((t) => t.id === '02-fastapi')!;
+    const study = coursesByTopic(topic.id);
+    const [alura, free] = study;
+    act(() => progressStore.setCourse(free!.id, 'done'));
     render(
       <PartSection
         part={part}
         labels={site.rotulos}
         openTopicId={topic.id}
-        studyByTopic={study}
+        studyByTopic={{ [topic.id]: study }}
       />,
     );
     const list = within(
       document.getElementById(`topico-${topic.id}`)!,
     ).getByRole('list', { name: 'Onde estudar' });
-    const items = within(list).getAllByRole('listitem');
-    expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent(
-      'Alura · 8h · português · só se travar no tópico',
-    );
-    expect(items[1]).toHaveTextContent(
-      'HTTPX · grátis · carga não informada · inglês',
-    );
-    study[topic.id]!.forEach((item, index) => {
-      expect(within(items[index]!).getByRole('link')).toHaveAttribute(
+    const cards = within(list).getAllByTestId('course-card');
+    expect(cards).toHaveLength(study.length);
+    expect(cards[0]).toHaveTextContent(`Alura · ${alura!.hours}h`);
+    expect(cards[1]).toHaveTextContent('Gratuito · Eduardo Mendes · Feito');
+    study.forEach((course, index) => {
+      expect(cards[index]).toHaveAttribute('data-compact');
+      expect(within(cards[index]!).getByRole('link')).toHaveAttribute(
         'href',
-        item.url,
+        course.url,
       );
     });
+    act(() => progressStore.reset());
   });
 
-  it('no nó, resume um curso só no singular e a carga não informada', () => {
-    render(
+  it('no nó, resume os cursos da parte, no plural e no singular', () => {
+    const { rerender } = render(
       <PartSection
         part={part}
         labels={site.rotulos}
-        alura={{ courses: 1, hours: null }}
+        courses={{ courses: 9, hours: 73 }}
       />,
     );
-    expect(screen.getByTestId('part-alura')).toHaveTextContent(
-      '1 curso da Alura · carga não informada',
+    const summary = screen.getByTestId('part-courses');
+    expect(summary).toHaveTextContent('9 cursos · 73h de cursos da Alura');
+    rerender(
+      <PartSection
+        part={part}
+        labels={site.rotulos}
+        courses={{ courses: 1, hours: 10 }}
+      />,
     );
+    expect(summary).toHaveTextContent('1 curso · 10h de cursos da Alura');
   });
 
   describe('entrada', () => {

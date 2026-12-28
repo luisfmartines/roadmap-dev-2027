@@ -2,15 +2,30 @@ import { ProgressSummary } from '@/components/ProgressSummary';
 import { ResetProgress } from '@/components/ResetProgress';
 import { Roadmap } from '@/components/Roadmap';
 import { RoadmapCanvas } from '@/components/RoadmapCanvas';
-import { aluraSummaryByPart, studyByTopic } from '@/lib/alura';
+import { sumHours } from '@/lib/courses';
 import {
-  aluraCourses,
   continuousTrack,
-  freeResources,
+  coursesByPart,
+  coursesByTopic,
   parts,
   site,
 } from '@/lib/content';
 import styles from './page.module.css';
+
+/** Número da parte → resumo dos cursos dela, para o nó. */
+const summaryByPart = Object.fromEntries(
+  parts.map(({ number }) => {
+    const own = coursesByPart(number);
+    return [number, { courses: own.length, hours: sumHours(own) }];
+  }),
+);
+
+/** id do tópico → cursos de "Onde estudar". */
+const studyByTopic = Object.fromEntries(
+  parts.flatMap((part) =>
+    part.topics.map(({ id }) => [id, coursesByTopic(id)]),
+  ),
+);
 
 export default function Home() {
   return (
@@ -21,8 +36,8 @@ export default function Home() {
           <Roadmap
             parts={parts}
             labels={site.rotulos}
-            aluraByPart={aluraSummaryByPart(aluraCourses)}
-            studyByTopic={studyByTopic(aluraCourses, freeResources)}
+            coursesByPart={summaryByPart}
+            studyByTopic={studyByTopic}
             track={continuousTrack}
           />
         </RoadmapCanvas>

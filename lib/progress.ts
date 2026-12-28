@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
-import { aluraCourses } from '@/content/alura';
+import { courses } from '@/content/cursos';
 import type { Level, Part, Topic } from './schema';
 import { BACKUP_KEY, STORAGE_KEY } from './storageKey';
 import { THEMES, type Theme } from './theme';
@@ -299,7 +299,7 @@ export function migrateProgressV3(progress: Progress): Progress {
 
 /**
  * Descarta de `courses` os ids que não estão em `courseIds` (itens que saíram
- * de content/alura.ts); os que continuam mantêm o status. Devolve o mesmo
+ * de content/cursos.ts); os que continuam mantêm o status. Devolve o mesmo
  * objeto quando não há nada a descartar.
  */
 export function pruneCourses(
@@ -505,16 +505,13 @@ function browserStorage(): Storage | null {
   }
 }
 
-// Ids dos itens atuais da Alura. Lidos do arquivo de conteúdo (validado em
+// Ids dos cursos atuais, da Alura e gratuitos. Lidos do arquivo de conteúdo (validado em
 // lib/content.ts no build) para não levar o resto do conteúdo ao cliente.
-const ALURA_COURSE_IDS: ReadonlySet<string> = new Set(
-  aluraCourses.map((course) => course.id),
+const COURSE_IDS: ReadonlySet<string> = new Set(
+  courses.map((course) => course.id),
 );
 
-export const progressStore = createProgressStore(
-  browserStorage,
-  ALURA_COURSE_IDS,
-);
+export const progressStore = createProgressStore(browserStorage, COURSE_IDS);
 
 // Constante: no servidor e na hidratação o estado é sempre este, igual nos
 // dois lados. O salvo entra logo depois, num segundo render.

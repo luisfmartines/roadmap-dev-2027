@@ -10,6 +10,8 @@ import {
   aluraCatalogSchema,
   aluraCourseSchema,
   aluraCoursesSchema,
+  courseItemSchema,
+  courseItemsSchema,
   freeResourceSchema,
   freeResourcesSchema,
   type Part,
@@ -213,7 +215,7 @@ describe('schemas de cursos, certificações e etapas', () => {
     seniority: 'jr',
     checkpoint: false,
     url: 'https://www.alura.com.br/curso',
-    track: 'principal',
+    phase: 1,
     topics: ['00-terminal-linux'],
   };
   const avulso = {
@@ -251,11 +253,12 @@ describe('schemas de cursos, certificações e etapas', () => {
     expect(aluraCourseSchema.safeParse(senioridade).success).toBe(false);
   });
 
-  it('valida track e topics', () => {
+  it('valida phase e topics', () => {
     const ok = (change: object) =>
       aluraCourseSchema.safeParse({ ...course, ...change }).success;
-    expect(ok({ track: 'apoio' })).toBe(true);
-    expect(ok({ track: 'extra' })).toBe(false);
+    expect(ok({ phase: 'continua' })).toBe(true);
+    expect(ok({ phase: 3 })).toBe(false);
+    expect(ok({ track: 'principal' })).toBe(false);
     expect(ok({ topics: [] })).toBe(false);
     expect(ok({ topics: ['terminal'] })).toBe(false);
     expect(ok({ topics: ['00-a', '00-a'] })).toBe(false);
@@ -267,6 +270,7 @@ describe('schemas de cursos, certificações e etapas', () => {
       partNumber: '02',
       name: 'CS50 SQL',
       provider: 'Harvard',
+      kind: 'Curso',
       language: 'en',
       url: 'https://cs50.harvard.edu/sql',
       topics: ['02-modelagem-relacional'],
@@ -275,6 +279,7 @@ describe('schemas de cursos, certificações e etapas', () => {
       freeResourceSchema.safeParse({ ...free, ...change }).success;
     expect(ok({})).toBe(true);
     expect(ok({ language: 'es' })).toBe(false);
+    expect(ok({ kind: 'Livro' })).toBe(false);
     expect(ok({ url: 'http://cs50.harvard.edu/sql' })).toBe(false);
     expect(ok({ topics: [] })).toBe(false);
 
@@ -283,6 +288,44 @@ describe('schemas de cursos, certificações e etapas', () => {
     expect(list({ id: 'outro', url: 'https://outro.dev' })).toBe(true);
     expect(list({ url: 'https://outro.dev' })).toBe(false);
     expect(list({ id: 'outro' })).toBe(false);
+  });
+
+  it('valida a lista única: origem, carga, order e ids', () => {
+    const item = {
+      id: 'curso',
+      order: 1,
+      partNumber: '01',
+      phase: 1,
+      name: 'Curso',
+      url: 'https://www.alura.com.br/curso',
+      source: 'alura',
+      origin: 'Alura',
+      provider: 'Alura',
+      kind: 'Curso',
+      language: 'pt',
+      hours: 8,
+      topics: ['01-terminal-linux'],
+    };
+    const free = {
+      ...item,
+      id: 'guia',
+      order: 2,
+      url: 'https://guia.dev',
+      source: 'gratuito',
+      origin: 'Gratuito · Guia',
+      provider: 'Guia',
+      hours: null,
+    };
+    expect(courseItemSchema.safeParse(free).success).toBe(true);
+    expect(
+      courseItemSchema.safeParse({ ...free, origin: 'Avulso' }).success,
+    ).toBe(false);
+    const list = (second: object) =>
+      courseItemsSchema.safeParse([item, second]).success;
+    expect(list(free)).toBe(true);
+    expect(list({ ...free, order: 3 })).toBe(false);
+    expect(list({ ...free, id: 'curso' })).toBe(false);
+    expect(list({ ...free, url: item.url })).toBe(false);
   });
 
   it('liga "Avulso" ao nível "—"', () => {
@@ -353,10 +396,10 @@ describe('schemas de cursos, certificações e etapas', () => {
       ).toBe(false);
     });
 
-    it('soma só as horas dos principais', () => {
-      const apoio = { ...second, hours: 10, track: 'apoio' };
+    it('soma só as horas da fase 1', () => {
+      const fase2 = { ...second, hours: 10, phase: 2 };
       expect(
-        aluraCatalogSchema.safeParse({ ...catalog, courses: [course, apoio] })
+        aluraCatalogSchema.safeParse({ ...catalog, courses: [course, fase2] })
           .success,
       ).toBe(true);
     });

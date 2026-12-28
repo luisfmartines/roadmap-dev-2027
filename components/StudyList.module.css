@@ -11,14 +11,6 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   margin-top: 6px;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.meta {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
 }

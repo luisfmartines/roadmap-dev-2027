@@ -1,8 +1,7 @@
 // Só tipos de ./progress: esta página roda no servidor, e progress.ts usa
 // hooks do React.
-import { mainCourses } from './alura';
 import type { CountablePart } from './progress';
-import type { AluraCourse, Part, Stage, StagePlan } from './schema';
+import type { CourseItem, Part, Stage, StagePlan } from './schema';
 
 /** Começo do último requisito de todo projeto: o critério de conclusão. */
 const READY_PREFIX = 'Pronto quando: ';
@@ -14,7 +13,7 @@ const READY_PREFIX = 'Pronto quando: ';
  */
 export function buildStages(
   parts: readonly Part[],
-  courses: AluraCourse[],
+  courses: readonly CourseItem[],
   milestones: StagePlan['phase1']['milestones'],
 ): Stage[] {
   const own = parts.filter((part) => part.phase === 1);
@@ -23,7 +22,6 @@ export function buildStages(
       throw new Error(`Marco depois da parte ${after}, que não é da fase 1.`);
     }
   }
-  const main = mainCourses(courses);
   return own.map(({ number, title, tone, project }) => {
     const ready = project.requirements.at(-1);
     if (!ready?.startsWith(READY_PREFIX)) {
@@ -35,7 +33,7 @@ export function buildStages(
       tone,
       deliverable: project.title,
       advanceWhen: ready.slice(READY_PREFIX.length),
-      courses: main
+      courses: courses
         .filter((course) => course.partNumber === number)
         .map((course) => course.name),
       milestones: milestones

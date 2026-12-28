@@ -1,5 +1,5 @@
-/* Tabelas da página Alura (cursos e certificações). Abaixo de 768px cada
-   linha vira um cartão empilhado. */
+/* Tabela de certificações da aba Cursos. Abaixo de 768px cada linha vira um
+   cartão empilhado. */
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -35,25 +35,6 @@
 
 .name {
   line-height: 1.4;
-}
-
-/* Selo da carreira de origem e nível do curso. */
-.career {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 0 6px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--muted);
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
-  line-height: 1.6;
-  white-space: nowrap;
-  vertical-align: 1px;
-}
-
-.career[data-avulso] {
-  border-style: dashed;
 }
 
 .srOnly {

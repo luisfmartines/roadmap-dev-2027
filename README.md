@@ -13,7 +13,7 @@ Um plano de estudos para Engenheiro de IA em duas fases, entrar como júnior e c
 - **O que é:** um site em Next.js 16 e React 19, com TypeScript estrito, publicado na Vercel. Não tem login nem banco de dados.
 - **Interface feita à mão:** animações, curvas SVG, painel arrastável e ícones são próprios. As únicas dependências de produção são Next.js, React e Zod.
 - **Acessibilidade testada:** as três páginas passam pelo axe (WCAG 2.2 AA) nos temas claro e escuro, e a navegação por teclado tem testes.
-- **Testes:** 279 de unidade e componente e 69 cenários no navegador, todos rodando no CI a cada pull request.
+- **Testes:** 274 de unidade e componente e 78 cenários no navegador, todos rodando no CI a cada pull request.
 
 ## Funcionalidades
 
@@ -23,23 +23,23 @@ Um plano de estudos para Engenheiro de IA em duas fases, entrar como júnior e c
 
 - A fase 1 tem 8 etapas em sequência: Python, FastAPI e SQL, Docker e nuvem, React, LLMs e RAG, agentes, evals e n8n. A fase 2 tem 6 módulos à escolha, de CI/CD a Kubernetes. Algoritmos e candidaturas correm em paralelo. Curvas ligam cada parte aos seus tópicos e ao projeto.
 - Um aviso antes da etapa 02 lembra a trilha contínua de algoritmos: de 2 a 3 problemas por semana.
-- Cada tópico abre no lugar, com resumo, tags, links com imagem de prévia e a lista "Onde estudar", com os cursos e materiais gratuitos que cobrem o assunto.
+- Cada tópico abre no lugar, com resumo, tags, links com imagem de prévia e a lista "Onde estudar", com os cursos da Alura e gratuitos que cobrem o assunto.
 - Cada projeto prático traz requisitos, stack e entregável.
 - Tópicos e projetos podem ser marcados como feitos. O topo mostra o total e o progresso por nível da fase 1; a fase 2 e as contínuas têm contador próprio.
 - O filtro destaca os tópicos de nível júnior ou pleno sem mudar nada de lugar.
 - O tópico aberto vai para a URL, então dá para compartilhar o link direto: [`/?topic=02-fastapi`](https://roadmap-dev-2027.vercel.app/?topic=02-fastapi).
 
-### Estude na Alura
+### Cursos
 
 [Abrir a página](https://roadmap-dev-2027.vercel.app/alura)
 
-![Página Estude na Alura, com o progresso geral, o botão Próximo curso e as carreiras de origem](docs/screens/etapa-6-alura.png)
+![Visualização Gratuitos da página Cursos, com os cards em grade, separados por parte](docs/screens/v4-gratuitos.png)
 
-- São 43 cursos principais em ordem de estudo, somando 379 horas, separados por parte. Só eles contam no progresso.
-- Outros 21 cursos de apoio ficam recolhidos em cada parte, com o aviso "Só se travar no tópico".
-- Cada item pode estar a fazer, em andamento ou feito.
-- O botão "Próximo curso" leva ao primeiro curso principal ainda não concluído.
-- Há barras de progresso por carreira, 23 materiais gratuitos fora da Alura, agrupados por parte, e uma tabela de certificações com preço e prioridade.
+- São 101 cursos em uma lista só: 70 da Alura e 31 gratuitos, na ordem de estudo, separados por fase e por parte.
+- A barra de progresso e o botão "Próximo curso" contam os 63 cursos da fase 1, que somam 393 horas na Alura. A fase 2 mostra a própria carga, para escolher o que precisar.
+- Cada curso pode estar a fazer, em andamento ou feito.
+- O filtro "Todos · Alura · Gratuitos" fica na URL. "Gratuitos" abre uma grade de cards com quem oferece, o tipo e os tópicos que o curso ensina: [`/alura?origem=gratuitos`](https://roadmap-dev-2027.vercel.app/alura?origem=gratuitos).
+- Uma tabela de certificações traz preço e prioridade.
 
 ### Etapas
 
@@ -50,7 +50,7 @@ Um plano de estudos para Engenheiro de IA em duas fases, entrar como júnior e c
 - Uma linha do tempo mostra as 8 etapas da fase 1, com entregável, critério para avançar e cursos. Não há datas: você avança quando o projeto da parte fica pronto.
 - A primeira etapa com item pendente fica em destaque, e um marco depois da etapa 05 avisa a hora de começar as candidaturas.
 - Os módulos da fase 2 aparecem como um cardápio, sem ordem obrigatória, e as partes 15 e 16 em uma faixa contínua.
-- Entregável e critério vêm do projeto de cada parte; os cursos, do catálogo da Alura.
+- Entregável e critério vêm do projeto de cada parte; os cursos, da mesma lista da página Cursos.
 - O progresso de cada etapa é calculado a partir do que foi marcado no roadmap.
 - Os atalhos das partes levam ao ponto certo do roadmap.
 

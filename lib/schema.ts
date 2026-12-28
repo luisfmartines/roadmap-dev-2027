@@ -74,64 +74,52 @@ export const siteSchema = z.strictObject({
       (abas) => new Set(abas.map((aba) => aba.href)).size === abas.length,
       'href de aba repetido',
     ),
-  /** Página "Estude na Alura". */
-  alura: z.strictObject({
+  /** Página "Cursos" (/alura): a lista única de content/cursos.ts. */
+  cursos: z.strictObject({
     descricao: text,
     lead: text,
-    /** Topo: totais, progresso geral e o botão "Próximo curso". */
+    /** Topo: só a fase 1, com o botão "Próximo curso". */
     topo: z.strictObject({
-      /** Só os principais, ex.: "43 cursos principais · 379h". */
+      /** Ex.: "63 cursos na fase 1 · 393h de cursos da Alura". */
       totais: template('itens', 'carga'),
       progresso: template('feitos', 'total'),
-      /** aria-label da barra do progresso geral. */
+      /** aria-label da barra de progresso. */
       barra: text,
       proximo: text,
       /** Linha abaixo do botão com o item da vez, ex.: "1. Linux". */
       item: template('ordem', 'curso'),
-      /** No lugar do botão quando todos os itens estão feitos. */
+      /** No lugar do botão quando a fase 1 está toda feita. */
       tudoFeito: text,
     }),
-    /** Bloco "Carreiras de origem". */
-    carreiras: z.strictObject({
-      titulo: text,
-      /** Rótulo acima do nome da carreira principal. */
-      principal: text,
-      progresso: template('feitos', 'total'),
-      /** aria-label da barra de uma carreira. */
-      barra: template('carreira'),
+    /** Chips de origem, guardados em ?origem=. */
+    filtro: z.strictObject({
+      rotulo: text,
+      todos: text,
+      alura: text,
+      gratuitos: text,
     }),
-    /** Seções por parte. */
-    secoes: z.strictObject({
-      /** Resumo no botão da seção, só com os principais, ex.: "2 de 3 feitos · 34h". */
-      resumo: template('feitos', 'total', 'carga'),
-      /** Botão do bloco recolhido com os cursos de apoio. */
-      apoio: text,
+    /** Linha abaixo do título das fases que não são contadas no topo. */
+    fases: z.strictObject({
+      2: template('carga'),
+      continua: template('carga'),
     }),
-    cursos: z.strictObject({
-      /** Lido antes do número de ordem, para leitores de tela. */
-      rotuloOrdem: text,
-      /** aria-label do seletor de status de um item. */
-      rotuloStatus: template('curso'),
-      /** Selo de carreira e nível, ex.: "Node · N2". */
-      selo: template('carreira', 'nivel'),
-      /** Selo dos itens avulsos. */
-      avulso: text,
-      /** Lido antes dos selos, para leitores de tela. */
-      rotuloSelo: text,
-      /** Nome da carreira (como em content/alura.ts) → nome curto do selo. */
-      siglas: z.record(text, text),
-      opcoes: z.strictObject({ todo: text, doing: text, done: text }),
+    /** Resumo no título de cada parte, ex.: "2 de 11 feitos". */
+    parte: template('feitos', 'total'),
+    /** Lido antes do número de ordem, para leitores de tela. */
+    rotuloOrdem: text,
+    /** aria-label do seletor de status de um item. */
+    rotuloStatus: template('curso'),
+    /** Visualização "Gratuitos". */
+    gratuitos: z.strictObject({
+      /** Rótulo da lista de tópicos do card. */
+      ensina: text,
+      /** Aviso nos cursos com language "en". */
+      ingles: text,
     }),
     /** Bloco "Trilha contínua de algoritmos"; título e resumo vêm de continuousTrack. */
     trilha: z.strictObject({
       /** Link externo para a lista de problemas. */
       praticar: text,
-    }),
-    /** Bloco com content/gratuitos.ts, agrupado por parte. */
-    gratuitos: z.strictObject({
-      titulo: text,
-      /** Ex.: "Harvard · inglês". */
-      detalhe: template('origem', 'idioma'),
     }),
     certificacoes: z.strictObject({
       titulo: text,
@@ -176,27 +164,15 @@ export const siteSchema = z.strictObject({
     entregavel: text,
     /** Lido após o nome de um link externo, para leitores de tela. */
     novaAba: text,
-    /** Carga horária de um curso ou de uma soma. */
-    carga: z.strictObject({
-      /** Ex.: "12h". */
-      horas: template('horas'),
-      /** Quando nenhum item informa a carga. */
-      semCarga: text,
-    }),
-    idiomas: z.strictObject({ pt: text, en: text }),
+    /** Carga horária de um curso ou de uma soma, ex.: "12h". */
+    carga: template('horas'),
+    /** Status de um curso, da Alura ou gratuito. */
+    statusCurso: z.strictObject({ todo: text, doing: text, done: text }),
     /** Bloco "Onde estudar", no conteúdo de cada tópico. */
-    estudo: z.strictObject({
-      titulo: text,
-      /** Origem dos cursos de content/alura.ts. */
-      alura: text,
-      /** Origem dos materiais de content/gratuitos.ts. */
-      gratis: template('origem'),
-      /** Marca dos cursos de apoio. */
-      apoio: text,
-    }),
-    /** Resumo da Alura no nó da parte, no roadmap. */
-    alura: z.strictObject({
-      /** Só os principais, ex.: "3 cursos da Alura · 34h". */
+    estudo: z.strictObject({ titulo: text }),
+    /** Resumo dos cursos no nó da parte, no roadmap. */
+    cursos: z.strictObject({
+      /** Ex.: "11 cursos · 74h de cursos da Alura". */
       resumo: template('cursos', 'carga'),
       /** O mesmo quando a parte tem um curso só. */
       resumoUm: template('carga'),
@@ -407,6 +383,34 @@ export const continuousTrackSchema = z
     path: ['toPart'],
   });
 
+const courseId = z
+  .string()
+  .regex(/^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$/, 'id de curso inválido');
+
+/** Regra de lista: order 1…N na ordem do arquivo e partes em sequência. */
+function checkSequence(
+  items: { order: number; partNumber: string }[],
+  ctx: z.RefinementCtx,
+) {
+  items.forEach((item, index) => {
+    if (item.order !== index + 1) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `esperado order ${index + 1}`,
+        path: [index, 'order'],
+      });
+    }
+    const previous = items[index - 1];
+    if (previous && previous.partNumber > item.partNumber) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `parte ${item.partNumber} depois da ${previous.partNumber}`,
+        path: [index, 'partNumber'],
+      });
+    }
+  });
+}
+
 /** Nível dentro da carreira da Alura; "—" para itens avulsos. */
 const careerLevel = z.enum(['Base', 'N1', 'N2', 'N3', '—']);
 
@@ -422,9 +426,7 @@ export const aluraCourseSchema = z
      * Chave em progress.courses. Vem do endereço da Alura e mantém as
      * maiúsculas dele (ex.: "banco-dados-aws-rds-dynamodB").
      */
-    id: z
-      .string()
-      .regex(/^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$/, 'id de curso inválido'),
+    id: courseId,
     name: text,
     /** Carga horária; null quando a Alura não informa (trilhas). */
     hours: z.number().positive().nullable(),
@@ -439,8 +441,8 @@ export const aluraCourseSchema = z
     seniority: level,
     checkpoint: z.boolean(),
     url: httpsUrl,
-    /** principal = fazer e contar no progresso; apoio = só se travar no tópico. */
-    track: z.enum(['principal', 'apoio']),
+    /** Fase da parte do curso; conferida em lib/content.ts. */
+    phase,
     topics: coveredTopics,
   })
   .refine(
@@ -491,31 +493,13 @@ export const aluraCoursesSchema = z
     (courses) => new Set(courses.map((c) => c.url)).size === courses.length,
     'URL de curso repetida',
   )
-  .superRefine((courses, ctx) => {
-    courses.forEach((course, index) => {
-      if (course.order !== index + 1) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `esperado order ${index + 1}`,
-          path: [index, 'order'],
-        });
-      }
-      const previous = courses[index - 1];
-      if (previous && previous.partNumber > course.partNumber) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `parte ${course.partNumber} depois da ${previous.partNumber}`,
-          path: [index, 'partNumber'],
-        });
-      }
-    });
-  });
+  .superRefine(checkSequence);
 
 /**
  * content/alura.ts inteiro: as carreiras citadas nos itens existem, cada
  * carreira tem em `courses` o número de itens que vêm dela (um item de duas
- * carreiras conta para as duas) e o total de horas bate com a soma dos
- * principais, os únicos que contam no progresso.
+ * carreiras conta para as duas) e o total de horas bate com a soma da fase 1,
+ * a única que conta no progresso.
  */
 export const aluraCatalogSchema = z
   .strictObject({
@@ -551,16 +535,19 @@ export const aluraCatalogSchema = z
     });
 
     const sum = courses
-      .filter((c) => c.track === 'principal')
+      .filter((c) => c.phase === 1)
       .reduce((total, c) => total + (c.hours ?? 0), 0);
     if (sum !== totalHours) {
       ctx.addIssue({
         code: 'custom',
-        message: `total de horas ${totalHours}, mas a soma dos principais dá ${sum}`,
+        message: `total de horas ${totalHours}, mas a soma da fase 1 dá ${sum}`,
         path: ['totalHours'],
       });
     }
   });
+
+const resourceKind = z.enum(['Curso', 'Guia', 'Documentação', 'Exercícios']);
+const language = z.enum(['pt', 'en']);
 
 /** Curso ou guia gratuito, fora da Alura (content/gratuitos.ts). */
 export const freeResourceSchema = z.strictObject({
@@ -568,7 +555,8 @@ export const freeResourceSchema = z.strictObject({
   partNumber,
   name: text,
   provider: text,
-  language: z.enum(['pt', 'en']),
+  kind: resourceKind,
+  language,
   url: httpsUrl,
   topics: coveredTopics,
 });
@@ -583,6 +571,49 @@ export const freeResourcesSchema = z
     (items) => new Set(items.map((item) => item.url)).size === items.length,
     'URL de material repetida',
   );
+
+/** Item da lista única do plano, da Alura ou gratuito (content/cursos.ts). */
+export const courseItemSchema = z
+  .strictObject({
+    /** Chave em progress.courses: o id de alura.ts ou de gratuitos.ts. */
+    id: courseId,
+    /** Posição no plano, de 1 a N, sem buracos. */
+    order: z.int().min(1),
+    partNumber,
+    phase,
+    name: text,
+    url: httpsUrl,
+    source: z.enum(['alura', 'gratuito']),
+    /** Linha de baixo do card: "Alura" ou "Gratuito · canal ou site". */
+    origin: text,
+    provider: text,
+    kind: resourceKind,
+    language,
+    /** null: gratuito, sem carga informada. */
+    hours: z.number().positive().nullable(),
+    topics: coveredTopics,
+  })
+  .refine(
+    ({ source, origin, provider }) =>
+      origin === (source === 'alura' ? 'Alura' : `Gratuito · ${provider}`),
+    {
+      message: 'use "Alura" ou "Gratuito · <provider>"',
+      path: ['origin'],
+    },
+  );
+
+/** Lista única: ids e URLs sem repetição, order 1…N e partes em sequência. */
+export const courseItemsSchema = z
+  .array(courseItemSchema)
+  .refine(
+    (items) => new Set(items.map((item) => item.id)).size === items.length,
+    'id de curso repetido',
+  )
+  .refine(
+    (items) => new Set(items.map((item) => item.url)).size === items.length,
+    'URL de curso repetida',
+  )
+  .superRefine(checkSequence);
 
 export const certificationSchema = z.strictObject({
   name: text,
@@ -611,7 +642,7 @@ export type Labels = Site['rotulos'];
 export type Tab = Site['abas'][number];
 export type LevelLabels = Labels['niveis'];
 export type ProgressLabels = Labels['progresso'];
-export type AluraLabels = Site['alura'];
+export type CourseLabels = Site['cursos'];
 export type StageLabels = Site['etapas'];
 export type Tone = z.infer<typeof tone>;
 export type Resource = z.infer<typeof resourceSchema>;
@@ -624,6 +655,7 @@ export type ContinuousTrack = z.infer<typeof continuousTrackSchema>;
 export type AluraCourse = z.infer<typeof aluraCourseSchema>;
 export type AluraCareer = z.infer<typeof aluraCareerSchema>;
 export type FreeResource = z.infer<typeof freeResourceSchema>;
+export type CourseItem = z.infer<typeof courseItemSchema>;
 export type AluraCatalog = z.infer<typeof aluraCatalogSchema>;
 export type Certification = z.infer<typeof certificationSchema>;
 export type StagePlan = z.infer<typeof stagePlanSchema>;
@@ -633,7 +665,7 @@ export type Stage = Pick<Part, 'number' | 'title' | 'tone'> & {
   deliverable: string;
   /** O "Pronto quando" do projeto; completa "Avance quando". */
   advanceWhen: string;
-  /** Cursos principais da Alura da parte, na ordem de estudo. */
+  /** Cursos da parte, da Alura e gratuitos, na ordem do plano. */
   courses: string[];
   /** Avisos logo depois da etapa. */
   milestones: string[];

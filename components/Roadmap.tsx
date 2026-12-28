@@ -15,10 +15,15 @@ import {
   openTopicOfPart,
   type OpenTopics,
 } from '@/lib/openTopics';
-import type { PartAluraSummary, StudyItem } from '@/lib/alura';
+import type { PartCourseSummary } from '@/lib/courses';
 import { EXPAND_SETTLE_MS, prefersReducedMotion } from '@/lib/motion';
 import { fillTemplate } from '@/lib/progress';
-import type { ContinuousTrack as Track, Labels, Part } from '@/lib/schema';
+import type {
+  ContinuousTrack as Track,
+  CourseItem,
+  Labels,
+  Part,
+} from '@/lib/schema';
 import {
   DESKTOP_QUERY,
   MOBILE_QUERY,
@@ -34,10 +39,10 @@ import { TopicDetails } from './TopicDetails';
 type Props = {
   parts: Part[];
   labels: Labels;
-  /** Número da parte → cursos e horas da Alura, para o resumo do nó. */
-  aluraByPart?: Record<string, PartAluraSummary>;
-  /** id do tópico → cursos e materiais de "Onde estudar". */
-  studyByTopic?: Record<string, StudyItem[]>;
+  /** Número da parte → cursos e horas, para o resumo do nó. */
+  coursesByPart?: Record<string, PartCourseSummary>;
+  /** id do tópico → cursos de "Onde estudar". */
+  studyByTopic?: Record<string, CourseItem[]>;
   /** Trilha contínua: o aviso aparece antes da parte em que ela começa. */
   track?: Track;
 };
@@ -53,7 +58,7 @@ type Props = {
 export function Roadmap({
   parts,
   labels,
-  aluraByPart = {},
+  coursesByPart = {},
   studyByTopic = {},
   track,
 }: Props) {
@@ -178,7 +183,7 @@ export function Roadmap({
             openTopicId={openTopicOfPart(open, part.number)}
             onToggleTopic={toggle}
             panel={panel}
-            alura={aluraByPart[part.number]}
+            courses={coursesByPart[part.number]}
             studyByTopic={studyByTopic}
           />
         </Fragment>

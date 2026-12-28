@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { aluraCourses, parts } from '@/lib/content';
+import { courses, freeCourses, parts } from '@/lib/content';
 import {
   BACKUP_KEY,
   createProgressStore,
@@ -530,9 +530,9 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
   });
 });
 
-describe('cursos que saíram de content/alura.ts', () => {
-  const ids = new Set(aluraCourses.map((course) => course.id));
-  const [first, second] = aluraCourses;
+describe('cursos que saíram de content/cursos.ts', () => {
+  const ids = new Set(courses.map((course) => course.id));
+  const [first, second] = courses;
   const saved: { schemaVersion: number } & Progress = {
     schemaVersion: 4,
     ...emptyProgress(),
@@ -553,15 +553,19 @@ describe('cursos que saíram de content/alura.ts', () => {
     });
   });
 
-  it('mantém também o status dos cursos de apoio', () => {
-    const support = aluraCourses.find((course) => course.track === 'apoio')!;
-    const progress: Progress = {
-      ...emptyProgress(),
-      courses: { [support.id]: 'done', 'curso-que-saiu': 'done' },
-    };
-    expect(pruneCourses(progress, ids).courses).toEqual({
-      [support.id]: 'done',
+  it('mantém também o status dos gratuitos, na lista usada pelo site', () => {
+    const free = freeCourses[0]!;
+    const storage = memoryStorage({
+      [STORAGE_KEY]: JSON.stringify({
+        ...saved,
+        courses: {
+          [free.id]: 'doing',
+          'ingles-para-devs': 'done',
+        },
+      }),
     });
+    const snapshot = createProgressStore(() => storage, ids).getSnapshot();
+    expect(snapshot.courses).toEqual({ [free.id]: 'doing' });
   });
 
   it('devolve o mesmo objeto quando não há o que descartar', () => {

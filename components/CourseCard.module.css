@@ -1,0 +1,68 @@
+/* --tone e --tone-soft vêm da parte; no painel do tópico não há tom. */
+.card {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  scroll-margin-block: 96px;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+/* O próximo curso a fazer ganha a cor da parte. */
+.card[data-next] {
+  background: color-mix(in srgb, var(--tone-soft) 45%, transparent);
+  border-color: var(--tone);
+}
+
+.card[data-compact] {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.order {
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.body {
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.meta {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Celular: número e nome em cima; seletor embaixo. */
+@media (max-width: 767px) {
+  .order {
+    align-self: start;
+    line-height: 20px;
+  }
+
+  .status {
+    grid-column: 2 / -1;
+  }
+}

@@ -1,8 +1,7 @@
 'use client';
 
 import type { CSSProperties, Ref } from 'react';
-import type { StudyItem } from '@/lib/alura';
-import type { Labels, Part, Topic } from '@/lib/schema';
+import type { CourseItem, Labels, Part, Topic } from '@/lib/schema';
 import { topicDomId } from '@/lib/useUrlTopic';
 import { Collapse } from './Collapse';
 import { DoneCheckbox } from './DoneCheckbox';
@@ -27,8 +26,8 @@ type Props = {
   open: boolean;
   onToggle: () => void;
   labels: Labels;
-  /** Cursos e materiais de "Onde estudar". */
-  study?: StudyItem[];
+  /** Cursos de "Onde estudar". */
+  study?: CourseItem[];
   done: boolean;
   onDoneChange: (done: boolean) => void;
   /** aria-label do checkbox, já com o título. */

@@ -171,7 +171,7 @@ test.describe('celular (375x812)', () => {
   });
 
   test('as abas rolam na horizontal se não couberem', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 700 });
+    await page.setViewportSize({ width: 240, height: 700 });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     const list = page.locator('nav > div');

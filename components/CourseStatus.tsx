@@ -1,7 +1,7 @@
 'use client';
 
 import type { CourseStatus as Status } from '@/lib/progress';
-import type { AluraLabels } from '@/lib/schema';
+import type { Labels } from '@/lib/schema';
 import { useSlidingPill } from '@/lib/useSlidingPill';
 import styles from './CourseStatus.module.css';
 
@@ -12,26 +12,17 @@ type Props = {
   onChange: (status: Status) => void;
   /** aria-label do grupo, ex.: "Status de Formação Next.js". */
   label: string;
-  options: AluraLabels['cursos']['opcoes'];
-  /** false dentro de uma seção fechada: a pílula espera para ser medida. */
-  visible: boolean;
+  options: Labels['statusCurso'];
 };
 
 /**
  * Seletor de três estados no desenho do filtro de nível: botões com
  * aria-pressed e a pílula deslizante, com a cor do estado.
  */
-export function CourseStatus({
-  value,
-  onChange,
-  label,
-  options,
-  visible,
-}: Props) {
+export function CourseStatus({ value, onChange, label, options }: Props) {
   const { listRef, style, ready } = useSlidingPill<HTMLDivElement>(
     'button[aria-pressed="true"]',
     value,
-    visible,
   );
 
   return (

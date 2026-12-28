@@ -1,28 +1,72 @@
 import type { Metadata } from 'next';
-import { AluraStudy } from '@/components/AluraStudy';
+import { Suspense } from 'react';
 import { CertificationTable } from '@/components/CertificationTable';
+import { CourseStudy, type PhaseCourses } from '@/components/CourseStudy';
 import { ExternalLink } from '@/components/ExternalLink';
+import { OriginWatcher } from '@/components/OriginWatcher';
 import { RevealSection } from '@/components/RevealSection';
-import { coursesByPart, freeByPart } from '@/lib/alura';
 import {
-  aluraCareers,
-  aluraCourses,
-  aluraTotalHours,
   certifications,
   continuousTrack,
-  freeResources,
+  coursesByPart,
+  coursesByPhase,
+  freeCourses,
+  hoursByPhase,
   parts,
   site,
+  stagePlan,
 } from '@/lib/content';
+import type { CoursePart } from '@/lib/courses';
 import { fillTemplate } from '@/lib/template';
 import styles from './page.module.css';
 
-const tab = site.abas.find((aba) => aba.id === 'alura')!;
+const tab = site.abas.find((aba) => aba.id === 'cursos')!;
 
 export const metadata: Metadata = {
   title: tab.label,
-  description: site.alura.descricao,
+  description: site.cursos.descricao,
 };
+
+/** Só o que o título da parte usa vai para o navegador. */
+const coursePart = ({ number, title, tone }: CoursePart): CoursePart => ({
+  number,
+  title,
+  tone,
+});
+
+const phases: PhaseCourses[] = (
+  [
+    { phase: 1, title: stagePlan.phase1.title },
+    { phase: 2, title: stagePlan.phase2.title },
+    { phase: 'continua', title: stagePlan.continuous.title },
+  ] as const
+).map(({ phase, title }) => ({
+  phase,
+  title,
+  hours: hoursByPhase(phase),
+  parts: parts
+    .filter((part) => part.phase === phase)
+    .map((part) => ({
+      part: coursePart(part),
+      courses: coursesByPart(part.number),
+    })),
+}));
+
+const topicTitles = new Map(
+  parts.flatMap((part) => part.topics.map(({ id, title }) => [id, title])),
+);
+const free = parts
+  .map((part) => ({
+    part: coursePart(part),
+    courses: freeCourses
+      .filter((course) => course.partNumber === part.number)
+      // lib/content.ts garante que os tópicos existem.
+      .map((course) => ({
+        course,
+        topics: course.topics.map((id) => topicTitles.get(id)!),
+      })),
+  }))
+  .filter(({ courses }) => courses.length > 0);
 
 // "Ver tópicos" da trilha abre no roadmap o primeiro tópico da parte dela.
 // lib/content.ts garante que a parte existe.
@@ -32,7 +76,7 @@ const trackPart = parts.find(
 const trackTopicId = trackPart.topics[0]?.id;
 
 export default function Page() {
-  const labels = site.alura;
+  const labels = site.cursos;
   const rotulos = site.rotulos;
   const newTabLabel = rotulos.novaAba;
 
@@ -41,21 +85,26 @@ export default function Page() {
       <main className={styles.main}>
         <p className={styles.lead}>{labels.lead}</p>
 
-        <AluraStudy
-          sections={coursesByPart(parts, aluraCourses)}
-          courses={aluraCourses}
-          careers={aluraCareers}
-          totalHours={aluraTotalHours}
+        <Suspense>
+          <OriginWatcher />
+        </Suspense>
+        <CourseStudy
+          phases={phases}
+          free={free}
+          plan={{ courses: coursesByPhase(1), hours: hoursByPhase(1) }}
           labels={labels}
-          loadLabels={rotulos.carga}
-          newTabLabel={newTabLabel}
+          siteLabels={{
+            novaAba: newTabLabel,
+            carga: rotulos.carga,
+            statusCurso: rotulos.statusCurso,
+          }}
         />
 
         <RevealSection
           className={`${styles.section} ${styles.track}`}
-          aria-labelledby="alura-trilha"
+          aria-labelledby="cursos-trilha"
         >
-          <h2 id="alura-trilha" className={styles.heading}>
+          <h2 id="cursos-trilha" className={styles.heading}>
             <span className={styles.chip}>
               {continuousTrack.fromPart}–{continuousTrack.toPart}
             </span>{' '}
@@ -85,49 +134,15 @@ export default function Page() {
 
         <RevealSection
           className={styles.section}
-          aria-labelledby="alura-gratuitos"
+          aria-labelledby="cursos-certificacoes"
         >
-          <h2 id="alura-gratuitos" className={styles.heading}>
-            {labels.gratuitos.titulo}
-          </h2>
-          <div className={styles.free}>
-            {freeByPart(parts, freeResources).map(({ part, items }) => (
-              <div key={part.number} className={styles.freePart}>
-                <h3 className={styles.freeHeading}>
-                  <span className={styles.chip}>{part.number}</span>{' '}
-                  {part.title}
-                </h3>
-                <ul className={styles.freeList}>
-                  {items.map((item) => (
-                    <li key={item.id}>
-                      <ExternalLink href={item.url} newTabLabel={newTabLabel}>
-                        {item.name}
-                      </ExternalLink>
-                      <span className={styles.freeMeta}>
-                        {fillTemplate(labels.gratuitos.detalhe, {
-                          origem: item.provider,
-                          idioma: rotulos.idiomas[item.language],
-                        })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </RevealSection>
-
-        <RevealSection
-          className={styles.section}
-          aria-labelledby="alura-certificacoes"
-        >
-          <h2 id="alura-certificacoes" className={styles.heading}>
+          <h2 id="cursos-certificacoes" className={styles.heading}>
             {labels.certificacoes.titulo}
           </h2>
           <CertificationTable
             certifications={certifications}
             labels={labels.certificacoes}
-            labelledBy="alura-certificacoes"
+            labelledBy="cursos-certificacoes"
           />
         </RevealSection>
       </main>

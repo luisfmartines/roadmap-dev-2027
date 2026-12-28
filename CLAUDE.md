@@ -57,12 +57,14 @@ Nível sem nenhum tópico não aparece no filtro nem no contador do topo. O nív
 - O destaque "Agora" é a primeira etapa da fase 1 com item pendente e nunca aponta para a fase 2.
 - Nada de data, semana, mês ou hora de estudo nessa aba. `/trimestres` redireciona para `/etapas`.
 
-### Aba Estude na Alura
+### Aba Cursos (rota `/alura`)
 
-- `content/alura.ts`: cada curso tem `track` (`principal` ou `apoio`) e `topics` (ids dos tópicos que cobre). Totais, barras e "Próximo curso" contam só os principais (`mainCourses`, em `lib/alura.ts`); os de apoio ficam no bloco recolhido "Só se travar no tópico".
-- `hours: null` aparece como "carga não informada" e fica fora das somas.
-- `content/gratuitos.ts`: materiais fora da Alura, no bloco "Grátis, fora da Alura".
-- "Onde estudar", em cada tópico, sai do campo `topics` dos dois arquivos (`studyByTopic`). Todo tópico precisa de pelo menos um curso ou material. Ao mudar o `id` de um tópico, atualize também esses campos.
+- `content/cursos.ts` é a lista única do plano, com Alura e gratuitos juntos, e a única que as telas leem (por `lib/content.ts`). A ordem é a de `plan`. Os dados de cada curso ficam em `content/alura.ts` e `content/gratuitos.ts`. Não rode o Prettier nesses três arquivos: `plan` tem uma linha por parte e cada curso ocupa uma linha.
+- Todos os cursos têm o mesmo peso e o mesmo card (`CourseCard`), visíveis, por fase e por parte. Não crie rótulos como "apoio" nem bloco recolhido. A linha de baixo mostra `origin` e, só quando `hours` não é null, a carga.
+- Barra de progresso e "Próximo curso" contam `coursesByPhase(1)`; as horas vêm de `hoursByPhase` e são só da Alura. Nenhum número escrito à mão.
+- O filtro de origem fica em `?origem=alura` ou `?origem=gratuitos` (`lib/useUrlOrigin.ts`). "Gratuitos" troca a lista pela grade de `FreeCourseCard`.
+- `progress.courses` guarda o status de todos os cursos, inclusive gratuitos, e descarta na leitura os ids que saíram de `courses`.
+- "Onde estudar", em cada tópico, usa `coursesByTopic`, com o `CourseCard` compacto. Todo tópico precisa de pelo menos um curso. Ao mudar o `id` de um tópico, atualize o campo `topics` em `alura.ts` e `gratuitos.ts`.
 
 ### Trilha contínua de algoritmos
 

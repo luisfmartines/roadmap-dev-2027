@@ -6,7 +6,7 @@ function tabs(page: Page) {
   const nav = page.getByRole('navigation', { name: 'Seções do roadmap' });
   return {
     roadmap: nav.getByRole('link', { name: 'Roadmap' }),
-    alura: nav.getByRole('link', { name: 'Estude na Alura' }),
+    alura: nav.getByRole('link', { name: 'Cursos' }),
     etapas: nav.getByRole('link', { name: 'Etapas' }),
   };
 }
@@ -42,7 +42,7 @@ test('navega entre as 3 abas e a pílula acompanha', async ({ page }) => {
 
   await tab.alura.click();
   await expect(page).toHaveURL(/\/alura$/);
-  await expect(page).toHaveTitle('Estude na Alura · Roadmap Dev 2027');
+  await expect(page).toHaveTitle('Cursos · Roadmap Dev 2027');
   await expect(tab.alura).toHaveAttribute('aria-current', 'page');
   await expect(tab.roadmap).not.toHaveAttribute('aria-current');
   await expect.poll(() => pillMatches(tab.alura)).toBe(true);
@@ -282,12 +282,32 @@ test.describe('screenshots', () => {
     });
   });
 
-  test('Estude na Alura', async ({ page }) => {
+  test('Cursos', async ({ page }) => {
     await page.goto('/alura');
     await page.evaluate(() => document.fonts.ready);
     await hideDevIndicator(page);
-    await page.screenshot({ path: 'docs/screens/etapa-6-alura.png' });
+    await page.screenshot({
+      path: 'docs/screens/v4-cursos.png',
+      fullPage: true,
+    });
   });
+
+  for (const [name, width] of [
+    ['v4-gratuitos', 1280],
+    ['v4-gratuitos-celular', 375],
+  ] as const) {
+    test(`Gratuitos em ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/alura?origem=gratuitos');
+      await expect(page.getByTestId('free-card')).toHaveCount(31);
+      await page.evaluate(() => document.fonts.ready);
+      await hideDevIndicator(page);
+      await page.screenshot({
+        path: `docs/screens/${name}.png`,
+        fullPage: true,
+      });
+    });
+  }
 
   test('Etapas', async ({ page }) => {
     await page.goto('/etapas');
