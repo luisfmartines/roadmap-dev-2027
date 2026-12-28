@@ -158,7 +158,7 @@ test.describe('celular (375x812)', () => {
 
   // Em 320px o nome do curso não cabe em nenhuma fonte, então o teste não
   // depende da que o sistema usa.
-  test('o "Próximo curso" corta o nome longo sem alargar a página', async ({
+  test('o "Próximo curso" quebra o nome longo sem alargar a página', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 700 });

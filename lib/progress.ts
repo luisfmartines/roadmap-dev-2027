@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { courses } from '@/content/cursos';
-import type { Level, Part, Topic } from './schema';
+import type { Part, Topic } from './schema';
 import { BACKUP_KEY, STORAGE_KEY } from './storageKey';
 import { THEMES, type Theme } from './theme';
 
@@ -9,8 +9,6 @@ export { BACKUP_KEY, STORAGE_KEY };
 // Reexportado: os componentes de cliente já importam daqui.
 export { fillTemplate } from './template';
 
-export const LEVEL_FILTERS = ['todos', 'jr', 'pleno', 'senior'] as const;
-export type LevelFilter = (typeof LEVEL_FILTERS)[number];
 export type CourseStatus = 'todo' | 'doing' | 'done';
 
 export type Progress = {
@@ -19,8 +17,6 @@ export type Progress = {
   /** Número da parte ("01"…"16") → projeto feito. */
   projects: Record<string, boolean>;
   courses: Record<string, CourseStatus>;
-  /** Nível em destaque no roadmap. */
-  filter: LevelFilter;
   /** Tema escolhido; sem escolha, vale o do sistema. */
   theme?: Theme;
 };
@@ -31,12 +27,11 @@ const progressSchema = z.object({
   topics: z.record(z.string(), z.boolean()).catch({}),
   projects: z.record(z.string(), z.boolean()).catch({}),
   courses: z.record(z.string(), z.enum(['todo', 'doing', 'done'])).catch({}),
-  filter: z.enum(LEVEL_FILTERS).catch('todos'),
   theme: z.enum(THEMES).optional().catch(undefined),
 });
 
 export function emptyProgress(): Progress {
-  return { topics: {}, projects: {}, courses: {}, filter: 'todos' };
+  return { topics: {}, projects: {}, courses: {} };
 }
 
 // ——— Migração do formato salvo ———
@@ -106,8 +101,7 @@ function migrateTopicId(id: string): string | null {
 
 /**
  * Progresso da v1 → v2: troca os ids dos tópicos e os números dos projetos e
- * descarta o que não existe mais. Função pura; cursos, filtro e tema não
- * mudam.
+ * descarta o que não existe mais. Função pura; cursos e tema não mudam.
  */
 export function migrateProgressV1(progress: Progress): Progress {
   const topics: Record<string, boolean> = {};
@@ -283,13 +277,9 @@ function migrateToV4(
   return { ...progress, topics, projects: {} };
 }
 
-/**
- * Progresso da v2 → v4. O filtro "senior" vira "todos", porque não há mais
- * tópico Sênior e o chip some.
- */
+/** Progresso da v2 → v4. */
 export function migrateProgressV2(progress: Progress): Progress {
-  const filter = progress.filter === 'senior' ? 'todos' : progress.filter;
-  return { ...migrateToV4(progress, V2_TO_V4_TOPICS), filter };
+  return migrateToV4(progress, V2_TO_V4_TOPICS);
 }
 
 /** Progresso da v3 → v4. */
@@ -347,6 +337,12 @@ export function loadProgress(
         : undefined;
     const version = typeof saved === 'number' ? saved : 1;
     const upgraded = version < PROGRESS_SCHEMA_VERSION;
+    // O filtro de nível saiu do site, e o schema já o ignora: regrava sem ele.
+    const hasOldFilter =
+      version === PROGRESS_SCHEMA_VERSION &&
+      typeof data === 'object' &&
+      data !== null &&
+      'filter' in data;
     let progress = result.data;
     if (upgraded) {
       if (version < 2) progress = migrateProgressV1(progress);
@@ -356,7 +352,7 @@ export function loadProgress(
     const pruned = courseIds ? pruneCourses(progress, courseIds) : progress;
     return {
       progress: pruned,
-      migrated: upgraded || pruned !== progress,
+      migrated: upgraded || hasOldFilter || pruned !== progress,
       upgraded,
     };
   } catch {
@@ -484,15 +480,12 @@ export function createProgressStore(
         return { ...s, courses };
       });
     },
-    setFilter(filter: LevelFilter) {
-      update((s) => ({ ...s, filter }));
-    },
     setTheme(theme: Theme) {
       update((s) => ({ ...s, theme }));
     },
-    /** Zera tópicos, projetos e cursos. Filtro e tema são preferências: ficam. */
+    /** Zera tópicos, projetos e cursos. O tema é preferência: fica. */
     reset() {
-      update((s) => ({ ...emptyProgress(), filter: s.filter, theme: s.theme }));
+      update((s) => ({ ...emptyProgress(), theme: s.theme }));
     },
   };
 }
@@ -597,20 +590,4 @@ export function projectCount(parts: Part[], progress: Progress): Count {
     done: parts.filter((part) => progress.projects[part.number]).length,
     total: parts.length,
   };
-}
-
-export function levelCounts(
-  parts: Part[],
-  progress: Progress,
-): Record<Level, Count> {
-  const counts: Record<Level, Count> = {
-    jr: { done: 0, total: 0 },
-    pleno: { done: 0, total: 0 },
-    senior: { done: 0, total: 0 },
-  };
-  for (const topic of parts.flatMap((part) => part.topics)) {
-    counts[topic.level].total += 1;
-    if (progress.topics[topic.id]) counts[topic.level].done += 1;
-  }
-  return counts;
 }

@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
+  currentCourse,
   doneCount,
   matchesOrigin,
-  nextCourse,
+  partFromHash,
   sumHours,
   type CourseStatuses,
 } from '@/lib/courses';
@@ -55,18 +56,43 @@ describe('contagens', () => {
   });
 });
 
-describe('nextCourse', () => {
-  it('é o primeiro que não está Feito, inclusive gratuito', () => {
-    expect(nextCourse(plan, {})).toEqual(plan[0]);
-    // "Em andamento" ainda não é Feito.
-    expect(nextCourse(plan, { [plan[0]!.id]: 'doing' })).toEqual(plan[0]);
-    const next = nextCourse(plan, done(plan[0]!.id, plan[1]!.id));
-    expect(next).toMatchObject({ id: 'uv-projects', source: 'gratuito' });
+describe('currentCourse', () => {
+  const [first, second] = plan;
+  const phase2 = coursesByPhase(2);
+
+  it('sem nada em andamento, é o primeiro A fazer da fase 1', () => {
+    expect(currentCourse(courses, {})).toEqual({ course: first, doing: false });
+    const next = currentCourse(courses, done(first!.id, second!.id));
+    expect(next?.course).toMatchObject({
+      id: 'uv-projects',
+      source: 'gratuito',
+    });
   });
 
-  it('é null com a fase 1 toda feita: não passa para a fase 2', () => {
-    expect(nextCourse(plan, done(...plan.map((c) => c.id)))).toBeNull();
+  it('o primeiro Em andamento, na ordem do plano e em qualquer fase, vem antes', () => {
+    const later = phase2[0]!;
+    expect(currentCourse(courses, { [later.id]: 'doing' })).toEqual({
+      course: later,
+      doing: true,
+    });
+    expect(
+      currentCourse(courses, { [later.id]: 'doing', [plan[20]!.id]: 'doing' }),
+    ).toEqual({ course: plan[20], doing: true });
   });
+
+  it('com a fase 1 toda feita é null, a menos que haja um em andamento', () => {
+    const all = done(...plan.map((c) => c.id));
+    expect(currentCourse(courses, all)).toBeNull();
+    expect(
+      currentCourse(courses, { ...all, [phase2[3]!.id]: 'doing' })?.course,
+    ).toEqual(phase2[3]);
+  });
+});
+
+it('partFromHash lê só "#parte-NN"', () => {
+  expect(partFromHash('#parte-03')).toBe('03');
+  expect(partFromHash('#curso-x')).toBeNull();
+  expect(partFromHash('')).toBeNull();
 });
 
 describe('filtro de origem', () => {

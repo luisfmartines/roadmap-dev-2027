@@ -53,6 +53,7 @@ const template = (...keys: string[]) =>
 
 export const siteSchema = z.strictObject({
   titulo: text,
+  /** Só na imagem de compartilhamento (opengraph-image.tsx). */
   subtitulo: text,
   /** Resumo para buscadores e compartilhamento. */
   descricao: text,
@@ -78,17 +79,22 @@ export const siteSchema = z.strictObject({
   cursos: z.strictObject({
     descricao: text,
     lead: text,
-    /** Topo: só a fase 1, com o botão "Próximo curso". */
+    /** Topo: só a fase 1, com o cartão "Próximo curso". */
     topo: z.strictObject({
       /** Ex.: "63 cursos na fase 1 · 393h de cursos da Alura". */
       totais: template('itens', 'carga'),
       progresso: template('feitos', 'total'),
       /** aria-label da barra de progresso. */
       barra: text,
+      /** Rótulo do cartão quando o curso ainda está A fazer. */
       proximo: text,
-      /** Linha abaixo do botão com o item da vez, ex.: "1. Linux". */
-      item: template('ordem', 'curso'),
-      /** No lugar do botão quando a fase 1 está toda feita. */
+      /** O mesmo, com o curso Em andamento. */
+      continuar: text,
+      /** Início da última linha do cartão, ex.: "Parte 01". */
+      parte: template('parte'),
+      /** Link do cartão para o site do curso. */
+      abrir: text,
+      /** No lugar do curso quando a fase 1 está toda feita. */
       tudoFeito: text,
     }),
     /** Chips de origem, guardados em ?origem=. */
@@ -215,16 +221,7 @@ export const siteSchema = z.strictObject({
       /** aria-label do checkbox de tópico e de projeto. */
       marcarFeito: template('titulo'),
       resumo: template('feitos', 'total', 'projetosFeitos', 'projetos'),
-      /** Um item do progresso por nível, ex.: "Jr 12/40". */
-      porNivel: template('nivel', 'feitos', 'total'),
       barraTotal: text,
-      filtro: z.strictObject({
-        rotulo: text,
-        todos: text,
-        jr: text,
-        pleno: text,
-        senior: text,
-      }),
       zerar: z.strictObject({
         botao: text,
         titulo: text,

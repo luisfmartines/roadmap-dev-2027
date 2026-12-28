@@ -80,7 +80,11 @@ test.describe('sistema no escuro', () => {
         await expect(page.getByTestId('free-card')).toHaveCount(31);
       }
       // Abre o que estiver fechado, para o axe ver todo o conteúdo.
-      if (path === '/etapas') {
+      if (path === '/etapas' || path === '/alura') {
+        if (path === '/alura') {
+          // Já leu o progresso: o cartão da parte atual abriu.
+          await expect(page.getByTestId('next-course')).toBeVisible();
+        }
         await page
           .locator('main [aria-expanded="false"]')
           .evaluateAll((triggers: HTMLElement[]) =>

@@ -243,7 +243,9 @@ for (const start of ['/etapas', '/']) {
 
 test('o status de um curso persiste após recarregar', async ({ page }) => {
   await page.goto('/alura');
-  const group = page.getByRole('group', { name: /^Status de / }).first();
+  // O seletor do card na lista; o "Próximo curso" tem um igual.
+  const list = page.locator('#parte-01');
+  const group = list.getByRole('group', { name: /^Status de / }).first();
   const name = await group.getAttribute('aria-label');
   const doing = group.getByRole('button', { name: 'Em andamento' });
 
@@ -255,7 +257,7 @@ test('o status de um curso persiste após recarregar', async ({ page }) => {
   await expect(doing).toHaveAttribute('aria-pressed', 'true');
 
   await page.reload();
-  const same = page.getByRole('group', { name: name! });
+  const same = list.getByRole('group', { name: name! });
   await expect(
     same.getByRole('button', { name: 'Em andamento' }),
   ).toHaveAttribute('aria-pressed', 'true');

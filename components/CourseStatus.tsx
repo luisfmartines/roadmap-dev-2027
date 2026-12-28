@@ -13,16 +13,25 @@ type Props = {
   /** aria-label do grupo, ex.: "Status de Formação Next.js". */
   label: string;
   options: Labels['statusCurso'];
+  /** false dentro de um cartão fechado: a pílula espera para ser medida. */
+  visible?: boolean;
 };
 
 /**
- * Seletor de três estados no desenho do filtro de nível: botões com
+ * Seletor de três estados no desenho do FilterChips: botões com
  * aria-pressed e a pílula deslizante, com a cor do estado.
  */
-export function CourseStatus({ value, onChange, label, options }: Props) {
+export function CourseStatus({
+  value,
+  onChange,
+  label,
+  options,
+  visible = true,
+}: Props) {
   const { listRef, style, ready } = useSlidingPill<HTMLDivElement>(
     'button[aria-pressed="true"]',
     value,
+    visible,
   );
 
   return (

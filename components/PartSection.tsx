@@ -80,9 +80,6 @@ function TopicColumn({
             doneLabel={fillTemplate(labels.progresso.marcarFeito, {
               titulo: topic.title,
             })}
-            dimmed={
-              progress.filter !== 'todos' && progress.filter !== topic.level
-            }
             panel={panel}
             ref={topicRef(topic.id, side, 'card')}
             headerRef={topicRef(topic.id, side, 'header')}

@@ -19,8 +19,10 @@ export const site = siteSchema.parse({
       progresso: '{feitos} de {total} feitos',
       barra: 'Progresso dos cursos da fase 1',
       proximo: 'Próximo curso',
-      item: '{ordem}. {curso}',
-      tudoFeito: 'Fase 1 toda feita. Bom trabalho!',
+      continuar: 'Continue de onde parou',
+      parte: 'Parte {parte}',
+      abrir: 'Abrir curso',
+      tudoFeito: 'Fase 1 concluída',
     },
     filtro: {
       rotulo: 'Filtrar cursos por origem',
@@ -29,7 +31,7 @@ export const site = siteSchema.parse({
       gratuitos: 'Gratuitos',
     },
     fases: {
-      2: '{carga} de cursos da Alura · escolha o que precisar',
+      2: '{carga} de cursos da Alura',
       continua: '{carga} de cursos da Alura',
     },
     parte: '{feitos} de {total} feitos',
@@ -85,7 +87,7 @@ export const site = siteSchema.parse({
     },
     fases: {
       1: 'Fase 1 · Entrar como júnior',
-      2: 'Fase 2 · Crescer até pleno (escolha o que precisar)',
+      2: 'Fase 2 · Crescer até pleno',
       continua: 'Contínuas',
     },
     partes: {
@@ -111,15 +113,7 @@ export const site = siteSchema.parse({
       marcarFeito: 'Marcar {titulo} como feito',
       resumo:
         '{feitos} de {total} tópicos · {projetosFeitos} de {projetos} projetos',
-      porNivel: '{nivel} {feitos}/{total}',
       barraTotal: 'Progresso da fase 1',
-      filtro: {
-        rotulo: 'Filtrar tópicos por nível',
-        todos: 'Todos',
-        jr: 'Jr',
-        pleno: 'Pleno',
-        senior: 'Sênior',
-      },
       zerar: {
         botao: 'Zerar progresso',
         titulo: 'Zerar todo o progresso?',

@@ -13,7 +13,7 @@ Um plano de estudos para Engenheiro de IA em duas fases, entrar como júnior e c
 - **O que é:** um site em Next.js 16 e React 19, com TypeScript estrito, publicado na Vercel. Não tem login nem banco de dados.
 - **Interface feita à mão:** animações, curvas SVG, painel arrastável e ícones são próprios. As únicas dependências de produção são Next.js, React e Zod.
 - **Acessibilidade testada:** as três páginas passam pelo axe (WCAG 2.2 AA) nos temas claro e escuro, e a navegação por teclado tem testes.
-- **Testes:** 274 de unidade e componente e 78 cenários no navegador, todos rodando no CI a cada pull request.
+- **Testes:** 281 de unidade e componente e 85 cenários no navegador, todos rodando no CI a cada pull request.
 
 ## Funcionalidades
 
@@ -25,8 +25,8 @@ Um plano de estudos para Engenheiro de IA em duas fases, entrar como júnior e c
 - Um aviso antes da etapa 02 lembra a trilha contínua de algoritmos: de 2 a 3 problemas por semana.
 - Cada tópico abre no lugar, com resumo, tags, links com imagem de prévia e a lista "Onde estudar", com os cursos da Alura e gratuitos que cobrem o assunto.
 - Cada projeto prático traz requisitos, stack e entregável.
-- Tópicos e projetos podem ser marcados como feitos. O topo mostra o total e o progresso por nível da fase 1; a fase 2 e as contínuas têm contador próprio.
-- O filtro destaca os tópicos de nível júnior ou pleno sem mudar nada de lugar.
+- Tópicos e projetos podem ser marcados como feitos. O topo mostra o total da fase 1; a fase 2 e as contínuas têm contador próprio.
+- Um selo ao lado de cada tópico diz se ele é de nível júnior ou pleno.
 - O tópico aberto vai para a URL, então dá para compartilhar o link direto: [`/?topic=02-fastapi`](https://roadmap-dev-2027.vercel.app/?topic=02-fastapi).
 
 ### Cursos
@@ -36,7 +36,9 @@ Um plano de estudos para Engenheiro de IA em duas fases, entrar como júnior e c
 ![Visualização Gratuitos da página Cursos, com os cards em grade, separados por parte](docs/screens/v4-gratuitos.png)
 
 - São 101 cursos em uma lista só: 70 da Alura e 31 gratuitos, na ordem de estudo, separados por fase e por parte.
-- A barra de progresso e o botão "Próximo curso" contam os 63 cursos da fase 1, que somam 393 horas na Alura. A fase 2 mostra a própria carga, para escolher o que precisar.
+- Cada parte é um cartão que abre e fecha. Ao entrar, só o da parte atual já vem aberto.
+- O "Próximo curso" mostra o que está em andamento ou, sem nenhum, o primeiro a fazer da fase 1, com o link do curso e o seletor de status.
+- A barra de progresso conta os 63 cursos da fase 1, que somam 393 horas na Alura. A fase 2 mostra a própria carga.
 - Cada curso pode estar a fazer, em andamento ou feito.
 - O filtro "Todos · Alura · Gratuitos" fica na URL. "Gratuitos" abre uma grade de cards com quem oferece, o tipo e os tópicos que o curso ensina: [`/alura?origem=gratuitos`](https://roadmap-dev-2027.vercel.app/alura?origem=gratuitos).
 - Uma tabela de certificações traz preço e prioridade.

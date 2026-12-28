@@ -32,8 +32,6 @@ type Props = {
   onDoneChange: (done: boolean) => void;
   /** aria-label do checkbox, já com o título. */
   doneLabel: string;
-  /** Fora do nível filtrado: esmaecido, mas no mesmo lugar e clicável. */
-  dimmed?: boolean;
   panel?: TopicPanel;
   ref?: Ref<HTMLElement>;
   /** O conector mira o centro do cabeçalho, que não muda ao expandir. */
@@ -50,7 +48,6 @@ export function TopicCard({
   done,
   onDoneChange,
   doneLabel,
-  dimmed = false,
   panel,
   ref,
   headerRef,
@@ -67,7 +64,6 @@ export function TopicCard({
       ref={ref}
       data-open={(open && !asSheet) || undefined}
       data-done={done || undefined}
-      data-dimmed={dimmed || undefined}
       style={{ '--tone-soft': `var(--${tone}-100)` } as CSSProperties}
     >
       <header className={styles.header} ref={headerRef}>

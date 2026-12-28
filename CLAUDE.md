@@ -40,13 +40,13 @@ Contínuas (`phase: 'continua'`, `label: 'Trilha'`, 7 tópicos)
 
 `phase` diz como a parte é estudada: `1` são as etapas obrigatórias, em sequência; `2` são módulos à escolha, conforme a necessidade; `'continua'` são as trilhas que correm em paralelo. Substitui o antigo `stage`. O schema exige o `label` da fase e só aceita as prioridades `escolha` e `por último` na fase 2.
 
-O progresso do topo (contador, barra e níveis) conta só a fase 1. A fase 2 e as contínuas têm contador próprio, no título de cada uma na aba Roadmap (`PhaseHeading`). O filtro de nível vale para o roadmap inteiro.
+O progresso do topo (contador e barra) conta só a fase 1. A fase 2 e as contínuas têm contador próprio, no título de cada uma na aba Roadmap (`PhaseHeading`). Não há filtro de nível: os selos Jr e Pleno ficam só ao lado de cada tópico.
 
 O prefixo do `id` e o `code` de cada tópico seguem o número da parte (ex.: `06-tool-calling`, `06.1`). Ao renumerar uma parte, atualize também `content/alura.ts` e `content/gratuitos.ts` (`partNumber` e `topics`) e `content/stages.ts` (`after` dos marcos).
 
 O último item de `requirements` de cada projeto é o critério de conclusão e começa com "Pronto quando: ". `repository` diz onde o projeto vive.
 
-Nível sem nenhum tópico não aparece no filtro nem no contador do topo. O nível `senior` continua no schema.
+O nível `senior` continua no schema.
 
 ### Aba Etapas
 
@@ -60,8 +60,10 @@ Nível sem nenhum tópico não aparece no filtro nem no contador do topo. O nív
 ### Aba Cursos (rota `/alura`)
 
 - `content/cursos.ts` é a lista única do plano, com Alura e gratuitos juntos, e a única que as telas leem (por `lib/content.ts`). A ordem é a de `plan`. Os dados de cada curso ficam em `content/alura.ts` e `content/gratuitos.ts`. Não rode o Prettier nesses três arquivos: `plan` tem uma linha por parte e cada curso ocupa uma linha.
-- Todos os cursos têm o mesmo peso e o mesmo card (`CourseCard`), visíveis, por fase e por parte. Não crie rótulos como "apoio" nem bloco recolhido. A linha de baixo mostra `origin` e, só quando `hours` não é null, a carga.
-- Barra de progresso e "Próximo curso" contam `coursesByPhase(1)`; as horas vêm de `hoursByPhase` e são só da Alura. Nenhum número escrito à mão.
+- Todos os cursos têm o mesmo peso e o mesmo card (`CourseCard`), por fase e por parte. Não crie rótulos como "apoio". A linha de baixo mostra `origin` e, só quando `hours` não é null, a carga.
+- Cada parte é um cartão que abre e fecha (`Collapse`), com vários abertos ao mesmo tempo. Ao carregar, só abre o da parte atual, mais o pedido em `#parte-NN` (link "Ver cursos" do roadmap). Quando a parte atual muda, o cartão dela abre; nenhum fecha sozinho. "Gratuitos" continua em grade, aberta.
+- `currentCourse` (`lib/courses.ts`) decide o "Próximo curso" (`NextCourse`) e a parte atual: o primeiro Em andamento, em qualquer fase; senão, o primeiro A fazer da fase 1. Não calcule um dos dois por outro caminho.
+- A barra de progresso conta `coursesByPhase(1)`; as horas vêm de `hoursByPhase` e são só da Alura. Nenhum número escrito à mão.
 - O filtro de origem fica em `?origem=alura` ou `?origem=gratuitos` (`lib/useUrlOrigin.ts`). "Gratuitos" troca a lista pela grade de `FreeCourseCard`.
 - `progress.courses` guarda o status de todos os cursos, inclusive gratuitos, e descarta na leitura os ids que saíram de `courses`.
 - "Onde estudar", em cada tópico, usa `coursesByTopic`, com o `CourseCard` compacto. Todo tópico precisa de pelo menos um curso. Ao mudar o `id` de um tópico, atualize o campo `topics` em `alura.ts` e `gratuitos.ts`.

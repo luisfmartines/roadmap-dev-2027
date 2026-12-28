@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Page from '@/app/alura/page';
 import {
@@ -17,8 +17,18 @@ vi.mock('next/navigation', () => ({
 const plan = coursesByPhase(1);
 const [first, second] = plan;
 
-const statusOf = (name: string) =>
-  within(screen.getByRole('group', { name: `Status de ${name}` }));
+/** Seletor do card na lista; o do "Próximo curso" fica em `next()`. */
+const statusOf = (id: string) =>
+  within(within(row(id)).getByRole('group', { hidden: true }));
+const next = () => screen.getByTestId('next-course');
+const mark = (id: string, name: string) =>
+  fireEvent.click(statusOf(id).getByRole('button', { name, hidden: true }));
+const toggleOf = (part: string) =>
+  document.querySelector<HTMLButtonElement>(`#parte-${part} h3 button`)!;
+const openParts = () =>
+  [...document.querySelectorAll('[id^="parte-"] h3 button')]
+    .filter((button) => button.getAttribute('aria-expanded') === 'true')
+    .map((button) => button.closest('section')!.id.slice(-2));
 const filter = (name: string) =>
   within(
     screen.getByRole('group', { name: 'Filtrar cursos por origem' }),
@@ -42,15 +52,18 @@ describe('aba Cursos', () => {
     expect(screen.getByTestId('course-progress')).toHaveTextContent(
       '0 de 63 feitos',
     );
-    expect(screen.getByTestId('next-course')).toHaveTextContent(
-      `Próximo curso1. ${first!.name}`,
-    );
+    const card = within(next());
+    expect(card.getByText('Próximo curso')).toBeInTheDocument();
+    expect(card.getByText('Parte 01 · Alura · 12h')).toBeInTheDocument();
+    expect(card.getByRole('button', { name: first!.name })).toBeInTheDocument();
+    const link = card.getByRole('link', { name: /^Abrir curso/ });
+    expect(link).toHaveAttribute('href', first!.url);
+    expect(link).toHaveAttribute('target', '_blank');
   });
 
-  it('lista os 101 cursos por fase e parte, na ordem do arquivo e sem recolher nada', () => {
-    const { container } = render(<Page />);
+  it('lista os 101 cursos por fase e parte, na ordem do arquivo, um cartão por parte', () => {
+    render(<Page />);
     expect(cardIds()).toEqual(courses.map((c) => `curso-${c.id}`));
-    expect(container.querySelector('[aria-expanded], [inert]')).toBeNull();
 
     const phases = [
       ['Fase 1 · Entrar como júnior', 1],
@@ -64,14 +77,17 @@ describe('aba Cursos', () => {
         within(region)
           .getAllByRole('heading', { level: 3 })
           .map((h) => h.textContent),
-      ).toEqual(own.map((part) => `${part.number} ${part.title}`));
+      ).toEqual(
+        own.map(
+          (part) =>
+            `${part.number} ${part.title} 0 de ${coursesByPart(part.number).length} feitos`,
+        ),
+      );
       expect(within(region).getAllByTestId('course-card')).toHaveLength(
         coursesByPhase(phase).length,
       );
     }
-    expect(
-      screen.getByText('253h de cursos da Alura · escolha o que precisar'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('253h de cursos da Alura')).toBeInTheDocument();
     expect(screen.getByText('23h de cursos da Alura')).toBeInTheDocument();
   });
 
@@ -101,17 +117,13 @@ describe('aba Cursos', () => {
     render(<Page />);
     const free = plan.find((c) => c.source === 'gratuito')!;
     for (const course of [first!, second!, free]) {
-      fireEvent.click(
-        statusOf(course.name).getByRole('button', { name: 'Feito' }),
-      );
+      mark(course.id, 'Feito');
     }
     expect(row(free.id)).toHaveAttribute('data-status', 'done');
     expect(screen.getByTestId('course-progress')).toHaveTextContent(
       '3 de 63 feitos',
     );
-    expect(screen.getByTestId('next-course')).toHaveTextContent(
-      `4. ${plan[3]!.name}`,
-    );
+    expect(next()).toHaveTextContent(plan[3]!.name);
     expect(
       within(document.getElementById('parte-01')!).getByTestId('part-summary'),
     ).toHaveTextContent(`3 de ${coursesByPart('01').length} feitos`);
@@ -125,22 +137,73 @@ describe('aba Cursos', () => {
   it('curso da fase 2 não conta no progresso', () => {
     render(<Page />);
     const [course] = coursesByPhase(2);
-    fireEvent.click(
-      statusOf(course!.name).getByRole('button', { name: 'Feito' }),
-    );
+    mark(course!.id, 'Feito');
     expect(row(course!.id)).toHaveAttribute('data-status', 'done');
     expect(screen.getByTestId('course-progress')).toHaveTextContent(
       '0 de 63 feitos',
     );
   });
 
-  it('troca o botão por um aviso quando a fase 1 está toda feita', () => {
+  it('com a fase 1 toda feita mostra o aviso, sem botão, e nada abre', () => {
     for (const course of plan) progressStore.setCourse(course.id, 'done');
     render(<Page />);
     expect(screen.queryByTestId('next-course')).toBeNull();
+    expect(screen.queryByText('Abrir curso')).toBeNull();
+    expect(screen.getByText('Fase 1 concluída')).toBeInTheDocument();
+    expect(openParts()).toEqual([]);
+  });
+
+  it('sem carga informada, mostra só a parte e a origem', () => {
+    const free = plan.find((c) => c.source === 'gratuito')!;
+    progressStore.setCourse(free.id, 'doing');
+    render(<Page />);
     expect(
-      screen.getByText('Fase 1 toda feita. Bom trabalho!'),
+      within(next()).getByText(`Parte ${free.partNumber} · ${free.origin}`),
     ).toBeInTheDocument();
+  });
+
+  it('concluir pelo cartão mostra o seguinte no lugar, com o foco no seletor', () => {
+    render(<Page />);
+    const button = within(next()).getByRole('button', { name: 'Feito' });
+    button.focus();
+    fireEvent.click(button);
+    expect(next()).toHaveTextContent(second!.name);
+    expect(row(first!.id)).toHaveAttribute('data-status', 'done');
+    expect(within(next()).getByRole('button', { name: 'Feito' })).toHaveFocus();
+  });
+
+  it('abre só a parte atual; em andamento vale em qualquer fase', () => {
+    const course = coursesByPhase(2)[0]!;
+    progressStore.setCourse(course.id, 'doing');
+    render(<Page />);
+    expect(next()).toHaveTextContent(`Continue de onde parou${course.name}`);
+    expect(openParts()).toEqual([course.partNumber]);
+  });
+
+  it('abre a parte nova quando a atual muda, sem fechar nenhuma', () => {
+    render(<Page />);
+    expect(openParts()).toEqual(['01']);
+    fireEvent.click(toggleOf('05'));
+    expect(openParts()).toEqual(['01', '05']);
+    for (const course of coursesByPart('01')) mark(course.id, 'Feito');
+    expect(openParts()).toEqual(['01', '02', '05']);
+    fireEvent.click(toggleOf('02'));
+    expect(openParts()).toEqual(['01', '05']);
+  });
+
+  it('o fechado fica inert, ligado ao botão por aria-controls', () => {
+    render(<Page />);
+    const content = (part: string) =>
+      document.getElementById(toggleOf(part).getAttribute('aria-controls')!)!;
+    expect(content('01').closest('[inert]')).toBeNull();
+    expect(content('02').closest('[inert]')).not.toBeNull();
+    expect(content('02')).toContainElement(row(coursesByPart('02')[0]!.id));
+  });
+
+  it('o link "#parte-03" abre também a parte pedida', () => {
+    window.history.replaceState(null, '', '/alura#parte-03');
+    render(<Page />);
+    expect(openParts()).toEqual(['01', '03']);
   });
 
   it('o filtro guarda a origem na URL e troca a lista', () => {
@@ -200,14 +263,26 @@ describe('aba Cursos', () => {
     }
   });
 
-  it('"Próximo curso" rola e foca o card, saindo do filtro que o esconde', () => {
-    window.history.replaceState(null, '', '/alura?origem=gratuitos');
-    render(<Page />);
-    fireEvent.click(screen.getByTestId('next-course'));
-    expect(window.location.search).toBe('');
-    const card = row(first!.id);
-    expect(card).toHaveAttribute('data-next');
-    expect(card.scrollIntoView).toHaveBeenCalled();
-    expect(within(card).getByRole('link')).toHaveFocus();
+  it('o nome no "Próximo curso" abre a parte e foca o card, saindo do filtro que o esconde', () => {
+    vi.useFakeTimers();
+    try {
+      window.history.replaceState(null, '', '/alura?origem=gratuitos');
+      render(<Page />);
+      const name = within(next()).getByRole('button', { name: first!.name });
+      fireEvent.click(name);
+      expect(window.location.search).toBe('');
+
+      fireEvent.click(toggleOf('01'));
+      expect(openParts()).toEqual([]);
+      fireEvent.click(name);
+      expect(openParts()).toEqual(['01']);
+      const card = row(first!.id);
+      expect(card).toHaveAttribute('data-next');
+      expect(within(card).getByRole('link')).toHaveFocus();
+      act(() => void vi.runAllTimers());
+      expect(card.scrollIntoView).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -6,7 +6,6 @@ import {
   createProgressStore,
   emptyProgress,
   fillTemplate,
-  levelCounts,
   loadProgress,
   migrateProgressV1,
   migrateProgressV2,
@@ -125,26 +124,26 @@ describe('progresso', () => {
         schemaVersion: 4,
         topics: { [topic.id]: true },
         courses: { x: 'talvez' },
-        filter: 'estagiario',
+        theme: 'neon',
       }),
     );
     expect(progress.topics).toEqual({ [topic.id]: true });
     expect(progress.courses).toEqual({});
-    expect(progress.filter).toBe('todos');
+    expect(progress.theme).toBeUndefined();
   });
 
-  it('zera o progresso e mantém o filtro', () => {
+  it('zera o progresso e mantém o tema', () => {
     const store = createProgressStore(() => memoryStorage());
     store.setTopic(topic.id, true);
     store.setProject(part.number, true);
     store.setCourse('nestjs', 'done');
-    store.setFilter('pleno');
+    store.setTheme('dark');
 
     store.reset();
 
     expect(store.getSnapshot()).toEqual({
       ...emptyProgress(),
-      filter: 'pleno',
+      theme: 'dark',
     });
   });
 
@@ -201,7 +200,6 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
     },
     projects: { '00': true, '07': true, '08': true, '10': true, '11': true },
     courses: { 'nodejs-event-loop': 'doing' },
-    filter: 'pleno',
     theme: 'dark',
   };
 
@@ -217,7 +215,6 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
     },
     projects: { '00': true, '09': true, '11': true, '07': true },
     courses: { 'nodejs-event-loop': 'doing' },
-    filter: 'pleno',
     theme: 'dark',
   };
 
@@ -232,7 +229,6 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
     },
     projects: { '00': true, '05': true },
     courses: { 'nodejs-event-loop': 'doing' },
-    filter: 'pleno',
     theme: 'dark',
   };
 
@@ -247,7 +243,6 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
     // O número das partes mudou de assunto: nenhum projeto continua.
     projects: {},
     courses: { 'nodejs-event-loop': 'doing' },
-    filter: 'pleno',
     theme: 'dark',
   };
 
@@ -264,10 +259,12 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
   });
 
   it('lê dado da v1, da v2 e da v3 já como v4', () => {
-    expect(parseProgress(JSON.stringify(v1))).toEqual(v4);
+    // Dados antigos trazem o filtro de nível, que saiu do site.
+    const filter = 'pleno';
+    expect(parseProgress(JSON.stringify({ ...v1, filter }))).toEqual(v4);
     for (const saved of [
-      { schemaVersion: 2, ...v2 },
-      { schemaVersion: 3, ...v3 },
+      { schemaVersion: 2, ...v2, filter },
+      { schemaVersion: 3, ...v3, filter },
     ]) {
       expect(loadProgress(JSON.stringify(saved))).toEqual({
         progress: v4,
@@ -275,11 +272,6 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
         upgraded: true,
       });
     }
-  });
-
-  it('v2 → v4: o filtro Sênior, que sumiu, vira Todos', () => {
-    const progress: Progress = { ...emptyProgress(), filter: 'senior' };
-    expect(migrateProgressV2(progress).filter).toBe('todos');
   });
 
   it.each([
@@ -376,7 +368,6 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
         topics: { '02-fastapi': true, '02-design-apis-rest': true },
         projects: {},
         courses: { 'nodejs-event-loop': 'done' },
-        filter: 'jr',
       });
     });
 
@@ -474,7 +465,6 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
         topics,
         projects: {},
         courses,
-        filter: 'jr',
       });
       expect(storage.getItem(BACKUP_KEY)).toBe(old);
     },
@@ -487,7 +477,6 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
       topics: { '03-iam': true, '09-lgpd': true, '05-chat-streaming': true },
       projects: { '01': true, '09': true },
       courses: { 'nodejs-event-loop': 'done' },
-      filter: 'pleno',
     });
     const storage = memoryStorage({ [STORAGE_KEY]: raw });
     const snapshot = createProgressStore(() => storage).getSnapshot();
@@ -497,6 +486,21 @@ describe('migração do progresso salvo (v1 → v2 → v4 e v3 → v4)', () => {
     });
     expect(storage.getItem(STORAGE_KEY)).toBe(raw);
     expect(storage.getItem(BACKUP_KEY)).toBeNull();
+  });
+
+  it('tira o filtro de nível salvo e mantém todo o resto', () => {
+    const saved = {
+      schemaVersion: 4,
+      topics: { '03-iam': true },
+      projects: { '01': true },
+      courses: { 'nodejs-event-loop': 'doing' },
+      theme: 'dark',
+    };
+    const storage = memoryStorage({
+      [STORAGE_KEY]: JSON.stringify({ ...saved, filter: 'pleno' }),
+    });
+    createProgressStore(() => storage).getSnapshot();
+    expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toEqual(saved);
   });
 
   it('não faz cópia de dado que já é da v4', () => {
@@ -622,21 +626,13 @@ describe('contagens', () => {
     });
   });
 
-  it('totais do topo e por nível', () => {
+  it('totais do topo', () => {
     const all = parts.flatMap((p) => p.topics);
     expect(topicCount(parts, progress)).toEqual({
       done: part.topics.length,
       total: all.length,
     });
     expect(projectCount(parts, progress)).toEqual({ done: 1, total: 16 });
-
-    const levels = levelCounts(parts, progress);
-    expect(levels.jr.total + levels.pleno.total + levels.senior.total).toBe(
-      all.length,
-    );
-    expect(levels.jr.done + levels.pleno.done + levels.senior.done).toBe(
-      part.topics.length,
-    );
   });
 
   it('fillTemplate troca os marcadores', () => {

@@ -2,13 +2,6 @@
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 6px;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-
-/* Filtro de nível: só opacity, o cartão não sai do layout e as curvas não
-   mudam. */
-.card[data-dimmed] {
-  opacity: 0.35;
 }
 
 .header {

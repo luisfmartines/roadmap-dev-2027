@@ -22,7 +22,7 @@ describe('Roadmap', () => {
     const headings = screen.getAllByTestId('phase-heading');
     expect(headings.map((el) => el.textContent)).toEqual([
       'Fase 1 · Entrar como júnior',
-      'Fase 2 · Crescer até pleno (escolha o que precisar)0 de 33 tópicos · 0 de 6 projetos',
+      'Fase 2 · Crescer até pleno0 de 33 tópicos · 0 de 6 projetos',
       'Contínuas0 de 7 tópicos · 0 de 2 projetos',
     ]);
     const nodes = screen.getAllByTestId('part-node');
