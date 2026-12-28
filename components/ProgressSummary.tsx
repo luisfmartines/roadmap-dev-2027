@@ -3,6 +3,7 @@
 import {
   fillTemplate,
   levelCounts,
+  partsOfPhase,
   projectCount,
   topicCount,
   useProgress,
@@ -11,18 +12,28 @@ import type { Labels, Level, Part } from '@/lib/schema';
 import { LevelFilter } from './LevelFilter';
 import styles from './ProgressSummary.module.css';
 
-type Props = { parts: Part[]; labels: Labels['progresso'] };
+type Props = {
+  /** Todas as partes: o contador usa a fase 1; o filtro, todas. */
+  parts: Part[];
+  labels: Labels['progresso'];
+};
 
 const LEVELS: Level[] = ['jr', 'pleno', 'senior'];
 
-/** Contador do topo: total, barra fina, progresso por nível e o filtro. */
+/**
+ * Contador do topo: total, barra fina e progresso por nível, só da fase 1, e
+ * o filtro, que vale para o roadmap inteiro.
+ */
 export function ProgressSummary({ parts, labels }: Props) {
   const { progress } = useProgress();
-  const topics = topicCount(parts, progress);
-  const projects = projectCount(parts, progress);
-  const byLevel = levelCounts(parts, progress);
+  const phase1 = partsOfPhase(parts, 1);
+  const topics = topicCount(phase1, progress);
+  const projects = projectCount(phase1, progress);
+  const byLevel = levelCounts(phase1, progress);
+  const all = levelCounts(parts, progress);
   // Nível sem nenhum tópico não aparece no contador nem no filtro.
   const levels = LEVELS.filter((level) => byLevel[level].total > 0);
+  const filters = LEVELS.filter((level) => all[level].total > 0);
   const done = topics.done + projects.done;
   const total = topics.total + projects.total;
 
@@ -65,7 +76,7 @@ export function ProgressSummary({ parts, labels }: Props) {
       </p>
       <LevelFilter
         value={progress.filter}
-        filters={['todos', ...levels]}
+        filters={['todos', ...filters]}
         labels={labels.filtro}
       />
     </div>

@@ -4,7 +4,7 @@ export const site = siteSchema.parse({
   titulo: 'Roadmap Dev 2027',
   subtitulo: 'Engenheiro de IA → Júnior',
   descricao:
-    'Roadmap de estudos para Engenheiro de IA Júnior: 12 partes, da base de engenharia ao portfólio, com tópicos por nível, recursos e um projeto prático em cada uma.',
+    'Roadmap de estudos para Engenheiro de IA em duas fases: 16 partes, do Python ao portfólio, com tópicos por nível, recursos e um projeto prático em cada uma.',
   abas: [
     { id: 'roadmap', label: 'Roadmap', href: '/' },
     { id: 'alura', label: 'Estude na Alura', href: '/alura' },
@@ -86,6 +86,7 @@ export const site = siteSchema.parse({
     projeto: 'PROJETO PRÁTICO',
     requisitos: 'Requisitos',
     stack: 'Stack',
+    repositorio: 'Repositório',
     entregavel: 'Entregável',
     novaAba: 'abre em nova aba',
     carga: {
@@ -103,11 +104,19 @@ export const site = siteSchema.parse({
       resumo: '{cursos} cursos da Alura · {carga}',
       resumoUm: '1 curso da Alura · {carga}',
       ver: 'Ver cursos',
-      verParte: 'da parte {parte}',
+    },
+    fases: {
+      1: 'Fase 1 · Entrar como júnior',
+      2: 'Fase 2 · Crescer até pleno (escolha o que precisar)',
+      continua: 'Contínuas',
+    },
+    partes: {
+      Etapa: { de: 'da etapa {parte}', concluida: 'etapa concluída' },
+      Módulo: { de: 'do módulo {parte}', concluida: 'módulo concluído' },
+      Trilha: { de: 'da trilha {parte}', concluida: 'trilha concluída' },
     },
     trilha: {
       verTopicos: 'Ver tópicos',
-      verTopicosParte: 'da parte {parte}',
       praticar: 'Lista de problemas',
     },
     painel: {
@@ -125,8 +134,7 @@ export const site = siteSchema.parse({
       resumo:
         '{feitos} de {total} tópicos · {projetosFeitos} de {projetos} projetos',
       porNivel: '{nivel} {feitos}/{total}',
-      barraTotal: 'Progresso total do roadmap',
-      parteConcluida: 'parte concluída',
+      barraTotal: 'Progresso da fase 1',
       filtro: {
         rotulo: 'Filtrar tópicos por nível',
         todos: 'Todos',

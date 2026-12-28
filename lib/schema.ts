@@ -2,10 +2,25 @@ import { z } from 'zod';
 
 const text = z.string().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
-const partNumber = z.string().regex(/^(0\d|1[0-3])$/, 'use "00" a "13"');
+const partNumber = z.string().regex(/^(0[1-9]|1[0-6])$/, 'use "01" a "16"');
 const stageNumber = z.literal([1, 2, 3, 4]);
-/** Etapa do plano em que a parte é estudada, ou "continua" (o tempo todo). */
-const stage = z.union([stageNumber, z.literal('continua')]);
+/**
+ * Fase da parte: 1 (entrar como júnior), 2 (crescer até pleno, à escolha) ou
+ * "continua" (em paralelo, do começo ao fim).
+ */
+const phase = z.literal([1, 2, 'continua']);
+/** Como a parte é chamada na tela; cada fase usa um rótulo só. */
+const partLabel = z.enum(['Etapa', 'Módulo', 'Trilha']);
+const LABEL_BY_PHASE = {
+  1: 'Etapa',
+  2: 'Módulo',
+  continua: 'Trilha',
+} as const;
+/** Prioridades que só a fase 2 usa. */
+const PHASE_2_PRIORITIES: ReadonlySet<string> = new Set([
+  'escolha',
+  'por último',
+]);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug inválido');
 /** Cor de destaque, ligada às variáveis --<tom>-100/600 do globals.css. */
 const tone = z.enum([
@@ -158,6 +173,7 @@ export const siteSchema = z.strictObject({
     /** Termos do detalhe do projeto. */
     requisitos: text,
     stack: text,
+    repositorio: text,
     entregavel: text,
     /** Lido após o nome de um link externo, para leitores de tela. */
     novaAba: text,
@@ -187,15 +203,23 @@ export const siteSchema = z.strictObject({
       resumoUm: template('carga'),
       /** Link para a seção da parte em /alura. */
       ver: text,
-      /** Completa o link para leitores de tela, ex.: "da parte 03". */
-      verParte: template('parte'),
     }),
+    /** Título e contador de cada fase, no roadmap. */
+    fases: z.strictObject({ 1: text, 2: text, continua: text }),
+    /** Textos com o nome da parte, conforme o rótulo dela. */
+    partes: z.record(
+      partLabel,
+      z.strictObject({
+        /** Completa um link para leitores de tela, ex.: "da etapa 03". */
+        de: template('parte'),
+        /** Lido no nó quando todos os tópicos e o projeto estão feitos. */
+        concluida: text,
+      }),
+    ),
     /** Aviso da trilha contínua, no roadmap. */
     trilha: z.strictObject({
       /** Link que abre o primeiro tópico da parte `topicsPart` da trilha. */
       verTopicos: text,
-      /** Completa o link para leitores de tela, ex.: "da parte 10". */
-      verTopicosParte: template('parte'),
       /** Link externo para a lista de problemas. */
       praticar: text,
     }),
@@ -219,8 +243,6 @@ export const siteSchema = z.strictObject({
       /** Um item do progresso por nível, ex.: "Jr 12/40". */
       porNivel: template('nivel', 'feitos', 'total'),
       barraTotal: text,
-      /** Lido no nó da parte quando todos os tópicos e o projeto estão feitos. */
-      parteConcluida: text,
       filtro: z.strictObject({
         rotulo: text,
         todos: text,
@@ -261,7 +283,7 @@ export const ogCacheSchema = z.record(
 
 export const topicSchema = z.strictObject({
   id: topicId,
-  code: z.string().regex(/^\d{2}\.[1-8]$/, 'use o formato "02.3"'),
+  code: z.string().regex(/^\d{2}\.([1-9]|1[0-3])$/, 'use o formato "02.3"'),
   title: text,
   side: z.enum(['left', 'right']),
   level,
@@ -274,8 +296,10 @@ export const projectSchema = z.strictObject({
   title: text,
   summary: text,
   /** O último diz quando o projeto está pronto. */
-  requirements: z.array(text).min(4).max(8),
+  requirements: z.array(text).min(4).max(10),
   stack: z.array(text).min(1),
+  /** Onde o projeto vive: repositório novo ou o de outra parte. */
+  repository: text,
   deliverable: text,
 });
 
@@ -289,13 +313,35 @@ export const partSchema = z
     ),
     summary: text,
     tone,
-    stage,
-    priority: z.enum(['crítico', 'alto', 'médio', 'diferencial']),
+    phase,
+    label: partLabel,
+    priority: z.enum([
+      'crítico',
+      'alto',
+      'médio',
+      'diferencial',
+      'escolha',
+      'por último',
+    ]),
     resources: z.array(resourceSchema).min(2).max(4),
-    topics: z.array(topicSchema).min(4).max(8),
+    topics: z.array(topicSchema).min(3).max(13),
     project: projectSchema,
   })
-  .superRefine(({ number, topics }, ctx) => {
+  .superRefine(({ number, phase, label, priority, topics }, ctx) => {
+    if (label !== LABEL_BY_PHASE[phase]) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `esperado label "${LABEL_BY_PHASE[phase]}"`,
+        path: ['label'],
+      });
+    }
+    if (PHASE_2_PRIORITIES.has(priority) && phase !== 2) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `"${priority}" só vale na fase 2`,
+        path: ['priority'],
+      });
+    }
     topics.forEach((topic, index) => {
       const code = `${number}.${index + 1}`;
       if (topic.code !== code) {
@@ -324,7 +370,7 @@ export const partsSchema = z.array(partSchema).superRefine((parts, ctx) => {
     const fail = (message: string, ...path: (string | number)[]) =>
       ctx.addIssue({ code: 'custom', message, path: [index, ...path] });
 
-    const number = String(index).padStart(2, '0');
+    const number = String(index + 1).padStart(2, '0');
     if (part.number !== number) fail(`esperada a parte ${number}`, 'number');
 
     if (slugs.has(part.slug)) fail(`slug repetido: ${part.slug}`, 'slug');
@@ -580,6 +626,7 @@ export type OgCache = z.infer<typeof ogCacheSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Part = z.infer<typeof partSchema>;
+export type Phase = Part['phase'];
 export type ContinuousTrack = z.infer<typeof continuousTrackSchema>;
 export type AluraCourse = z.infer<typeof aluraCourseSchema>;
 export type AluraCareer = z.infer<typeof aluraCareerSchema>;

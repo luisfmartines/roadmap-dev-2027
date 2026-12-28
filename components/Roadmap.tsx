@@ -26,6 +26,7 @@ import {
 } from '@/lib/useMediaQuery';
 import { topicDomId, useUrlTopic } from '@/lib/useUrlTopic';
 import { ContinuousTrack } from './ContinuousTrack';
+import { PhaseHeading } from './PhaseHeading';
 import { PartSection } from './PartSection';
 import { SidePanel } from './SidePanel';
 import { TopicDetails } from './TopicDetails';
@@ -112,9 +113,7 @@ export function Roadmap({
     );
   }
 
-  const trackTopicId = track
-    ? parts.find((part) => part.number === track.topicsPart)?.topics[0]?.id
-    : undefined;
+  const topicsPart = parts.find((part) => part.number === track?.topicsPart);
 
   function closePanel() {
     setDetails(null);
@@ -160,13 +159,16 @@ export function Roadmap({
 
   return (
     <>
-      {parts.map((part) => (
+      {parts.map((part, index) => (
         <Fragment key={part.slug}>
+          {parts[index - 1]?.phase !== part.phase ? (
+            <PhaseHeading phase={part.phase} parts={parts} labels={labels} />
+          ) : null}
           {track?.fromPart === part.number ? (
             <ContinuousTrack
               track={track}
               labels={labels}
-              topicId={trackTopicId}
+              topicsPart={topicsPart}
               onOpenTopic={openFromTrack}
             />
           ) : null}

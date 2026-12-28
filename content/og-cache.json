@@ -7,6 +7,10 @@
     "image": null,
     "fetchedAt": "2026-12-22T03:45:05.519Z"
   },
+  "https://adr.github.io": {
+    "image": null,
+    "fetchedAt": "2026-12-28T03:56:24.017Z"
+  },
   "https://ai.google.dev/gemini-api/docs/embeddings": {
     "image": "https://ai.google.dev/static/site-assets/images/share-ais-513315318.png",
     "fetchedAt": "2026-12-20T02:02:19.566Z"
@@ -31,21 +35,37 @@
     "image": null,
     "fetchedAt": "2026-12-20T02:02:16.868Z"
   },
+  "https://deepeval.com/docs/getting-started": {
+    "image": "https://deepeval.com/og/docs/getting-started/image.png",
+    "fetchedAt": "2026-12-28T03:56:23.800Z"
+  },
+  "https://developer.hashicorp.com/terraform/tutorials/aws-get-started": {
+    "image": "https://developer.hashicorp.com/og-image/terraform.jpg",
+    "fetchedAt": "2026-12-28T03:56:23.828Z"
+  },
   "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map": {
     "image": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
     "fetchedAt": "2026-12-20T02:02:18.971Z"
+  },
+  "https://developers.google.com/machine-learning/crash-course/classification": {
+    "image": "https://developers.google.com/static/machine-learning/crash-course/images/mlcc-hero.png?hl=pt-br",
+    "fetchedAt": "2026-12-28T03:56:24.850Z"
+  },
+  "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall": {
+    "image": "https://developers.google.com/static/machine-learning/crash-course/images/mlcc-hero.png?hl=pt-br",
+    "fetchedAt": "2026-12-28T03:56:24.851Z"
   },
   "https://developers.google.com/tech-writing": {
     "image": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/opengraph/white.png",
     "fetchedAt": "2026-12-20T02:02:10.636Z"
   },
-  "https://docs.astral.sh/ruff/": {
-    "image": "https://docs.astral.sh/ruff/assets/Ruff.png",
-    "fetchedAt": "2026-12-27T22:49:09.150Z"
-  },
   "https://docs.astral.sh/uv/": {
     "image": null,
     "fetchedAt": "2026-12-20T02:02:16.838Z"
+  },
+  "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html": {
+    "image": null,
+    "fetchedAt": "2026-12-28T03:56:23.971Z"
   },
   "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html": {
     "image": null,
@@ -67,6 +87,10 @@
     "image": "https://docs.docker.com/images/thumbnail.png",
     "fetchedAt": "2026-12-20T02:02:14.595Z"
   },
+  "https://docs.docker.com/get-started/workshop/": {
+    "image": "https://docs.docker.com/learn/thumbnail.png",
+    "fetchedAt": "2026-12-28T03:56:23.471Z"
+  },
   "https://docs.github.com/actions": {
     "image": "https://docs.github.com/assets/cb-345/images/social-cards/actions.png",
     "fetchedAt": "2026-12-20T02:02:15.904Z"
@@ -82,6 +106,10 @@
   "https://docs.github.com/en/pull-requests": {
     "image": "https://docs.github.com/assets/cb-345/images/social-cards/pull-requests.png",
     "fetchedAt": "2026-12-20T02:02:10.478Z"
+  },
+  "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries": {
+    "image": "https://docs.github.com/assets/cb-345/images/social-cards/webhooks.png",
+    "fetchedAt": "2026-12-28T03:56:24.090Z"
   },
   "https://docs.langchain.com/oss/python/langgraph/overview": {
     "image": "https://langchain-5e9cc07a.mintlify.site/_mintlify/api/og/v2?division=Documentation&title=LangGraph+overview&description=Low-level+orchestration+framework+and+runtime+for+long-running%2C+stateful+agents&theme=a9d18b8832e36273071db27d&signature=65c263e1bd6904affa18f5f1ffad02f8a8bf257787025d5e24de1913a4b8eb31",
@@ -114,6 +142,10 @@
   "https://docs.pydantic.dev/latest/": {
     "image": "https://pydantic.dev/docs/og/validation/latest/get-started/index.png",
     "fetchedAt": "2026-12-20T02:02:16.528Z"
+  },
+  "https://docs.pytest.org/en/stable/": {
+    "image": null,
+    "fetchedAt": "2026-12-28T03:56:23.791Z"
   },
   "https://docs.pytest.org/en/stable/how-to/fixtures.html": {
     "image": null,
@@ -151,13 +183,29 @@
     "image": null,
     "fetchedAt": "2026-12-20T02:02:09.831Z"
   },
+  "https://github.com/donnemartin/system-design-primer": {
+    "image": "https://opengraph.githubassets.com/9363228561fd51c628070ba4f290117b758969cc8ca605618f170af7d16b6212/donnemartin/system-design-primer",
+    "fetchedAt": "2026-12-28T03:56:24.338Z"
+  },
   "https://github.com/pgvector/pgvector": {
     "image": "https://opengraph.githubassets.com/77f84d5e576b0933d028f0d24f24c7bd4f7574b5b28d7be051232368a18fa2e0/pgvector/pgvector",
     "fetchedAt": "2026-12-20T02:02:17.395Z"
   },
+  "https://huggingface.co/learn/llm-course/en/chapter11/1": {
+    "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/learn/llm-course/chapter11/1.png",
+    "fetchedAt": "2026-12-28T03:56:24.468Z"
+  },
+  "https://kind.sigs.k8s.io": {
+    "image": null,
+    "fetchedAt": "2026-12-28T03:56:24.189Z"
+  },
   "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/": {
     "image": "https://kubernetes.io/images/kubernetes-open-graph.png",
     "fetchedAt": "2026-12-22T03:45:05.643Z"
+  },
+  "https://kubernetes.io/docs/tutorials/kubernetes-basics/": {
+    "image": "https://kubernetes.io/images/kubernetes-open-graph.png",
+    "fetchedAt": "2026-12-28T03:56:24.223Z"
   },
   "https://langchain-ai.github.io/langgraph/": {
     "image": null,
@@ -166,6 +214,10 @@
   "https://langfuse.com/docs": {
     "image": "https://langfuse.com/api/og?title=Open+Source+AI+Engineering+Platform&description=Langfuse+is+an+open-source+AI+engineering+platform+%28GitHub%29+that+helps+teams+collaboratively+debug%2C+analyze%2C+and+iterate+on+their+AI+agent+applications.+All+platform+features+are+natively+integrated+to+accelerate+the+development+workflow.&section=Docs",
     "fetchedAt": "2026-12-27T22:49:09.408Z"
+  },
+  "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/chatgpt": {
+    "image": "https://learn.microsoft.com/en-us/media/open-graph-image.png",
+    "fetchedAt": "2026-12-28T03:56:23.970Z"
   },
   "https://modelcontextprotocol.io": {
     "image": "https://raw.githubusercontent.com/modelcontextprotocol/docs/2eb6171ddbfeefde349dc3b8d5e2b87414c26250/images/og-image.png",
@@ -195,9 +247,17 @@
     "image": "https://react.dev/images/og/reference-rules.png",
     "fetchedAt": "2026-12-20T02:02:10.833Z"
   },
+  "https://scikit-learn.org/stable/user_guide.html": {
+    "image": "https://scikit-learn.org/stable/_static/scikit-learn-logo-notext.png",
+    "fetchedAt": "2026-12-28T03:56:24.240Z"
+  },
   "https://tanstack.com/query/latest": {
     "image": "https://tanstack.com/api/og/query.png?v=2",
     "fetchedAt": "2026-12-20T02:02:11.846Z"
+  },
+  "https://testcontainers.com/guides/getting-started-with-testcontainers-for-python/": {
+    "image": "https://testcontainers.com//images/share-image.png",
+    "fetchedAt": "2026-12-28T03:56:24.497Z"
   },
   "https://www.gnu.org/software/bash/manual/": {
     "image": null,
@@ -239,10 +299,6 @@
     "image": "https://www.postgresql.org/media/img/about/press/elephant.png",
     "fetchedAt": "2026-12-20T02:02:13.979Z"
   },
-  "https://www.python-httpx.org": {
-    "image": null,
-    "fetchedAt": "2026-12-27T22:49:09.319Z"
-  },
   "https://www.rfc-editor.org/rfc/rfc7519": {
     "image": "https://www.rfc-editor.org/api/v1/meta-thumbnail/rfc7519.png",
     "fetchedAt": "2026-12-20T02:02:11.834Z"
@@ -258,5 +314,9 @@
   "https://www.typescriptlang.org/docs/handbook/2/narrowing.html": {
     "image": null,
     "fetchedAt": "2026-12-20T02:02:10.029Z"
+  },
+  "https://zod.dev/basics": {
+    "image": "https://zod.dev/og.png?title=Basic%20usage&description=Basic%20usage%20guide%20covering%20schema%20definition%2C%20parsing%20data%2C%20error%20handling%2C%20and%20type%20inference&path=zod.dev%2Fbasics",
+    "fetchedAt": "2026-12-28T03:56:23.467Z"
   }
 }

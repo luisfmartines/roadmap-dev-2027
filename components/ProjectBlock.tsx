@@ -10,7 +10,10 @@ import styles from './ProjectBlock.module.css';
 
 type Props = {
   project: Project;
-  labels: Pick<Labels, 'projeto' | 'requisitos' | 'stack' | 'entregavel'>;
+  labels: Pick<
+    Labels,
+    'projeto' | 'requisitos' | 'stack' | 'repositorio' | 'entregavel'
+  >;
   done: boolean;
   onDoneChange: (done: boolean) => void;
   /** aria-label do checkbox, já com o título. */
@@ -86,6 +89,10 @@ export function ProjectBlock({
                   ))}
                 </ul>
               </dd>
+            </div>
+            <div>
+              <dt className={styles.term}>{labels.repositorio}</dt>
+              <dd className={styles.deliverable}>{project.repository}</dd>
             </div>
             <div>
               <dt className={styles.term}>{labels.entregavel}</dt>

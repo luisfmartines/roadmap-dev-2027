@@ -174,13 +174,25 @@ describe('conteúdo do roadmap', () => {
     expect(inStages.has('10') || inStages.has('11')).toBe(false);
   });
 
-  it('usa em stages.ts a mesma etapa informada em cada parte', () => {
+  it('usa em stages.ts a mesma fase informada em cada parte', () => {
+    const inStages = stages.flatMap((stage) => stage.partNumbers);
     for (const part of parts) {
-      const planned =
-        stages.find((stage) => stage.partNumbers.includes(part.number))
-          ?.number ?? 'continua';
-      expect(part.stage, part.number).toBe(planned);
+      let planned: typeof part.phase = 2;
+      if (inStages.includes(part.number)) planned = 1;
+      if (continuousStage.partNumbers.includes(part.number)) {
+        planned = 'continua';
+      }
+      expect(part.phase, part.number).toBe(planned);
     }
+  });
+
+  it('divide os tópicos por fase e por nível como em conteudo-v4.md', () => {
+    const count = (phase: (typeof parts)[number]['phase']) =>
+      parts.filter((p) => p.phase === phase).flatMap((p) => p.topics).length;
+    expect([count(1), count(2), count('continua')]).toEqual([62, 33, 7]);
+    const level = (name: string) =>
+      topics.filter((topic) => topic.level === name).length;
+    expect(['jr', 'pleno', 'senior'].map(level)).toEqual([69, 33, 0]);
   });
 
   it('não cita data, mês nem hora de estudo nas etapas', () => {

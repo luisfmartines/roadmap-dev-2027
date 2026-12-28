@@ -9,7 +9,7 @@ import { Collapse } from './Collapse';
 import { CheckIcon, ChevronIcon } from './icons';
 import styles from './PartNode.module.css';
 
-type Props = Pick<Part, 'number' | 'title' | 'tone' | 'summary'> & {
+type Props = Pick<Part, 'number' | 'label' | 'title' | 'tone' | 'summary'> & {
   /** Tópicos + projeto feitos. */
   count: Count;
   /**
@@ -28,13 +28,14 @@ type Props = Pick<Part, 'number' | 'title' | 'tone' | 'summary'> & {
     summary: string;
     href: string;
     linkLabel: string;
-    /** Completa o link para leitores de tela, ex.: "da parte 03". */
+    /** Completa o link para leitores de tela, ex.: "da etapa 03". */
     linkDetail: string;
   };
 };
 
 export function PartNode({
   number,
+  label,
   title,
   tone,
   summary,
@@ -78,6 +79,7 @@ export function PartNode({
         onClick={() => setOpen((value) => !value)}
         style={{ '--progress': count.done / count.total } as CSSProperties}
       >
+        <span className={styles.srOnly}>{label} </span>
         <span className={styles.chip}>{number}</span>
         <span className={styles.title}>{title}</span>
         {complete ? (

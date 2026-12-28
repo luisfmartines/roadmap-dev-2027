@@ -21,14 +21,15 @@ const resource = {
   kind: 'doc' as const,
 };
 
-function makePart(number = '00', tone: Part['tone'] = 'navy'): Part {
+function makePart(number = '01', tone: Part['tone'] = 'navy'): Part {
   return {
     number,
     slug: `parte-${number}`,
     title: 'PARTE DE TESTE',
     summary: 'Resumo.',
     tone,
-    stage: 1,
+    phase: 1,
+    label: 'Etapa',
     priority: 'alto',
     resources: [resource, resource],
     topics: [1, 2, 3, 4].map((i) => ({
@@ -46,6 +47,7 @@ function makePart(number = '00', tone: Part['tone'] = 'navy'): Part {
       summary: 'Resumo.',
       requirements: ['a', 'b', 'c', 'd'],
       stack: ['TypeScript'],
+      repository: 'Repositório novo',
       deliverable: 'Repositório',
     },
   };
@@ -87,8 +89,16 @@ describe('partSchema', () => {
     expect(accepts((p) => (p.title = 'Parte'))).toBe(false);
   });
 
-  it('exige de 4 a 8 tópicos', () => {
-    expect(accepts((p) => p.topics.pop())).toBe(false);
+  it('exige de 3 a 13 tópicos', () => {
+    const withCount = (n: number) =>
+      accepts((p) => {
+        p.topics = Array.from({ length: n }, (_, i) => ({
+          ...p.topics[0]!,
+          id: `01-topico-${i + 1}`,
+          code: `01.${i + 1}`,
+        }));
+      });
+    expect([2, 3, 13, 14].map(withCount)).toEqual([false, true, true, false]);
   });
 
   it('aceita de 0 a 3 recursos por tópico', () => {
@@ -115,40 +125,55 @@ describe('partSchema', () => {
     ).toBe(false);
   });
 
-  it('exige de 4 a 8 requisitos no projeto', () => {
+  it('exige de 4 a 10 requisitos no projeto', () => {
     const withCount = (n: number) =>
       accepts((p) => (p.project.requirements = Array(n).fill('a')));
-    expect([3, 4, 8, 9].map(withCount)).toEqual([false, true, true, false]);
+    expect([3, 4, 10, 11].map(withCount)).toEqual([false, true, true, false]);
   });
 
-  it('exige etapa de 1 a 4 ou "continua"', () => {
-    const withStage = (stage: unknown) =>
-      accepts((p) => ((p as { stage: unknown }).stage = stage));
-    expect([1, 2, 3, 4, 'continua'].map(withStage)).toEqual(
-      Array(5).fill(true),
-    );
-    expect([0, 5, '1', 'Q1', undefined].map(withStage)).toEqual(
-      Array(5).fill(false),
-    );
+  it('exige fase 1, 2 ou "continua", com o rótulo dela', () => {
+    const withPhase = (phase: unknown, label: unknown) =>
+      accepts((p) => Object.assign(p, { phase, label }));
+    expect(withPhase(1, 'Etapa')).toBe(true);
+    expect(withPhase(2, 'Módulo')).toBe(true);
+    expect(withPhase('continua', 'Trilha')).toBe(true);
+    expect(withPhase(1, 'Módulo')).toBe(false);
+    expect(withPhase(2, 'Trilha')).toBe(false);
+    expect(withPhase(1, 'Parte')).toBe(false);
+    for (const phase of [0, 3, '1', undefined]) {
+      expect(withPhase(phase, 'Etapa'), String(phase)).toBe(false);
+    }
+  });
+
+  it('aceita as prioridades "escolha" e "por último" só na fase 2', () => {
+    for (const priority of ['escolha', 'por último'] as const) {
+      expect(accepts((p) => (p.priority = priority))).toBe(false);
+      expect(
+        accepts((p) =>
+          Object.assign(p, { priority, phase: 2, label: 'Módulo' }),
+        ),
+      ).toBe(true);
+    }
   });
 
   it('exige code igual ao número da parte + posição', () => {
-    expect(accepts((p) => (p.topics[1]!.code = '00.3'))).toBe(false);
+    expect(accepts((p) => (p.topics[1]!.code = '01.3'))).toBe(false);
   });
 
   it('exige id de tópico com o prefixo da parte', () => {
-    expect(accepts((p) => (p.topics[0]!.id = '01-topico'))).toBe(false);
-    expect(accepts((p) => (p.topics[0]!.id = '00-Com Espaço'))).toBe(false);
+    expect(accepts((p) => (p.topics[0]!.id = '02-topico'))).toBe(false);
+    expect(accepts((p) => (p.topics[0]!.id = '01-Com Espaço'))).toBe(false);
   });
 
-  it('aceita número de parte de 00 a 13', () => {
-    expect(partSchema.safeParse(makePart('13')).success).toBe(true);
-    expect(partSchema.safeParse(makePart('14')).success).toBe(false);
+  it('aceita número de parte de 01 a 16', () => {
+    expect(partSchema.safeParse(makePart('16')).success).toBe(true);
+    expect(partSchema.safeParse(makePart('00')).success).toBe(false);
+    expect(partSchema.safeParse(makePart('17')).success).toBe(false);
   });
 });
 
 describe('partsSchema', () => {
-  const valid = () => [makePart('00', 'navy'), makePart('01', 'amber')];
+  const valid = () => [makePart('01', 'navy'), makePart('02', 'amber')];
 
   it('aceita partes em sequência com tons diferentes', () => {
     expect(partsSchema.safeParse(valid()).success).toBe(true);
@@ -159,7 +184,7 @@ describe('partsSchema', () => {
   });
 
   it('rejeita vizinhas com o mesmo tom', () => {
-    const parts = [makePart('00', 'navy'), makePart('01', 'navy')];
+    const parts = [makePart('01', 'navy'), makePart('02', 'navy')];
     expect(partsSchema.safeParse(parts).success).toBe(false);
   });
 
@@ -179,7 +204,7 @@ describe('partsSchema', () => {
 describe('schemas de cursos, certificações e etapas', () => {
   const course = {
     order: 1,
-    partNumber: '00',
+    partNumber: '01',
     id: 'curso',
     name: 'Curso',
     hours: 8,
@@ -274,8 +299,8 @@ describe('schemas de cursos, certificações e etapas', () => {
     expect(aluraCoursesSchema.safeParse([course, second]).success).toBe(true);
     const buraco = { ...avulso, order: 3 };
     expect(aluraCoursesSchema.safeParse([course, buraco]).success).toBe(false);
-    const voltou = { ...second, partNumber: '00' };
-    const depois = { ...course, partNumber: '01' };
+    const voltou = { ...second, partNumber: '01' };
+    const depois = { ...course, partNumber: '02' };
     expect(aluraCoursesSchema.safeParse([depois, voltou]).success).toBe(false);
   });
 
@@ -371,7 +396,7 @@ describe('schemas de cursos, certificações e etapas', () => {
       number: 1,
       tone: 'navy',
       title: 'Fundamentos',
-      partNumbers: ['00'],
+      partNumbers: ['01'],
       deliverable: 'Entrega',
       advanceWhen: 'a entrega roda',
       milestones: [],

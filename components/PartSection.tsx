@@ -171,12 +171,13 @@ export function PartSection({
               // a rota anterior no DOM (escondida) ao navegar entre abas.
               id={`no-parte-${part.number}`}
               number={part.number}
+              label={part.label}
               title={part.title}
               tone={part.tone}
               summary={part.summary}
               count={partCount(part, progress)}
               ready={ready}
-              completeLabel={labels.progresso.parteConcluida}
+              completeLabel={labels.partes[part.label].concluida}
               alura={
                 alura
                   ? {
@@ -191,7 +192,7 @@ export function PartSection({
                       ),
                       href: `/alura#${aluraPartId(part.number)}`,
                       linkLabel: labels.alura.ver,
-                      linkDetail: fillTemplate(labels.alura.verParte, {
+                      linkDetail: fillTemplate(labels.partes[part.label].de, {
                         parte: part.number,
                       }),
                     }

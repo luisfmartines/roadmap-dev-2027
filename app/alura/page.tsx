@@ -25,9 +25,11 @@ export const metadata: Metadata = {
 };
 
 // "Ver tópicos" da trilha abre no roadmap o primeiro tópico da parte dela.
-const trackTopicId = parts.find(
+// lib/content.ts garante que a parte existe.
+const trackPart = parts.find(
   (part) => part.number === continuousTrack.topicsPart,
-)?.topics[0]?.id;
+)!;
+const trackTopicId = trackPart.topics[0]?.id;
 
 export default function Page() {
   const labels = site.alura;
@@ -72,8 +74,8 @@ export default function Page() {
                 {rotulos.trilha.verTopicos}
                 <span className={styles.srOnly}>
                   {' '}
-                  {fillTemplate(rotulos.trilha.verTopicosParte, {
-                    parte: continuousTrack.topicsPart,
+                  {fillTemplate(rotulos.partes[trackPart.label].de, {
+                    parte: trackPart.number,
                   })}
                 </span>
               </a>
